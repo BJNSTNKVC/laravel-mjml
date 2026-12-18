@@ -75,7 +75,10 @@ docker compose --profile coverage run --rm coverage composer test:coverage
 docker compose exec php composer test:browser
 ```
 
-Browse the coverage report in `build/coverage/index.html`. Browser tests need the browser container running.
+The tests with coverage fail unless every line in `src` is covered. Browse the report in `build/coverage/index.html` to
+see what is missing.
+
+Browser tests need the browser container running.
 
 Test against Laravel 12 or 13 by switching the installed version:
 
