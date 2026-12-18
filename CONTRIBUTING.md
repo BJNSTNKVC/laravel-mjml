@@ -41,7 +41,25 @@ Stop the containers with:
 docker compose --profile browser --profile coverage down
 ```
 
-## Tests
+## Checks
+
+Fix the code style with:
+
+```bash
+docker compose exec php composer format
+```
+
+Check the code style, refactorings and static analysis with:
+
+```bash
+docker compose exec php composer check
+```
+
+Apply the refactorings it suggests with:
+
+```bash
+docker compose exec php composer refactor
+```
 
 Run the tests, the tests with coverage, or the browser tests with:
 

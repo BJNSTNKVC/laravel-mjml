@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+use Rector\Config\RectorConfig;
+
+return RectorConfig::configure()
+    ->withPaths([
+        __DIR__.'/src',
+        __DIR__.'/tests',
+    ])
+    ->withRootFiles()
+    ->withSkip(['*.blade.php'])
+    ->withCache(__DIR__.'/build/rector')
+    ->withPhpSets()
+    ->withPreparedSets(
+        deadCode: true,
+        codeQuality: true,
+        codingStyle: true,
+        typeDeclarations: true,
+        privatization: true,
+    )
+    ->withAttributesSets(phpunit: true)
+    ->withImportNames(importShortClasses: false, removeUnusedImports: true);
