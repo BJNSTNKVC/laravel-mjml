@@ -22,9 +22,16 @@ Open a shell in the PHP container with:
 docker compose exec php sh
 ```
 
-Once the PHP dependencies are installed, the PHP container serves a Testbench app on http://localhost:8000, or on the
-`APP_PORT` set in `.env`. Preview emails there while building them, in a playground of your own kept in `workbench/`
-and set up in `testbench.yaml`. Git ignores both, so the playground stays local.
+Install the PHP dependencies with:
+
+```bash
+docker compose exec php composer install
+```
+
+Once they are installed, the PHP container serves a Testbench app on http://localhost:8000, or on the `APP_PORT` set
+in `.env`. Preview emails there while building them, in a playground of your own kept in `workbench/` and set up in a
+`testbench.yaml` that takes the place of the committed `testbench.yaml.dist`. Git ignores both, so the playground stays
+local.
 
 To use other ports, or a user ID other than `1000`, copy `.env.example` to `.env` and change the values there.
 
@@ -32,4 +39,32 @@ Stop the containers with:
 
 ```bash
 docker compose --profile browser --profile coverage down
+```
+
+## Tests
+
+Run the tests, the tests with coverage, or the browser tests with:
+
+```bash
+docker compose exec php composer test
+```
+
+```bash
+docker compose --profile coverage run --rm coverage composer test:coverage
+```
+
+```bash
+docker compose exec php composer test:browser
+```
+
+Browse the coverage report in `build/coverage/index.html`. Browser tests need the browser container running.
+
+Test against Laravel 12 or 13 by switching the installed version:
+
+```bash
+docker compose exec php composer update --with "laravel/framework:^12.0"
+```
+
+```bash
+docker compose exec php composer update --with "laravel/framework:^13.0"
 ```
