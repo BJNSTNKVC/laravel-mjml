@@ -80,6 +80,32 @@ see what is missing.
 
 Browser tests need the browser container running.
 
+## Components
+
+Everything about a component lives in its own folder in `src/Components`, named after its tag without `mj-`. Child tags
+share the folder of their parent, so `<x-mj-social>` and `<x-mj-social-element>` look like this:
+
+```
+src/Components/Social
+├── docs
+│   └── README.md
+├── resources/views
+│   ├── social.blade.php
+│   └── social-element.blade.php
+├── Tests
+│   ├── Browser
+│   ├── Feature
+│   ├── Fixtures
+│   └── Unit
+└── View/Components
+    ├── Social.php
+    └── SocialElement.php
+```
+
+Nothing has to be registered by hand. The package finds the classes and names each tag after its class, so
+`SocialElement` becomes `<x-mj-social-element>`. Only `Mjml` goes without the `mj-`. Views are loaded as
+`mjml::social-element`, and the test suites pick up the tests.
+
 ## Comparing with MJML
 
 Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with

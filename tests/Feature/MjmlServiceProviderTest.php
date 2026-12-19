@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\Test;
 
 class MjmlServiceProviderTest extends TestCase
@@ -15,5 +18,25 @@ class MjmlServiceProviderTest extends TestCase
     {
         $this->assertNotNull($this->app);
         $this->assertArrayHasKey(MjmlServiceProvider::class, $this->app->getLoadedProviders());
+    }
+
+    #[Test]
+    public function it_renders_components_from_their_own_folders(): void
+    {
+        $this->app?->instance(ComponentFinder::class, new ComponentFinder(
+            __DIR__.'/../Fixtures/Modules',
+            'Bjnstnkvc\\Mjml\\Tests\\Fixtures\\Modules',
+        ));
+
+        $this->app?->register(MjmlServiceProvider::class, true);
+
+        $this->assertTrue(View::exists('mjml::panel-item'));
+        $this->assertSame(
+            '<main><ul><li>John Doe</li></ul></main>',
+            preg_replace('~\s+(?=<)|(?<=>)\s+~', '', Blade::render(
+                '<x-mjml><x-mj-panel><x-mj-panel-item>John Doe</x-mj-panel-item></x-mj-panel></x-mjml>',
+                deleteCachedView: true,
+            )),
+        );
     }
 }

@@ -7,5 +7,8 @@ parameters:
         - src
         - tests
         - rector.php
+    excludePaths:
+        - src/Components/*/resources/views
+        - tests/Fixtures/Modules
     tmpDir: build/phpstan
     reportUnmatchedIgnoredErrors: true
