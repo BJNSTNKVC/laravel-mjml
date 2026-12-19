@@ -4,11 +4,16 @@
 /src/Components/*/docs export-ignore
 /docs export-ignore
 /CONTRIBUTING.md export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
 
 *.php text
 *.css text
+*.html text
+*.js text
 *.json text
 *.md text
+*.mjml text
 *.xml text
 *.yml text
 *.yaml text

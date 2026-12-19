@@ -25,6 +25,22 @@ services:
         networks:
             - mjml
 
+    node:
+        container_name: mjml-node
+        profiles:
+            - node
+        build:
+            context: ./.docker
+            dockerfile: node.dockerfile
+            args:
+                - UID=${UID:-1000}
+                - GID=${GID:-1000}
+        init: true
+        volumes:
+            - .:/var/www/html:delegated
+        networks:
+            - mjml
+
     coverage:
         container_name: mjml-coverage
         profiles:

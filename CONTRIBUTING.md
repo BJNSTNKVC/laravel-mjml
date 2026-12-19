@@ -38,7 +38,7 @@ To use other ports, or a user ID other than `1000`, copy `.env.example` to `.env
 Stop the containers with:
 
 ```bash
-docker compose --profile browser --profile coverage down
+docker compose --profile browser --profile coverage --profile node down
 ```
 
 ## Checks
@@ -79,6 +79,39 @@ The tests with coverage fail unless every line in `src` is covered. Browse the r
 see what is missing.
 
 Browser tests need the browser container running.
+
+## Comparing with MJML
+
+Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with
+MJML's output next to it in an `.html` file of the same name. A test passes its path to `assertMatchesMjml()`, from the
+`ComparesWithMjml` trait, which renders the same markup with the package's components and reports every difference
+except formatting.
+
+Node.js is only needed to generate the `.html` files, never to run the tests. Start its container and install MJML with:
+
+```bash
+docker compose --profile node up -d
+```
+
+```bash
+docker compose exec node npm ci
+```
+
+Generate the `.html` files after adding or changing a fixture with:
+
+```bash
+docker compose exec node npm run fixtures
+```
+
+Commit them along with the fixture, and never edit them by hand.
+
+To move to a newer MJML, install it, generate the files again and review what changed with `git diff`:
+
+```bash
+docker compose exec node npm install --save-dev --save-exact mjml@latest
+```
+
+## Laravel versions
 
 Test against Laravel 12 or 13 by switching the installed version:
 

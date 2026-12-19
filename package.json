@@ -1,0 +1,10 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "fixtures": "node tests/fixtures.js"
+    },
+    "devDependencies": {
+        "mjml": "5.4.1"
+    }
+}

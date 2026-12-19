@@ -59,3 +59,27 @@ jobs:
       - name: Analyse types with Larastan
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: composer analyse
+
+  fixtures:
+    name: Official MJML output
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+
+      - name: Install MJML
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate the official output
+        run: npm run fixtures
+
+      - name: Require the committed output to be up to date
+        run: git add --all && git diff --cached --exit-code
