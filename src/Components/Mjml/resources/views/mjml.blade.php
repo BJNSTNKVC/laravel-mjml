@@ -1,8 +1,3 @@
-@props([
-    'lang' => 'und',
-    'dir' => 'auto',
-])
-
 <!doctype html>
 <html
     lang="{{ $lang }}"

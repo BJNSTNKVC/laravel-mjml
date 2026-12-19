@@ -28,6 +28,8 @@ class MjmlServiceProviderTest extends TestCase
             'Bjnstnkvc\\Mjml\\Tests\\Fixtures\\Modules',
         ));
 
+        View::replaceNamespace('mjml', []);
+
         $this->app?->register(MjmlServiceProvider::class, true);
 
         $this->assertTrue(View::exists('mjml::panel-item'));
