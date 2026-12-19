@@ -130,6 +130,18 @@ public function innerWidth(): float
 }
 ```
 
+Components with a padding or border can ask how much room those take. The sizes are read from the component's own
+attributes the way MJML reads them, so `padding-left` wins over `padding`:
+
+| Member                | Description                                                             |
+|-----------------------|-------------------------------------------------------------------------|
+| `boxWidth()`          | `containerWidth()` without the left and right padding and border.       |
+| `spacing()`           | Left and right padding and border together.                             |
+| `paddingSize('left')` | Padding on one side. Pass `'inner-padding'` second to read another one. |
+| `borderSize('left')`  | Border on one side. Pass `'inner-border'` second to read another one.   |
+
+`Bjnstnkvc\Mjml\Helpers\Size` splits any other size, such as a `width`, into its number and unit.
+
 Use these in `render()`, in the view or in methods called from it. They aren't known in the constructor yet.
 
 `{{ $slot }}` renders the children where they were written, along with any markup between them. To wrap each child, loop
@@ -139,6 +151,44 @@ Two kinds of components override one more method. `isRoot()` returns `true` for 
 `isRaw()` for those that take no part in sharing the width.
 
 Without `<x-mjml>` around them, components render only their placeholder, so tests always render a whole email.
+
+### Attributes
+
+The attributes of a component are the parameters of its constructor, named and defaulted as in MJML, so `padding-left`
+is `$paddingLeft`:
+
+```php
+/**
+ * Create a new component instance.
+ *
+ * @param  string  $color  Color of the text.
+ * @param  string|null  $paddingLeft  Space left of the text.
+ */
+public function __construct(
+    public readonly string $color = '#000000',
+    public readonly ?string $paddingLeft = null,
+) {}
+```
+
+Make every parameter a string, and `null` by default when MJML has no default. They arrive the way MJML reads them:
+
+- Short colors are written out, so `#abc` becomes `#aabbcc`. Write defaults out yourself.
+- `true` and `false` become `'true'` and `'false'`.
+- `null` counts as not written, while an empty string is a value.
+- Entities are decoded, so print attributes with `{{ }}`, never with `{!! !!}`.
+
+An email can set defaults in `<x-mj-attributes>`. They are filled in before the views are rendered, so components have
+nothing to do for it. When several set the same attribute, the last of these wins:
+
+1. The default of the parameter.
+2. `<x-mj-all>`.
+3. The component's tag, such as `<x-mj-text>`.
+4. `<x-mj-class>` for each name in its `mj-class`, in the order they are listed there.
+5. Its tag inside the `<x-mj-class>` of the closest component around it that has an `mj-class`.
+6. The attribute written on the component itself.
+
+To fill them in, the component is created again with `resolve()`. Do the same in code and tests, as attributes passed to
+`new` would be lost.
 
 ## Comparing with MJML
 

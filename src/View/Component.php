@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Bjnstnkvc\Mjml\Helpers\Attributes;
+use Bjnstnkvc\Mjml\Helpers\Shorthand;
 use Closure;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Illuminate\View\Component as BladeComponent;
 use Illuminate\View\ComponentSlot;
 use Override;
@@ -38,6 +41,31 @@ abstract class Component extends BladeComponent implements Htmlable
     private array $viewData = [];
 
     /**
+     * Attributes written on the component, by parameter.
+     *
+     * @var array<string, mixed>
+     */
+    private array $given = [];
+
+    /**
+     * Create the component from the attributes written on it.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    #[Override]
+    public static function resolve($data): static
+    {
+        /** @var list<string> $parameters */
+        $parameters = static::extractConstructorParameters();
+        $given = Attributes::normalize(array_intersect_key($data, array_flip($parameters)));
+
+        $component = parent::resolve($given);
+        $component->given = $given;
+
+        return $component;
+    }
+
+    /**
      * Get the view that represents the component.
      */
     #[Override]
@@ -62,23 +90,51 @@ abstract class Component extends BladeComponent implements Htmlable
     /**
      * Copy the component and its contents into an email.
      */
-    public function place(?self $parent = null): static
+    public function place(Defaults $defaults, ?self $parent = null): static
     {
-        /** @var ComponentSlot $contents */
-        $contents = $this->viewData['slot'];
-
-        $component = clone $this;
+        $component = $parent instanceof self ? $this->withDefaults($defaults, $parent) : clone $this;
         $component->parent = $parent;
 
+        // The head is where an email sets its defaults, but MJML does not apply them
+        // to the components inside of it. We will give those an empty set, while
+        // everything in the body receives the defaults we have been given.
+        $inner = $this->componentName === 'mj-head' ? new Defaults : $defaults;
+
         $parts = array_map(
-            fn (string|self $part): string|self => $part instanceof self ? $part->place($component) : $part,
-            app(Placeholders::class)->split($contents->toHtml()),
+            fn (string|self $part): string|self => $part instanceof self ? $part->place($inner, $component) : $part,
+            $this->parts(),
         );
 
-        $component->children = array_values(array_filter($parts, fn (string|self $part): bool => $part instanceof self));
-        $component->viewData['slot'] = new Slot($contents->toHtml(), $parts);
+        $component->children = self::components($parts);
+        $component->viewData['slot'] = new Slot($this->slot()->toHtml(), $parts);
 
         return $component;
+    }
+
+    /**
+     * Components written directly inside this one.
+     *
+     * @return list<Component>
+     */
+    public function contents(?string $tag = null): array
+    {
+        return array_values(array_filter(
+            self::components($this->parts()),
+            fn (self $component): bool => $tag === null || $component->componentName === $tag,
+        ));
+    }
+
+    /**
+     * Attributes written on this component, known to it or not.
+     *
+     * @return array<string, mixed>
+     */
+    public function written(): array
+    {
+        /** @var iterable<string, mixed> $unknown */
+        $unknown = $this->attributes->getAttributes();
+
+        return [...Attributes::normalize($unknown), ...$this->given];
     }
 
     /**
@@ -108,6 +164,47 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * Width left by the padding and border, in whole pixels.
+     */
+    public function boxWidth(): int
+    {
+        return (int) $this->containerWidth() - $this->spacing();
+    }
+
+    /**
+     * Width of the left and right padding and border, in pixels.
+     */
+    public function spacing(): int
+    {
+        return $this->paddingSize('left') + $this->paddingSize('right')
+            + $this->borderSize('left') + $this->borderSize('right');
+    }
+
+    /**
+     * Padding on one side, in pixels.
+     *
+     * @param  'top'|'right'|'bottom'|'left'  $side
+     */
+    public function paddingSize(string $side, string $attribute = 'padding'): int
+    {
+        $padding = $this->value("{$attribute}-{$side}");
+
+        return $padding !== '' ? (int) $padding : Shorthand::side($this->value($attribute), $side);
+    }
+
+    /**
+     * Border on one side, in pixels.
+     *
+     * @param  'top'|'right'|'bottom'|'left'  $side
+     */
+    public function borderSize(string $side, string $attribute = 'border'): int
+    {
+        $border = $this->value("{$attribute}-{$side}");
+
+        return Shorthand::border($border !== '' ? $border : $this->value($attribute));
+    }
+
+    /**
      * Number of components sharing the parent, this one included.
      */
     public function siblings(): int
@@ -131,5 +228,84 @@ abstract class Component extends BladeComponent implements Htmlable
     protected function isRaw(): bool
     {
         return false;
+    }
+
+    /**
+     * Copy the component, filling in what the email sets for it.
+     */
+    private function withDefaults(Defaults $defaults, self $parent): static
+    {
+        $attributes = $defaults->for($this->componentName, $this->classes() ?? '', $parent->outerClasses());
+
+        if ($attributes === []) {
+            return clone $this;
+        }
+
+        $component = static::resolve([...$attributes, ...$this->given]);
+        $component->componentName = $this->componentName;
+        $component->attributes = $this->attributes;
+        $component->viewData = $this->viewData;
+
+        return $component;
+    }
+
+    /**
+     * Names in the component's mj-class attribute.
+     */
+    private function classes(): ?string
+    {
+        $classes = $this->attributes->get('mj-class');
+
+        return is_string($classes) ? $classes : null;
+    }
+
+    /**
+     * Names in the closest mj-class attribute, from here outwards.
+     */
+    private function outerClasses(): string
+    {
+        return $this->classes() ?? $this->parent?->outerClasses() ?? '';
+    }
+
+    /**
+     * Value of an attribute, empty when there is none.
+     */
+    private function value(string $attribute): string
+    {
+        $value = $this->{Str::camel($attribute)} ?? '';
+
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * Contents as Blade rendered them.
+     */
+    private function slot(): ComponentSlot
+    {
+        /** @var ComponentSlot $slot */
+        $slot = $this->viewData['slot'];
+
+        return $slot;
+    }
+
+    /**
+     * Contents split into text and components.
+     *
+     * @return list<string|Component>
+     */
+    private function parts(): array
+    {
+        return app(Placeholders::class)->split($this->slot()->toHtml());
+    }
+
+    /**
+     * Components among the parts of a slot.
+     *
+     * @param  list<string|Component>  $parts
+     * @return list<Component>
+     */
+    private static function components(array $parts): array
+    {
+        return array_values(array_filter($parts, fn (string|self $part): bool => $part instanceof self));
     }
 }

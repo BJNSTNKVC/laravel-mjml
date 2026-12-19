@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Fixtures\Sizing\Email\View\Components;
+namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;

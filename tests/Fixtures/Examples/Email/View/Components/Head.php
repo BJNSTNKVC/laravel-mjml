@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Fixtures\Sizing\Email\View\Components;
+namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
 use Override;
 
-class Image extends Component
+class Head extends Component
 {
     /**
      * Get the view that represents the component.
@@ -16,6 +16,6 @@ class Image extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::image');
+        return view('mjml::head');
     }
 }

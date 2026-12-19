@@ -4,51 +4,25 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
-use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
-use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
+use Bjnstnkvc\Mjml\Tests\Concerns\RendersExamples;
+use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Section;
 use Bjnstnkvc\Mjml\Tests\TestCase;
-use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\View;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class ComponentTest extends TestCase
 {
     use ComparesWithMjml;
-
-    /**
-     * Folder of the example components.
-     */
-    private const string FIXTURES = __DIR__.'/../../Fixtures/Sizing';
-
-    /**
-     * Use the example components in place of the package's own.
-     */
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->app?->instance(ComponentFinder::class, new ComponentFinder(
-            self::FIXTURES,
-            'Bjnstnkvc\\Mjml\\Tests\\Fixtures\\Sizing',
-        ));
-
-        $this->app?->register(MjmlServiceProvider::class, true);
-
-        Blade::anonymousComponentPath(self::FIXTURES.'/components');
-        View::addLocation(self::FIXTURES.'/components');
-    }
+    use RendersExamples;
 
     #[Test]
     public function it_sizes_components_as_mjml_does(): void
     {
-        $official = $this->widths((string) file_get_contents(self::FIXTURES.'/widths.html'));
+        $official = $this->widths($this->fixture('widths.html'));
 
         $this->assertCount(12, $official);
-        $this->assertSame($official, $this->widths($this->html($this->components((string) file_get_contents(self::FIXTURES.'/widths.mjml')))));
+        $this->assertSame($official, $this->widths($this->html($this->components($this->fixture('widths.mjml')))));
     }
 
     /**
@@ -97,6 +71,43 @@ class ComponentTest extends TestCase
         );
     }
 
+    #[Test]
+    public function it_reads_attributes_as_mjml_does(): void
+    {
+        $official = $this->fixture('attributes.html');
+        $html = $this->html($this->components($this->fixture('attributes.mjml')));
+
+        $this->assertCount(8, $this->widths($official));
+        $this->assertSame($this->widths($official), $this->widths($html));
+
+        $this->assertCount(6, $this->texts($official));
+        $this->assertSame($this->texts($official), $this->texts($html));
+    }
+
+    #[Test]
+    #[DataProvider('values')]
+    public function it_accepts_values_from_blade(string $attributes, string $expected): void
+    {
+        $this->assertStringContainsString(
+            $expected,
+            $this->html("<x-mjml><x-mj-image {$attributes} /></x-mjml>", ['title' => 'Tom & "Jerry"']),
+        );
+    }
+
+    /**
+     * @param  array<string, string>  $attributes
+     * @param  'top'|'right'|'bottom'|'left'  $side
+     */
+    #[Test]
+    #[DataProvider('sides')]
+    public function it_measures_one_side(array $attributes, string $side, int $padding, int $border): void
+    {
+        $section = Section::resolve($attributes);
+
+        $this->assertSame($padding, $section->paddingSize($side));
+        $this->assertSame($border, $section->borderSize($side));
+    }
+
     /**
      * Emails and the widths of their images.
      *
@@ -143,22 +154,39 @@ class ComponentTest extends TestCase
     }
 
     /**
-     * Render Blade markup.
+     * Attributes and what they become.
+     *
+     * @return array<string, array{string, string}>
      */
-    private function html(string $blade): string
+    public static function values(): array
     {
-        return trim(Blade::render($blade, deleteCachedView: true));
+        $title = 'title="Tom &amp; &quot;Jerry&quot;"';
+
+        return [
+            'written with entities' => ['title="Tom &amp; &quot;Jerry&quot;"', $title],
+            'echoed' => ['title="{{ $title }}"', $title],
+            'bound' => [':title="$title"', $title],
+            'a number' => [':width="300"', 'width="300"'],
+            'null' => [':padding="null"', 'width="600"'],
+            'true' => [':title="true"', 'title="true"'],
+        ];
     }
 
     /**
-     * Widths of the images in an email.
+     * Sections, with the padding and border on one side.
      *
-     * @return list<int>
+     * @return array<string, array{array<string, string>, 'top'|'right'|'bottom'|'left', int, int}>
      */
-    private function widths(string $html): array
+    public static function sides(): array
     {
-        preg_match_all('~<img\b[^>]*\bwidth="(\d+)"~', $html, $matches);
-
-        return array_map(intval(...), $matches[1]);
+        return [
+            'shorthand' => [['padding' => '1px 2px 3px 4px', 'border' => '5px solid'], 'left', 4, 5],
+            'a side of its own' => [['padding' => '1px', 'paddingLeft' => '2px', 'border' => '3px solid', 'borderLeft' => '4px solid'], 'left', 2, 4],
+            'zero on a side' => [['padding' => '1px', 'paddingLeft' => '0', 'border' => '3px solid', 'borderLeft' => '0'], 'left', 0, 0],
+            'no border on a side' => [['padding' => '1px', 'border' => '3px solid', 'borderLeft' => 'none'], 'left', 1, 0],
+            'an empty side' => [['padding' => '1px', 'paddingLeft' => '', 'border' => '3px solid', 'borderLeft' => ''], 'left', 1, 3],
+            'empty shorthand' => [['padding' => '', 'border' => ''], 'left', 0, 0],
+            'a side without an attribute' => [['padding' => '1px 2px'], 'top', 1, 0],
+        ];
     }
 }

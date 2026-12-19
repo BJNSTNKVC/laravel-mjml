@@ -46,7 +46,7 @@ class Placeholders
     public function fill(Component $root): HtmlString
     {
         try {
-            return new HtmlString($root->place()->toHtml());
+            return new HtmlString($root->place(Defaults::of($root))->toHtml());
         } finally {
             $this->components = array_diff_key($this->components, $this->used);
             $this->used = [];

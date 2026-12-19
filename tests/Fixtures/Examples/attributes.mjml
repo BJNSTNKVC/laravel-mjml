@@ -1,0 +1,36 @@
+<mjml>
+    <mj-body width="700px">
+        <mj-section padding="20px 40px 0 10px">
+            <mj-column padding="5px 15px">
+                <mj-image padding="0" src="https://example.com/shorthand.png" />
+                <mj-image padding="10px 20px 5px" src="https://example.com/three-values.png" />
+                <mj-image padding="10px 20px" padding-left="0" src="https://example.com/one-side.png" />
+                <mj-image padding="0" padding-right="5%" src="https://example.com/percent-padding.png" />
+            </mj-column>
+        </mj-section>
+        <mj-section border="3px solid #cccccc" border-left="none" padding="0">
+            <mj-column border="2px solid #cccccc" inner-border="solid 4px #cccccc">
+                <mj-image padding="0" border="1px solid #cccccc" src="https://example.com/borders.png" />
+            </mj-column>
+        </mj-section>
+        <mj-section padding="0">
+            <mj-column width="50.5%" padding="10.9px">
+                <mj-image padding="0" src="https://example.com/percent-column.png" />
+            </mj-column>
+            <mj-column width="200.9px">
+                <mj-image padding="0" width="120px" src="https://example.com/narrow.png" />
+                <mj-image padding="0" width="900px" src="https://example.com/too-wide.png" />
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-column>
+                <mj-text color="#abc">Short color</mj-text>
+                <mj-text color="#ABCDEF">Long color</mj-text>
+                <mj-text color="rgb(10, 20, 30)">RGB color</mj-text>
+                <mj-text color="red">Named color</mj-text>
+                <mj-text align="center" font-size="20px" line-height="150%">Units</mj-text>
+                <mj-text font-family="&quot;Open Sans&quot;, 'Lato', Arial">Entities</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

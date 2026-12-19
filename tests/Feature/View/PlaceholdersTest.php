@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
-use Bjnstnkvc\Mjml\Tests\Fixtures\Sizing\Email\View\Components\Image;
-use Bjnstnkvc\Mjml\Tests\Fixtures\Sizing\Email\View\Components\Mjml;
+use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Image;
+use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Mjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\View\Component;
 use Bjnstnkvc\Mjml\View\Placeholders;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use Illuminate\View\ComponentSlot;
 use LogicException;
 use Override;
@@ -26,7 +27,7 @@ class PlaceholdersTest extends TestCase
     {
         parent::setUp();
 
-        View::addNamespace('mjml', __DIR__.'/../../Fixtures/Sizing/Email/resources/views');
+        View::addNamespace('mjml', __DIR__.'/../../Fixtures/Examples/Email/resources/views');
     }
 
     #[Test]
@@ -78,6 +79,8 @@ class PlaceholdersTest extends TestCase
      */
     private function render(Component $component, string $slot = ''): string
     {
+        $component->withName(Str::kebab(class_basename($component)));
+
         $html = $component->resolveView()([...$component->data(), 'slot' => new ComponentSlot($slot)]);
 
         $this->assertInstanceOf(Htmlable::class, $html);

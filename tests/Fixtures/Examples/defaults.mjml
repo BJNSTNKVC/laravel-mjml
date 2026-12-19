@@ -1,0 +1,43 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-text font-size="20px" line-height="2" padding="1px" />
+            <mj-all color="#abc" css-class="everywhere" font-family="Arial" font-size="30px" />
+            <mj-class name="green" color="#0f0" css-class="green" font-size="21px" />
+            <mj-class name="large" css-class="large" font-size="40px" />
+            <mj-class name="outer">
+                <mj-text align="right" font-size="50px" />
+            </mj-class>
+            <mj-section padding="0" />
+            <mj-section padding-left="30px" />
+            <mj-image padding="0 10px" />
+        </mj-attributes>
+        <mj-attributes>
+            <mj-text line-height="3" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Tag over all</mj-text>
+                <mj-text mj-class="green">Class over tag</mj-text>
+                <mj-text mj-class="green large">Last class</mj-text>
+                <mj-text mj-class="large green missing">Last class, other way around</mj-text>
+                <mj-text mj-class="green" css-class="own" color="#00f" font-size="22px">Own attributes</mj-text>
+                <mj-text css-class="">Own empty class</mj-text>
+                <mj-image src="https://example.com/default-padding.png" />
+                <mj-image padding-left="0" src="https://example.com/own-side.png" />
+            </mj-column>
+        </mj-section>
+        <mj-section mj-class="outer" padding-left="0">
+            <mj-column>
+                <mj-text>Inside a class</mj-text>
+                <mj-text mj-class="green">Outer class over own class</mj-text>
+                <mj-text font-size="10px">Own attributes inside a class</mj-text>
+            </mj-column>
+            <mj-column mj-class="green">
+                <mj-text>Closest class only</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
