@@ -4,13 +4,28 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Mjml\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Blade;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class MjmlTest extends TestCase
 {
+    use ComparesWithMjml;
+
+    /**
+     * Stand in for the components the package doesn't have yet.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Blade::anonymousComponentPath(__DIR__.'/../../../../../tests/Fixtures/components');
+    }
+
     #[Test]
     public function it_renders_a_whole_document(): void
     {
@@ -18,6 +33,13 @@ class MjmlTest extends TestCase
 
         $this->assertStringStartsWith('<!doctype html>', $html);
         $this->assertMatchesRegularExpression('~</head>\s*<body>Hello John Doe</body>\s*</html>$~', $html);
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -53,6 +75,22 @@ class MjmlTest extends TestCase
 
         $this->assertSame(2, substr_count($html, '="&quot;&gt;&lt;script&gt;"'));
         $this->assertStringNotContainsString('<script>', $html);
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'empty attributes' => ['empty'],
+            'version for older Outlook inboxes' => ['owa'],
+            'language' => ['lang'],
+            'direction' => ['dir'],
+        ];
     }
 
     /**
