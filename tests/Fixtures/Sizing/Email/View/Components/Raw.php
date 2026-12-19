@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bjnstnkvc\Mjml\Tests\Fixtures\Sizing\Email\View\Components;
+
+use Bjnstnkvc\Mjml\View\Component;
+use Illuminate\Contracts\View\View;
+use Override;
+
+class Raw extends Component
+{
+    /**
+     * Get the view that represents the component.
+     */
+    #[Override]
+    public function render(): View
+    {
+        return view('mjml::raw');
+    }
+
+    /**
+     * Whether siblings ignore this component when sharing the width.
+     */
+    #[Override]
+    protected function isRaw(): bool
+    {
+        return true;
+    }
+}

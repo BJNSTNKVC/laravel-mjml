@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bjnstnkvc\Mjml\Tests\Feature\View;
+
+use Bjnstnkvc\Mjml\Tests\Fixtures\Sizing\Email\View\Components\Image;
+use Bjnstnkvc\Mjml\Tests\Fixtures\Sizing\Email\View\Components\Mjml;
+use Bjnstnkvc\Mjml\Tests\TestCase;
+use Bjnstnkvc\Mjml\View\Component;
+use Bjnstnkvc\Mjml\View\Placeholders;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\View;
+use Illuminate\View\ComponentSlot;
+use LogicException;
+use Override;
+use PHPUnit\Framework\Attributes\Test;
+
+class PlaceholdersTest extends TestCase
+{
+    /**
+     * Find the views of the example components.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        View::addNamespace('mjml', __DIR__.'/../../Fixtures/Sizing/Email/resources/views');
+    }
+
+    #[Test]
+    public function it_splits_markup_into_text_and_components(): void
+    {
+        $placeholders = new Placeholders;
+        $image = new Image;
+
+        $this->assertSame(
+            ['One', $image, $image, '0'],
+            $placeholders->split('One'.$placeholders->hold($image).$placeholders->hold($image).'0'),
+        );
+        $this->assertSame([], $placeholders->split(''));
+    }
+
+    #[Test]
+    public function it_uses_a_component_more_than_once_in_an_email(): void
+    {
+        $image = $this->render(new Image);
+
+        $this->assertSame(2, substr_count($this->render(new Mjml, $image.$image), '<img'));
+    }
+
+    #[Test]
+    public function it_lets_go_of_components_once_their_email_is_rendered(): void
+    {
+        $image = $this->render(new Image);
+
+        $this->render(new Mjml, $image);
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Render it again');
+
+        $this->render(new Mjml, $image);
+    }
+
+    #[Test]
+    public function it_keeps_components_of_an_email_that_is_still_being_written(): void
+    {
+        $image = $this->render(new Image);
+
+        $this->render(new Mjml, $this->render(new Image));
+
+        $this->assertStringContainsString('<img', $this->render(new Mjml, $image));
+    }
+
+    /**
+     * Render a component as Blade does.
+     */
+    private function render(Component $component, string $slot = ''): string
+    {
+        $html = $component->resolveView()([...$component->data(), 'slot' => new ComponentSlot($slot)]);
+
+        $this->assertInstanceOf(Htmlable::class, $html);
+
+        return $html->toHtml();
+    }
+}

@@ -1,0 +1,49 @@
+<mjml>
+    <mj-body width="700px">
+        <mj-section>
+            <mj-column>
+                <mj-image padding="0" src="https://example.com/one-column.png" />
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-column>
+                <mj-image padding="0" src="https://example.com/three-columns.png" />
+            </mj-column>
+            <mj-column>
+                <mj-image padding="0" src="https://example.com/three-columns.png" />
+                <mj-image padding="0" src="https://example.com/three-columns.png" />
+            </mj-column>
+            <mj-column>
+                <mj-image padding="0" src="https://example.com/three-columns.png" />
+            </mj-column>
+        </mj-section>
+        <mj-section padding-left="40px" padding-right="20px">
+            <mj-column padding-left="10px" padding-right="15px">
+                <mj-image padding="0" src="https://example.com/paddings.png" />
+            </mj-column>
+            <mj-column>
+                <mj-image padding="0" src="https://example.com/paddings.png" />
+            </mj-column>
+        </mj-section>
+        <mj-section padding-left="50px">
+            <mj-column width="33.33%">
+                <mj-image padding="0" src="https://example.com/percent.png" />
+            </mj-column>
+            <mj-column width="200px" padding-left="12px">
+                <mj-image padding="0" src="https://example.com/pixels.png" />
+            </mj-column>
+            <mj-column>
+                <mj-image padding="0" src="https://example.com/no-width.png" />
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-raw><p>Lorem ipsum</p></mj-raw>
+            <mj-column>
+                <mj-image padding="0" src="https://example.com/next-to-raw.png" />
+            </mj-column>
+            <mj-column>
+                <mj-image padding="0" src="https://example.com/next-to-raw.png" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

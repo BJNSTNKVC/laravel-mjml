@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bjnstnkvc\Mjml\View;
+
+use Illuminate\Support\HtmlString;
+use LogicException;
+
+class Placeholders
+{
+    /**
+     * Pattern of a placeholder.
+     */
+    private const string PATTERN = '~<mj-placeholder id="(\w+)"></mj-placeholder>~';
+
+    /**
+     * Components waiting for their email, by ID.
+     *
+     * @var array<string, Component>
+     */
+    private array $components = [];
+
+    /**
+     * IDs of the components an email has used.
+     *
+     * @var array<string, true>
+     */
+    private array $used = [];
+
+    /**
+     * Keep a component and put a placeholder in its place.
+     */
+    public function hold(Component $component): HtmlString
+    {
+        $id = bin2hex(random_bytes(8));
+
+        $this->components[$id] = $component;
+
+        return new HtmlString("<mj-placeholder id=\"{$id}\"></mj-placeholder>");
+    }
+
+    /**
+     * Render an email with the components its placeholders stand for.
+     */
+    public function fill(Component $root): HtmlString
+    {
+        try {
+            return new HtmlString($root->place()->toHtml());
+        } finally {
+            $this->components = array_diff_key($this->components, $this->used);
+            $this->used = [];
+        }
+    }
+
+    /**
+     * Split markup into text and the components between it.
+     *
+     * @return list<string|Component>
+     */
+    public function split(string $html): array
+    {
+        $parts = [];
+
+        // The pattern captures the IDs, so every second piece is one.
+        foreach (preg_split(self::PATTERN, $html, flags: PREG_SPLIT_DELIM_CAPTURE) ?: [] as $index => $piece) {
+            if ($piece !== '') {
+                $parts[] = $index % 2 === 1 ? $this->find($piece) : $piece;
+            }
+        }
+
+        return $parts;
+    }
+
+    /**
+     * Component a placeholder stands for.
+     */
+    private function find(string $id): Component
+    {
+        $this->used[$id] = true;
+
+        return $this->components[$id] ?? throw new LogicException(
+            'An MJML component can only be used in the email it was rendered for. Render it again instead of reusing or caching its output.',
+        );
+    }
+}

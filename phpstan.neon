@@ -10,5 +10,6 @@ parameters:
     excludePaths:
         - src/Components/*/resources/views
         - tests/Fixtures/Modules
+        - tests/Fixtures/Sizing
     tmpDir: build/phpstan
     reportUnmatchedIgnoredErrors: true

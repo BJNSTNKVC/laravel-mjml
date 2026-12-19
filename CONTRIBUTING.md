@@ -106,6 +106,40 @@ Nothing has to be registered by hand. The package finds the classes and names ea
 `SocialElement` becomes `<x-mj-social-element>`. Only `Mjml` goes without the `mj-`. Views are loaded as
 `mjml::social-element`, and the test suites pick up the tests.
 
+### Sizes
+
+Blade renders the inside of a component before the component itself, so a column can't ask how many columns there are, or
+an image how wide its column is. Component classes therefore extend `Bjnstnkvc\Mjml\View\Component`, which puts a
+placeholder in the email instead. Once all of `<x-mjml>` is known, the views are rendered from the outside in, and each
+component can use:
+
+| Member             | Description                                                                              |
+|--------------------|------------------------------------------------------------------------------------------|
+| `containerWidth()` | Width the parent leaves for the component, in pixels. 600 when nothing sets one.         |
+| `innerWidth()`     | Width left for its children. Override it in components that set a width or have padding. |
+| `siblings()`       | Number of components sharing the parent, itself included and raw ones left out.          |
+| `$parent`          | Component it is in, or `null`.                                                           |
+| `$children`        | Components directly inside it, also available in the view.                               |
+
+A column, for example, divides the width of its section:
+
+```php
+public function innerWidth(): float
+{
+    return $this->containerWidth() / $this->siblings();
+}
+```
+
+Use these in `render()`, in the view or in methods called from it. They aren't known in the constructor yet.
+
+`{{ $slot }}` renders the children where they were written, along with any markup between them. To wrap each child, loop
+over `$children` and print it with `{{ $child }}`.
+
+Two kinds of components override one more method. `isRoot()` returns `true` for the one an email starts with, and
+`isRaw()` for those that take no part in sharing the width.
+
+Without `<x-mjml>` around them, components render only their placeholder, so tests always render a whole email.
+
 ## Comparing with MJML
 
 Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with
