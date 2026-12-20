@@ -1,0 +1,9 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all background-color="#ff0000" css-class="everywhere" />
+            <mj-body background-color="rgb(1, 2, 3)" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body></mj-body>
+</mjml>
