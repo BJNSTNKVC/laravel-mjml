@@ -12,7 +12,7 @@ class Placeholders
     /**
      * Pattern of a placeholder.
      */
-    private const string PATTERN = '~<mj-placeholder id="(\w+)"></mj-placeholder>~';
+    private const string PATTERN = '<mj-placeholder id="(\w+)"></mj-placeholder>';
 
     /**
      * Components waiting for their email, by ID.
@@ -63,13 +63,23 @@ class Placeholders
         $parts = [];
 
         // The pattern captures the IDs, so every second piece is one.
-        foreach (preg_split(self::PATTERN, $html, flags: PREG_SPLIT_DELIM_CAPTURE) ?: [] as $index => $piece) {
+        foreach (preg_split('~'.self::PATTERN.'~', $html, flags: PREG_SPLIT_DELIM_CAPTURE) ?: [] as $index => $piece) {
             if ($piece !== '') {
                 $parts[] = $index % 2 === 1 ? $this->find($piece) : $piece;
             }
         }
 
         return $parts;
+    }
+
+    /**
+     * Leave only the components and comments of markup.
+     */
+    public function strip(string $html): string
+    {
+        preg_match_all('~<!--.*?-->|'.self::PATTERN.'~s', $html, $matches);
+
+        return implode("\n", $matches[0]);
     }
 
     /**

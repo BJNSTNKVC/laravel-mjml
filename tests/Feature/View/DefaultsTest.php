@@ -50,6 +50,14 @@ class DefaultsTest extends TestCase
     }
 
     #[Test]
+    public function it_reads_only_the_first_head(): void
+    {
+        $head = fn (int $width): string => "<x-mj-head><x-mj-attributes><x-mj-image width=\"{$width}px\" /></x-mj-attributes></x-mj-head>";
+
+        $this->assertSame([120], $this->widths($this->html("<x-mjml>{$head(120)}{$head(80)}<x-mj-image /></x-mjml>")));
+    }
+
+    #[Test]
     public function it_leaves_out_the_head(): void
     {
         $html = $this->html(
