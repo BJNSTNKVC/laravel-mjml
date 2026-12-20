@@ -68,6 +68,11 @@ languages read from right to left.
 
 Both are set on the `<html>` tag and once more around the content, since webmail clients remove the first.
 
+## Contents
+
+Everything readers see goes in the [Body](../../Body/docs/README.md) component. Only the head and the body belong
+directly inside `<x-mjml>`. Anything else written there is left out, as it is by MJML.
+
 ## Title, fonts and styles
 
 Whatever applies to the whole email, such as its title, fonts and styles, goes in the [Head](../../Head/docs/README.md)
@@ -75,6 +80,5 @@ component.
 
 ## Differences from MJML
 
-The document is the one MJML 5.4 makes, apart from its whitespace. Text, HTML and comments written directly inside
-`<x-mjml>`, outside of the other components, end up in the email, while MJML drops them. Use Blade comments
-(`{{-- --}}`) for notes to yourself.
+The document is the one MJML 5.4 makes, apart from its whitespace. MJML refuses an email without a body, while here
+it comes out empty.
