@@ -1,0 +1,8 @@
+<mjml>
+    <mj-body id="one">
+        <mj-raw><p>Hello John Doe</p></mj-raw>
+    </mj-body>
+    <mj-body id="two">
+        <mj-raw><p>Hello Jane Doe</p></mj-raw>
+    </mj-body>
+</mjml>

@@ -50,7 +50,7 @@ class PlaceholdersTest extends TestCase
         $image = $placeholders->hold(new Image);
 
         $this->assertSame(
-            "{$image}\n<!-- Two\nlines -->\n<!--[if mso]><b>Three</b><![endif]-->\n{$image}",
+            "{$image}<!-- Two\nlines --><!--[if mso]><b>Three</b><![endif]-->{$image}",
             $placeholders->strip("One{$image}<p><!-- Two\nlines --></p><!--[if mso]><b>Three</b><![endif]-->{$image} four"),
         );
         $this->assertSame('', $placeholders->strip('<p>One</p>'));

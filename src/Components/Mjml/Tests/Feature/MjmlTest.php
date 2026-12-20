@@ -5,34 +5,23 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Mjml\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
+use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
-use Illuminate\Support\Facades\Blade;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class MjmlTest extends TestCase
 {
     use ComparesWithMjml;
-
-    /**
-     * Stand in for the components the package doesn't have yet.
-     */
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Blade::anonymousComponentPath(__DIR__.'/../../../../../tests/Fixtures/components');
-    }
+    use RegistersStandIns;
 
     #[Test]
     public function it_renders_a_whole_document(): void
     {
-        $html = $this->html('<x-mjml><body>Hello John Doe</body></x-mjml>');
+        $html = $this->html('<x-mjml><x-mj-body /></x-mjml>');
 
         $this->assertStringStartsWith('<!doctype html>', $html);
-        $this->assertMatchesRegularExpression('~</head>\s*<body>Hello John Doe</body>\s*</html>$~', $html);
+        $this->assertMatchesRegularExpression('~</head>\s*<body\s[^>]*>.*</body>\s*</html>$~s', $html);
     }
 
     #[Test]
@@ -40,6 +29,15 @@ class MjmlTest extends TestCase
     public function it_matches_the_official_output(string $fixture): void
     {
         $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
+    public function it_leaves_out_everything_outside_the_head_and_body(): void
+    {
+        $this->assertSame(
+            $this->html('<x-mjml><x-mj-body /></x-mjml>'),
+            $this->html('<x-mjml>Lorem ipsum<x-mj-body /><p>dolor</p><!-- sit amet --></x-mjml>'),
+        );
     }
 
     #[Test]
@@ -90,6 +88,7 @@ class MjmlTest extends TestCase
             'version for older Outlook inboxes' => ['owa'],
             'language' => ['lang'],
             'direction' => ['dir'],
+            'contents outside the head and body' => ['outside'],
         ];
     }
 
@@ -122,15 +121,5 @@ class MjmlTest extends TestCase
             'empty' => ['dir=""', 'auto'],
             'text' => ['dir="rtl"', 'rtl'],
         ];
-    }
-
-    /**
-     * Render Blade markup.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    private function html(string $blade, array $data = []): string
-    {
-        return trim(Blade::render($blade, $data, deleteCachedView: true));
     }
 }

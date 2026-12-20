@@ -148,6 +148,9 @@ Use these in `render()`, in the view or in methods called from it. They aren't k
 `{{ $slot }}` renders the children where they were written, along with any markup between them. To wrap each child, loop
 over `$children` and print it with `{{ $child }}`.
 
+Components that only take other components use the `Bjnstnkvc\Mjml\Concerns\LeavesOutText` trait. It drops the text
+and tags written directly inside them and keeps HTML comments, as MJML does.
+
 Two kinds of components override one more method. `isRoot()` returns `true` for the one an email starts with, and
 `isRaw()` for those that take no part in sharing the width.
 
@@ -215,6 +218,9 @@ docker compose exec node npm run fixtures
 ```
 
 Commit them along with the fixture, and never edit them by hand.
+
+Fixtures can use a few components the package doesn't have yet, through the example ones the `RegistersStandIns` trait
+registers. Remove each from the trait once the real component exists.
 
 To move to a newer MJML, install it, generate the files again and review what changed with `git diff`:
 

@@ -32,7 +32,10 @@ class Mjml extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::mjml', ['head' => $this->child('mj-head')]);
+        return view('mjml::mjml', [
+            'head' => $this->child('mj-head'),
+            'body' => $this->child('mj-body'),
+        ]);
     }
 
     /**
