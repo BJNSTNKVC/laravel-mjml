@@ -211,9 +211,19 @@ class Markup
         do {
             $index += $step;
             $part = $parts[$index] ?? null;
-        } while ($part !== null && ($part['type'] === 'comment' || $part['outlook'] !== $outlook));
+        } while ($part !== null && ($part['type'] === 'comment' || $part['outlook'] !== $outlook || self::blank($part)));
 
         return $part !== null && ($part['type'] === 'text' || in_array(self::name($part['value']), self::INLINE, true));
+    }
+
+    /**
+     * Whether a part is text with nothing but spaces.
+     *
+     * @param  Part  $part
+     */
+    private static function blank(array $part): bool
+    {
+        return $part['type'] === 'text' && self::collapse($part['value']) === '';
     }
 
     /**

@@ -37,5 +37,5 @@
         <![endif]-->
         {{ $head }}
     </head>
-    {{ $slot->without('mj-head') }}
+    {{ $body }}
 </html>

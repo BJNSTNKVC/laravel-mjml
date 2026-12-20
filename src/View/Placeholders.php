@@ -79,7 +79,7 @@ class Placeholders
     {
         preg_match_all('~<!--.*?-->|'.self::PATTERN.'~s', $html, $matches);
 
-        return implode("\n", $matches[0]);
+        return implode('', $matches[0]);
     }
 
     /**

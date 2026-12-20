@@ -52,16 +52,6 @@ trait RendersExamples
     }
 
     /**
-     * Render Blade markup.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    private function html(string $blade, array $data = []): string
-    {
-        return trim(Blade::render($blade, $data, deleteCachedView: true));
-    }
-
-    /**
      * Cells of the texts in an email, without meaningless differences.
      *
      * @return list<string>

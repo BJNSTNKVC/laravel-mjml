@@ -6,25 +6,12 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Concerns;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
-use Illuminate\Support\Facades\Blade;
-use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\ExpectationFailedException;
 
 class ComparesWithMjmlTest extends TestCase
 {
     use ComparesWithMjml;
-
-    /**
-     * Stand in for the components the package doesn't have yet.
-     */
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Blade::anonymousComponentPath(__DIR__.'/../../Fixtures/components');
-    }
 
     #[Test]
     public function it_matches_the_official_output(): void
