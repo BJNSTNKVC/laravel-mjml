@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Illuminate\Support\HtmlString;
 use Illuminate\View\ComponentSlot;
 use Override;
 
@@ -21,14 +22,27 @@ class Slot extends ComponentSlot
     }
 
     /**
+     * Contents in order, each of them printable on its own.
+     *
+     * @return list<HtmlString|Component>
+     */
+    public function parts(): array
+    {
+        return array_map(
+            fn (string|Component $part): HtmlString|Component => is_string($part) ? new HtmlString($part) : $part,
+            $this->parts,
+        );
+    }
+
+    /**
      * Render the components along with the markup around them.
      */
     #[Override]
     public function toHtml(): string
     {
         return implode('', array_map(
-            fn (string|Component $part): string => $part instanceof Component ? $part->toHtml() : $part,
-            $this->parts,
+            fn (HtmlString|Component $part): string => $part->toHtml(),
+            $this->parts(),
         ));
     }
 }

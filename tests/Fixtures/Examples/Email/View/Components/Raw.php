@@ -23,7 +23,7 @@ class Raw extends Component
      * Whether siblings ignore this component when sharing the width.
      */
     #[Override]
-    protected function isRaw(): bool
+    public function isRaw(): bool
     {
         return true;
     }

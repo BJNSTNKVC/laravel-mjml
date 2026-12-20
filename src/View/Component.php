@@ -216,6 +216,50 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * Join CSS declarations, leaving out those without a value.
+     *
+     * @param  array<string, string|null>  $styles
+     */
+    public function styles(array $styles): string
+    {
+        $declarations = [];
+
+        foreach ($styles as $property => $value) {
+            if ($value !== null) {
+                $declarations[] = "{$property}: {$value};";
+            }
+        }
+
+        return implode(' ', $declarations);
+    }
+
+    /**
+     * CSS classes for the Outlook markup around this component.
+     */
+    public function outlookClass(): string
+    {
+        return (string) preg_replace('~\S+~', '$0-outlook', $this->value('css-class'));
+    }
+
+    /**
+     * Styles for the Outlook cell around this component.
+     *
+     * @return array<string, string|null>
+     */
+    public function outlookStyles(): array
+    {
+        return [];
+    }
+
+    /**
+     * Whether siblings ignore this component when sharing the width.
+     */
+    public function isRaw(): bool
+    {
+        return false;
+    }
+
+    /**
      * First component with a tag directly inside this one.
      */
     protected function child(string $tag): ?self
@@ -238,14 +282,6 @@ abstract class Component extends BladeComponent implements Htmlable
      * Whether the email starts with this component.
      */
     protected function isRoot(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Whether siblings ignore this component when sharing the width.
-     */
-    protected function isRaw(): bool
     {
         return false;
     }

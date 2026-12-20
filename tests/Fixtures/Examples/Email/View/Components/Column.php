@@ -14,7 +14,9 @@ class Column extends Component
     /**
      * Create a new component instance.
      *
+     * @param  string|null  $align  Alignment of the cell in classic Outlook.
      * @param  string|null  $border  Border around the contents.
+     * @param  string|null  $cssClass  CSS classes of the column.
      * @param  string|null  $innerBorder  Border around the contents, inside the padding.
      * @param  string|null  $padding  Space around the contents.
      * @param  string|null  $paddingLeft  Space left of the contents.
@@ -22,7 +24,9 @@ class Column extends Component
      * @param  string|null  $width  Width of the column, in pixels or percent.
      */
     public function __construct(
+        public readonly ?string $align = null,
         public readonly ?string $border = null,
+        public readonly ?string $cssClass = null,
         public readonly ?string $innerBorder = null,
         public readonly ?string $padding = null,
         public readonly ?string $paddingLeft = null,
@@ -51,6 +55,17 @@ class Column extends Component
         $size = Size::parse($this->width, decimals: true);
 
         return $size->unit === '%' ? $this->containerWidth() * $size->value / 100 : $size->value;
+    }
+
+    /**
+     * Styles for the Outlook cell around this component.
+     *
+     * @return array<string, string|null>
+     */
+    #[Override]
+    public function outlookStyles(): array
+    {
+        return ['vertical-align' => 'top', 'width' => (int) $this->outerWidth().'px'];
     }
 
     /**
