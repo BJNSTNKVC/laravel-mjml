@@ -3,6 +3,10 @@
 The Body component holds everything readers see. It sets how wide the email is and the color behind it, and every
 section inside takes its available width from here.
 
+| Desktop                                                       | Phone                                                     |
+|---------------------------------------------------------------|-----------------------------------------------------------|
+| ![An email on a gray background, desktop](images/desktop.png) | ![An email on a gray background, phone](images/phone.png) |
+
 ## Usage
 
 Put it directly inside `<x-mjml>`, with the sections of the email in it:
