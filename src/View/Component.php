@@ -9,6 +9,7 @@ use Bjnstnkvc\Mjml\Helpers\Shorthand;
 use Closure;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\View\Component as BladeComponent;
 use Illuminate\View\ComponentSlot;
@@ -106,7 +107,7 @@ abstract class Component extends BladeComponent implements Htmlable
         );
 
         $component->children = self::components($parts);
-        $component->viewData['slot'] = new Slot($this->slot()->toHtml(), $parts);
+        $component->viewData['slot'] = new Slot($this->markup(), $parts);
 
         return $component;
     }
@@ -215,6 +216,25 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * First component with a tag directly inside this one.
+     */
+    protected function child(string $tag): ?self
+    {
+        return Arr::first($this->children, fn (self $component): bool => $component->componentName === $tag);
+    }
+
+    /**
+     * Contents as Blade rendered them.
+     */
+    protected function markup(): string
+    {
+        /** @var ComponentSlot $slot */
+        $slot = $this->viewData['slot'];
+
+        return $slot->toHtml();
+    }
+
+    /**
      * Whether the email starts with this component.
      */
     protected function isRoot(): bool
@@ -278,24 +298,13 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Contents as Blade rendered them.
-     */
-    private function slot(): ComponentSlot
-    {
-        /** @var ComponentSlot $slot */
-        $slot = $this->viewData['slot'];
-
-        return $slot;
-    }
-
-    /**
      * Contents split into text and components.
      *
      * @return list<string|Component>
      */
     private function parts(): array
     {
-        return app(Placeholders::class)->split($this->slot()->toHtml());
+        return app(Placeholders::class)->split($this->markup());
     }
 
     /**

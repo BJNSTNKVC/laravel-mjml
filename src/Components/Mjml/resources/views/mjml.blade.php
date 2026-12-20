@@ -35,6 +35,7 @@
                 .mj-outlook-group-fix { width: 100% !important; }
             </style>
         <![endif]-->
+        {{ $head }}
     </head>
-    {{ $slot }}
+    {{ $slot->without('mj-head') }}
 </html>

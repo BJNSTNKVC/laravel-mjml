@@ -21,6 +21,17 @@ class Slot extends ComponentSlot
     }
 
     /**
+     * Copy the slot, leaving out the components with a tag.
+     */
+    public function without(string $tag): self
+    {
+        return new self($this->contents, array_values(array_filter(
+            $this->parts,
+            fn (string|Component $part): bool => is_string($part) || $part->componentName !== $tag,
+        )));
+    }
+
+    /**
      * Render the components along with the markup around them.
      */
     #[Override]

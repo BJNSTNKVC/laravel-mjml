@@ -34,11 +34,11 @@ class Defaults
     {
         $defaults = new self;
 
-        foreach ($email->contents('mj-head') as $head) {
-            foreach ($head->contents('mj-attributes') as $attributes) {
-                foreach ($attributes->contents() as $component) {
-                    $defaults->add($component);
-                }
+        $head = $email->contents('mj-head')[0] ?? null;
+
+        foreach ($head?->contents('mj-attributes') ?? [] as $attributes) {
+            foreach ($attributes->contents() as $component) {
+                $defaults->add($component);
             }
         }
 
