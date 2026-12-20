@@ -3,6 +3,10 @@
 The Section component is a row of the email. It holds the columns and can have a color or an image behind them, either
 within the email or across the whole screen.
 
+| Desktop                                                                            | Phone                                                                          |
+|------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| ![A section with an image above one with two columns, desktop](images/desktop.png) | ![A section with an image above one with two columns, phone](images/phone.png) |
+
 ## Usage
 
 Put it in the [Body](../../Body/docs/README.md) component, with at least one column in it:
