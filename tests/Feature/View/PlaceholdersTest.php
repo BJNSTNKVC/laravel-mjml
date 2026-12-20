@@ -44,6 +44,19 @@ class PlaceholdersTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_only_components_and_comments(): void
+    {
+        $placeholders = new Placeholders;
+        $image = $placeholders->hold(new Image);
+
+        $this->assertSame(
+            "{$image}\n<!-- Two\nlines -->\n<!--[if mso]><b>Three</b><![endif]-->\n{$image}",
+            $placeholders->strip("One{$image}<p><!-- Two\nlines --></p><!--[if mso]><b>Three</b><![endif]-->{$image} four"),
+        );
+        $this->assertSame('', $placeholders->strip('<p>One</p>'));
+    }
+
+    #[Test]
     public function it_uses_a_component_more_than_once_in_an_email(): void
     {
         $image = $this->render(new Image);

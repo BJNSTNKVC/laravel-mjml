@@ -23,6 +23,18 @@ class SlotTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_out_components_with_a_tag(): void
+    {
+        View::replaceNamespace('mjml', __DIR__.'/../../Fixtures/Examples/Email/resources/views');
+
+        $slot = new Slot('One, placeholder, two', ['One', (new Image)->withName('mj-image'), 'two']);
+
+        $this->assertSame('Onetwo', $slot->without('mj-image')->toHtml());
+        $this->assertStringContainsString('<img', $slot->without('mj-text')->toHtml());
+        $this->assertStringContainsString('<img', $slot->toHtml());
+    }
+
+    #[Test]
     public function it_knows_whether_it_is_empty(): void
     {
         $this->assertTrue((new Slot('', []))->isEmpty());
