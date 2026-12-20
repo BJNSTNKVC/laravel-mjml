@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Concerns;
 
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\All;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Attributes;
+use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Column;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Image;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Raw;
 use Illuminate\Support\Facades\Blade;
@@ -21,6 +22,7 @@ trait RegistersStandIns
         Blade::components([
             'mj-all' => All::class,
             'mj-attributes' => Attributes::class,
+            'mj-column' => Column::class,
             'mj-image' => Image::class,
             'mj-raw' => Raw::class,
         ]);
