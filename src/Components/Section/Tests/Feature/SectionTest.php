@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Section\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 class SectionTest extends TestCase
 {
+    use ComparesWithMjml;
     use RegistersStandIns;
 
     #[Test]
@@ -19,6 +21,23 @@ class SectionTest extends TestCase
         $html = $this->email('<x-mj-section><x-mj-raw><p>Hello John Doe</p></x-mj-raw></x-mj-section>');
 
         $this->assertMatchesRegularExpression('~<td\s[^>]*>\s*<!--.*?-->\s*<p>Hello John Doe</p>\s*<!--.*?-->\s*</td>~s', $html);
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
+    public function it_puts_columns_in_the_cells_of_the_official_output(): void
+    {
+        $official = $this->withoutColumns((string) file_get_contents(__DIR__.'/../Fixtures/columns.html'));
+        $html = $this->html($this->components((string) file_get_contents(__DIR__.'/../Fixtures/columns.mjml')));
+
+        $this->assertSame(3, substr_count($official, 'vertical-align:top;'));
+        $this->assertSameMarkup($official, $this->withoutColumns($html));
     }
 
     #[Test]
@@ -85,6 +104,28 @@ class SectionTest extends TestCase
     }
 
     /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute but those of an image' => ['attributes'],
+            'every attribute' => ['image'],
+            'positions of the image' => ['positions'],
+            'sizes of the image' => ['sizes'],
+            'as wide as the screen' => ['full-width'],
+            'as wide as the screen with an image' => ['full-width-image'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'components, comments and text' => ['contents'],
+            'in an email with a width of its own' => ['width'],
+        ];
+    }
+
+    /**
      * Contents of a section and the number of columns rendered.
      *
      * @return array<string, array{string, int}>
@@ -124,5 +165,17 @@ class SectionTest extends TestCase
     private function email(string $contents): string
     {
         return $this->html("<x-mjml><x-mj-body>{$contents}</x-mj-body></x-mjml>");
+    }
+
+    /**
+     * Body of an email, with its columns left empty.
+     */
+    private function withoutColumns(string $html): string
+    {
+        return (string) preg_replace(
+            ['~^.*(?=<body)~s', '~<div(?:\s+class="mj-column[^>]*)?>.*?</div>~s'],
+            '',
+            $html,
+        );
     }
 }

@@ -1,0 +1,12 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            Lorem ipsum
+            <mj-raw><p>Hello John Doe</p></mj-raw>
+            <!-- Lorem ipsum -->
+            <!--[if mso]><p>Hello Outlook</p><![endif]-->
+            dolor sit amet
+            <mj-raw><p>Hello Jane Doe</p></mj-raw>
+        </mj-section>
+    </mj-body>
+</mjml>

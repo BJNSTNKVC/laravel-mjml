@@ -1,0 +1,12 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all background-color="#ff0000" css-class="everywhere" padding="10px" />
+            <mj-section background-color="rgb(1, 2, 3)" full-width="full-width" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section></mj-section>
+        <mj-section background-color="#ffffff" padding="0"></mj-section>
+    </mj-body>
+</mjml>
