@@ -120,6 +120,7 @@ component can use:
 | `siblings()`       | Number of components sharing the parent, itself included and raw ones left out.          |
 | `$parent`          | Component it is in, or `null`.                                                           |
 | `$children`        | Components directly inside it, also available in the view.                               |
+| `child('mj-head')` | First of those with a tag, or `null`.                                                    |
 
 A column, for example, divides the width of its section:
 

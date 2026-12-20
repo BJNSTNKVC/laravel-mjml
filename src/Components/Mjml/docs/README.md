@@ -68,6 +68,11 @@ languages read from right to left.
 
 Both are set on the `<html>` tag and once more around the content, since webmail clients remove the first.
 
+## Title, fonts and styles
+
+Whatever applies to the whole email, such as its title, fonts and styles, goes in the [Head](../../Head/docs/README.md)
+component.
+
 ## Differences from MJML
 
 The document is the one MJML 5.4 makes, apart from its whitespace. Text, HTML and comments written directly inside
