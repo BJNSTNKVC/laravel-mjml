@@ -23,6 +23,8 @@ trait RendersExamples
             'Bjnstnkvc\\Mjml\\Tests\\Fixtures\\Examples',
         ));
 
+        View::replaceNamespace('mjml', []);
+
         $this->app?->register(MjmlServiceProvider::class, true);
 
         // PHP reserves the word "Class", so this component cannot be named after its

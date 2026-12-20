@@ -27,7 +27,7 @@ class PlaceholdersTest extends TestCase
     {
         parent::setUp();
 
-        View::addNamespace('mjml', __DIR__.'/../../Fixtures/Examples/Email/resources/views');
+        View::replaceNamespace('mjml', __DIR__.'/../../Fixtures/Examples/Email/resources/views');
     }
 
     #[Test]

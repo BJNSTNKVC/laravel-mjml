@@ -10,5 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A changelog recording notable changes for each release.
+- An MJML component that turns an email into a complete document with its language and reading direction.
 
 [Unreleased]: https://github.com/BJNSTNKVC/laravel-mjml/commits/master

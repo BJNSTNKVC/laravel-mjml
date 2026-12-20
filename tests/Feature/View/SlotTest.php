@@ -15,7 +15,7 @@ class SlotTest extends TestCase
     #[Test]
     public function it_renders_components_along_with_the_markup_around_them(): void
     {
-        View::addNamespace('mjml', __DIR__.'/../../Fixtures/Examples/Email/resources/views');
+        View::replaceNamespace('mjml', __DIR__.'/../../Fixtures/Examples/Email/resources/views');
 
         $slot = new Slot('One, placeholder, two', ['One', new Image, 'two']);
 

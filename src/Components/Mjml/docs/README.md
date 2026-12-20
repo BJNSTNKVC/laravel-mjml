@@ -1,0 +1,75 @@
+# MJML
+
+The MJML component is the root of every email. It turns everything inside it into a complete HTML document, with the
+language and reading direction of the email, and the styles and settings email clients need to show it the same way.
+
+## Usage
+
+Start the email with it, and put everything else inside:
+
+```blade
+<x-mjml lang="en" dir="ltr">
+    <x-mj-body>
+        <x-mj-section>
+            <x-mj-column>
+                <x-mj-text>Hello John Doe!</x-mj-text>
+            </x-mj-column>
+        </x-mj-section>
+    </x-mj-body>
+</x-mjml>
+```
+
+This renders, shortened to its structure:
+
+```html
+<!doctype html>
+<html lang="en" dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="..." xmlns:o="...">
+    <head>
+        <title></title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style type="text/css">...</style>
+    </head>
+    <body style="word-spacing: normal;">
+        <div lang="en" dir="ltr" role="article" aria-roledescription="email" style="word-spacing: normal;">
+            <!-- Your content -->
+        </div>
+    </body>
+</html>
+```
+
+An email has exactly one. The other components take their width from the ones around them, which is only known once the
+whole email is, so without it they don't render.
+
+## Attributes
+
+| Attribute | Default | Description                                                                             |
+|-----------|---------|-----------------------------------------------------------------------------------------|
+| `owa`     | None    | Set to `desktop` to show the desktop version in older, self-hosted Outlook.com inboxes. |
+| `lang`    | `und`   | Language the email is written in, such as `es`. `und` stands for an unknown one.        |
+| `dir`     | `auto`  | Direction the email is read in: `ltr`, `rtl` or `auto`.                                 |
+
+An empty attribute counts as a missing one. As in MJML, every other attribute is left out of the email.
+
+The `owa` attribute changes how columns are laid out, so an email without columns is the same with or without it.
+
+## Language and direction
+
+Screen readers pick their voice by the language, so set it in every email. To follow the locale of your app, or the one
+a Mailable is sent in, pass it along:
+
+```blade
+<x-mjml :lang="str_replace('_', '-', app()->getLocale())">
+    ...
+</x-mjml>
+```
+
+With `auto`, the email client works out the direction from the text. Set `dir="rtl"` for Arabic, Hebrew and other
+languages read from right to left.
+
+Both are set on the `<html>` tag and once more around the content, since webmail clients remove the first.
+
+## Differences from MJML
+
+The document is the one MJML 5.4 makes, apart from its whitespace. Text, HTML and comments written directly inside
+`<x-mjml>`, outside of the other components, end up in the email, while MJML drops them. Use Blade comments
+(`{{-- --}}`) for notes to yourself.
