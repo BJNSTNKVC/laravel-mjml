@@ -16,6 +16,11 @@
             <mj-text line-height="3" />
         </mj-attributes>
     </mj-head>
+    <mj-head>
+        <mj-attributes>
+            <mj-text color="#f00" padding="2px" />
+        </mj-attributes>
+    </mj-head>
     <mj-body>
         <mj-section>
             <mj-column>

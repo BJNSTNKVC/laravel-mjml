@@ -1,0 +1,12 @@
+<mjml>
+    <mj-head>
+        <mj-raw><meta name="author" content="John Doe"></mj-raw>
+        <!-- Lorem ipsum -->
+        <mj-attributes>
+            <mj-all color="#ff0000" />
+        </mj-attributes>
+        <!--[if mso]><style type="text/css">p { margin: 0; }</style><![endif]-->
+        <mj-raw><meta name="color-scheme" content="light dark"></mj-raw>
+    </mj-head>
+    <mj-body></mj-body>
+</mjml>

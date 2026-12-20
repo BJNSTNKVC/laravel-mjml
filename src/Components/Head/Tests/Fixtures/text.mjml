@@ -1,0 +1,8 @@
+<mjml>
+    <mj-head>
+        Lorem ipsum
+        <mj-raw><meta name="author" content="John Doe"></mj-raw>
+        dolor sit amet
+    </mj-head>
+    <mj-body></mj-body>
+</mjml>

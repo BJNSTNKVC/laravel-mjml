@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Head\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\All;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Attributes;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Raw;
@@ -16,6 +17,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class HeadTest extends TestCase
 {
+    use ComparesWithMjml;
+
     /**
      * Stand in for the components the package doesn't have yet.
      */
@@ -46,6 +49,13 @@ class HeadTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_leaves_out_its_attributes(): void
     {
         $this->assertSame($this->html('<x-mj-head />'), $this->html('<x-mj-head id="head" class="custom" />'));
@@ -68,6 +78,22 @@ class HeadTest extends TestCase
 
         $this->assertSame($count, substr_count($html, '<base>'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no contents' => ['empty'],
+            'components and comments' => ['contents'],
+            'text' => ['text'],
+            'after the body' => ['after-body'],
+            'more than one' => ['two'],
+        ];
     }
 
     /**
