@@ -6,10 +6,22 @@ namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\HtmlString;
 use Override;
 
 class Mjml extends Component
 {
+    /**
+     * Addresses of the fonts MJML loads when used, by name.
+     */
+    private const array FONTS = [
+        'Open Sans' => 'https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,700',
+        'Droid Sans' => 'https://fonts.googleapis.com/css?family=Droid+Sans:300,400,500,700',
+        'Lato' => 'https://fonts.googleapis.com/css?family=Lato:300,400,500,700',
+        'Roboto' => 'https://fonts.googleapis.com/css?family=Roboto:300,400,500,700',
+        'Ubuntu' => 'https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700',
+    ];
+
     /**
      * Create a new component instance.
      *
@@ -32,11 +44,28 @@ class Mjml extends Component
     #[Override]
     public function render(): View
     {
+        $body = new HtmlString($this->child('mj-body')?->toHtml() ?? '');
+
         return view('mjml::mjml', [
             'head' => $this->child('mj-head'),
-            'body' => $this->child('mj-body'),
+            'body' => $body,
+            'fonts' => $this->fonts($body->toHtml()),
             'queries' => $this->queries(),
         ]);
+    }
+
+    /**
+     * Addresses of the fonts the body uses.
+     *
+     * @return list<string>
+     */
+    private function fonts(string $body): array
+    {
+        return array_values(array_filter(
+            self::FONTS,
+            fn (string $name): bool => preg_match('~"[^"]*font-family:[^"]*'.preg_quote($name, '~').'[^"]*"~i', $body) === 1,
+            ARRAY_FILTER_USE_KEY,
+        ));
     }
 
     /**
