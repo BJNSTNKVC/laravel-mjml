@@ -23,6 +23,17 @@ class SlotTest extends TestCase
     }
 
     #[Test]
+    public function it_gives_each_part_in_a_printable_form(): void
+    {
+        $image = new Image;
+
+        [$text, $component] = (new Slot('<b>One</b>, placeholder', ['<b>One</b>', $image]))->parts();
+
+        $this->assertSame('<b>One</b>', $text->toHtml());
+        $this->assertSame($image, $component);
+    }
+
+    #[Test]
     public function it_knows_whether_it_is_empty(): void
     {
         $this->assertTrue((new Slot('', []))->isEmpty());

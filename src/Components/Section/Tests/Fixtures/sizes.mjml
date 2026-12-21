@@ -1,0 +1,18 @@
+<mjml>
+    <mj-body>
+        <mj-section background-url="https://example.com/image.png" background-repeat="repeat" background-position="left bottom" background-size="auto"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="repeat" background-position="left bottom" background-size="cover"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="repeat" background-position="left bottom" background-size="contain"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="repeat" background-position="left bottom" background-size="100px"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="repeat" background-position="left bottom" background-size="50%"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="repeat" background-position="left bottom" background-size="100px 50px"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="repeat" background-position="left bottom" background-size="auto 50%"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="no-repeat" background-position="left bottom" background-size="auto"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="no-repeat" background-position="left bottom" background-size="cover"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="no-repeat" background-position="left bottom" background-size="contain"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="no-repeat" background-position="left bottom" background-size="100px"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="no-repeat" background-position="left bottom" background-size="50%"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="no-repeat" background-position="left bottom" background-size="100px 50px"></mj-section>
+        <mj-section background-url="https://example.com/image.png" background-repeat="no-repeat" background-position="left bottom" background-size="auto 50%"></mj-section>
+    </mj-body>
+</mjml>

@@ -13,5 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An MJML component that turns an email into a complete document with its language and reading direction.
 - A Head component for everything that applies to the whole email rather than to one place in it.
 - A Body component that sets the width of an email and the color behind it.
+- A Section component for the rows of an email, with background images that show in classic Outlook too.
 
 [Unreleased]: https://github.com/BJNSTNKVC/laravel-mjml/commits/master

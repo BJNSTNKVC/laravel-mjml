@@ -145,14 +145,18 @@ attributes the way MJML reads them, so `padding-left` wins over `padding`:
 
 Use these in `render()`, in the view or in methods called from it. They aren't known in the constructor yet.
 
-`{{ $slot }}` renders the children where they were written, along with any markup between them. To wrap each child, loop
-over `$children` and print it with `{{ $child }}`.
+`{{ $slot }}` renders the children where they were written, along with any markup between them. To put markup around
+each child, loop over `$slot->parts()`, which also has the markup between them as an `HtmlString`. Print that and the
+children whose `isRaw()` is `true` as they are, as MJML does.
 
 Components that only take other components use the `Bjnstnkvc\Mjml\Concerns\LeavesOutText` trait. It drops the text
 and tags written directly inside them and keeps HTML comments, as MJML does.
 
 Two kinds of components override one more method. `isRoot()` returns `true` for the one an email starts with, and
 `isRaw()` for those that take no part in sharing the width.
+
+A section puts each child in a table cell for classic Outlook. Override `outlookStyles()` in components that go directly
+in one to style that cell. `outlookClass()` returns the component's `css-class` with `-outlook` after each class.
 
 Without `<x-mjml>` around them, components render only their placeholder, so tests always render a whole email.
 
@@ -180,6 +184,8 @@ Make every parameter a string, and `null` by default when MJML has no default. T
 - `true` and `false` become `'true'` and `'false'`.
 - `null` counts as not written, while an empty string is a value.
 - Entities are decoded, so print attributes with `{{ }}`, never with `{!! !!}`.
+
+In views, `{{ $styles(['color' => $color]) }}` writes inline styles and leaves out those that are `null`.
 
 An email can set defaults in `<x-mj-attributes>`. They are filled in before the views are rendered, so components have
 nothing to do for it. When several set the same attribute, the last of these wins:

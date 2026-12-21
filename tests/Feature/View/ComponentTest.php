@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RendersExamples;
+use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Column;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Section;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -108,6 +109,29 @@ class ComponentTest extends TestCase
         $this->assertSame($border, $section->borderSize($side));
     }
 
+    #[Test]
+    public function it_joins_styles_that_have_a_value(): void
+    {
+        $this->assertSame(
+            'border: 0; padding: ; margin: 0px auto;',
+            (new Section)->styles(['border' => '0', 'color' => null, 'padding' => '', 'margin' => '0px auto']),
+        );
+        $this->assertSame('', (new Section)->styles(['color' => null]));
+    }
+
+    #[Test]
+    #[DataProvider('classes')]
+    public function it_names_the_classes_of_its_outlook_markup(?string $classes, string $expected): void
+    {
+        $this->assertSame($expected, Column::resolve(['cssClass' => $classes])->outlookClass());
+    }
+
+    #[Test]
+    public function it_has_no_styles_for_its_outlook_cell(): void
+    {
+        $this->assertSame([], (new Section)->outlookStyles());
+    }
+
     /**
      * Emails and the widths of their images.
      *
@@ -187,6 +211,21 @@ class ComponentTest extends TestCase
             'an empty side' => [['padding' => '1px', 'paddingLeft' => '', 'border' => '3px solid', 'borderLeft' => ''], 'left', 1, 3],
             'empty shorthand' => [['padding' => '', 'border' => ''], 'left', 0, 0],
             'a side without an attribute' => [['padding' => '1px 2px'], 'top', 1, 0],
+        ];
+    }
+
+    /**
+     * CSS classes of a component and of its Outlook markup.
+     *
+     * @return array<string, array{string|null, string}>
+     */
+    public static function classes(): array
+    {
+        return [
+            'none' => [null, ''],
+            'empty' => ['', ''],
+            'one' => ['wide', 'wide-outlook'],
+            'more than one' => ['first wide', 'first-outlook wide-outlook'],
         ];
     }
 }
