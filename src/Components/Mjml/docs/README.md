@@ -78,6 +78,9 @@ directly inside `<x-mjml>`. Anything else written there is left out, as it is by
 Whatever applies to the whole email, such as its title, fonts and styles, goes in the [Head](../../Head/docs/README.md)
 component.
 
+Open Sans, Droid Sans, Lato, Roboto and Ubuntu are loaded from Google Fonts when the body uses them in a `font-family`,
+as MJML does. The [Text](../../Text/docs/README.md) component uses Ubuntu unless it sets a font of its own.
+
 ## Differences from MJML
 
 The document is the one MJML 5.4 makes, apart from its whitespace. MJML refuses an email without a body, while here
