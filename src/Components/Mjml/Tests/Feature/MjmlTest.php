@@ -32,6 +32,26 @@ class MjmlTest extends TestCase
     }
 
     #[Test]
+    public function it_writes_the_markup_for_outlook_without_spaces_between_tags(): void
+    {
+        $html = $this->html('<x-mjml><x-mj-body><x-mj-section><x-mj-column /><x-mj-column /></x-mj-section></x-mj-body></x-mjml>');
+
+        preg_match_all('~<!--\[if mso \| IE]>(.*?)<!\[endif]-->~s', $html, $matches);
+
+        $this->assertCount(5, $matches[1]);
+        $this->assertDoesNotMatchRegularExpression('~>\s+<|\s{2}~', implode('', $matches[1]));
+    }
+
+    #[Test]
+    public function it_joins_conditions_for_outlook_that_follow_each_other(): void
+    {
+        $html = $this->html('<x-mjml><x-mj-body><x-mj-section><x-mj-column /><x-mj-column /></x-mj-section></x-mj-body></x-mjml>');
+
+        $this->assertDoesNotMatchRegularExpression('~<!\[endif]-->\s*<!--\[if mso \| IE]>~', $html);
+        $this->assertStringContainsString('<!--[if mso | IE]></td><td ', $html);
+    }
+
+    #[Test]
     public function it_leaves_out_everything_outside_the_head_and_body(): void
     {
         $this->assertSame(
@@ -90,6 +110,7 @@ class MjmlTest extends TestCase
             'direction' => ['dir'],
             'contents outside the head and body' => ['outside'],
             'fonts used in the body' => ['fonts'],
+            'markup for classic Outlook' => ['outlook'],
         ];
     }
 

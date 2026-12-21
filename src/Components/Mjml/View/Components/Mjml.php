@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
+use Bjnstnkvc\Mjml\Helpers\Outlook;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
@@ -44,7 +45,7 @@ class Mjml extends Component
     #[Override]
     public function render(): View
     {
-        $body = new HtmlString($this->child('mj-body')?->toHtml() ?? '');
+        $body = new HtmlString(Outlook::minify($this->child('mj-body')?->toHtml() ?? ''));
 
         return view('mjml::mjml', [
             'head' => $this->child('mj-head'),
@@ -52,6 +53,15 @@ class Mjml extends Component
             'fonts' => $this->fonts($body->toHtml()),
             'queries' => $this->queries(),
         ]);
+    }
+
+    /**
+     * Render the email, joining the conditional comments for Outlook.
+     */
+    #[Override]
+    public function toHtml(): string
+    {
+        return Outlook::merge(parent::toHtml());
     }
 
     /**

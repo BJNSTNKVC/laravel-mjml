@@ -81,6 +81,15 @@ component.
 Open Sans, Droid Sans, Lato, Roboto and Ubuntu are loaded from Google Fonts when the body uses them in a `font-family`,
 as MJML does. The [Text](../../Text/docs/README.md) component uses Ubuntu unless it sets a font of its own.
 
+## Classic Outlook
+
+Classic Outlook for Windows lays emails out with Word, which ignores most of the CSS other clients follow. The
+components write tables for it in conditional comments that only Outlook reads, so columns stay side by side and
+backgrounds show there too, with nothing written by hand.
+
+As MJML does, the MJML component removes the spaces between the tags in those comments and joins neighbouring ones into
+one, which keeps the email smaller.
+
 ## Differences from MJML
 
 The document is the one MJML 5.4 makes, apart from its whitespace. MJML refuses an email without a body, while here

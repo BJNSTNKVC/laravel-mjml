@@ -33,7 +33,7 @@ class Markup
      */
     public static function normalize(string $html): string
     {
-        $parts = self::parts(self::ids(self::conditions($html)));
+        $parts = self::parts(self::ids($html));
         $lines = [];
 
         foreach ($parts as $index => $part) {
@@ -46,14 +46,6 @@ class Markup
         }
 
         return implode("\n", array_filter($lines, fn (string $line): bool => $line !== ''));
-    }
-
-    /**
-     * Merge neighbouring Outlook conditions, as MJML does.
-     */
-    private static function conditions(string $html): string
-    {
-        return (string) preg_replace('~(?<!<!--)<!\[endif]-->\s*<!--\[if mso \| IE]>~', '', $html);
     }
 
     /**

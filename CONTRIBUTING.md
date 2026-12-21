@@ -163,6 +163,10 @@ Two kinds of components override one more method. `isRoot()` returns `true` for 
 A section puts each child in a table cell for classic Outlook. Override `outlookStyles()` in components that go directly
 in one to style that cell. `outlookClass()` returns the component's `css-class` with `-outlook` after each class.
 
+Write the markup for classic Outlook in `<!--[if mso | IE]>` comments, formatted like the rest of the view. `<x-mjml>`
+removes the spaces between their tags and joins neighbouring ones, as MJML does, so closing one comment and opening the
+next leaves nothing behind.
+
 Without `<x-mjml>` around them, components render only their placeholder, so tests always render a whole email.
 
 ### Attributes
