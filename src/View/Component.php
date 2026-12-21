@@ -35,6 +35,16 @@ abstract class Component extends BladeComponent implements Htmlable
     protected array $children = [];
 
     /**
+     * Position among the parent's contents, comments included.
+     */
+    protected int $index = 0;
+
+    /**
+     * Number of the parent's contents, comments included.
+     */
+    protected int $total = 1;
+
+    /**
      * Data Blade collected for the view.
      *
      * @var array<string, mixed>
@@ -101,12 +111,25 @@ abstract class Component extends BladeComponent implements Htmlable
         // everything in the body receives the defaults we have been given.
         $inner = $this->componentName === 'mj-head' ? new Defaults : $defaults;
 
-        $parts = array_map(
-            fn (string|self $part): string|self => $part instanceof self ? $part->place($inner, $component) : $part,
-            $this->parts(),
-        );
+        $parts = [];
+        $index = 0;
+
+        foreach ($this->parts() as $part) {
+            if ($part instanceof self) {
+                $part = $part->place($inner, $component);
+                $part->index = $index++;
+            } else {
+                $index += preg_match_all('~<!--.*?-->~s', $part);
+            }
+
+            $parts[] = $part;
+        }
 
         $component->children = self::components($parts);
+
+        foreach ($component->children as $child) {
+            $child->total = $index;
+        }
         $component->viewData['slot'] = new Slot($this->markup(), $parts);
 
         return $component;
@@ -249,6 +272,16 @@ abstract class Component extends BladeComponent implements Htmlable
     public function outlookStyles(): array
     {
         return [];
+    }
+
+    /**
+     * Media queries of this component and its children, by class.
+     *
+     * @return array<string, string>
+     */
+    public function mediaQueries(): array
+    {
+        return array_merge([], ...array_map(fn (self $child): array => $child->mediaQueries(), $this->children));
     }
 
     /**

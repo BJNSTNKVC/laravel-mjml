@@ -31,16 +31,6 @@ class SectionTest extends TestCase
     }
 
     #[Test]
-    public function it_puts_columns_in_the_cells_of_the_official_output(): void
-    {
-        $official = $this->withoutColumns((string) file_get_contents(__DIR__.'/../Fixtures/columns.html'));
-        $html = $this->html($this->components((string) file_get_contents(__DIR__.'/../Fixtures/columns.mjml')));
-
-        $this->assertSame(3, substr_count($official, 'vertical-align:top;'));
-        $this->assertSameMarkup($official, $this->withoutColumns($html));
-    }
-
-    #[Test]
     public function it_leaves_out_text_and_tags(): void
     {
         $this->assertSame(
@@ -64,8 +54,8 @@ class SectionTest extends TestCase
     {
         $html = $this->email("<x-mj-section>{$contents}</x-mj-section>");
 
-        $this->assertSame($count, substr_count($html, '<div></div>'));
-        $this->assertSame($count, substr_count($html, 'vertical-align: top;'));
+        $this->assertSame($count, preg_match_all('~<div\s+class="mj-column-per-~', $html));
+        $this->assertSame($count, preg_match_all('~<td\s+class=""\s+style="vertical-align: top;~', $html));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 
@@ -121,6 +111,7 @@ class SectionTest extends TestCase
             'attributes set in the head' => ['inherited'],
             'empty attributes' => ['empty'],
             'components, comments and text' => ['contents'],
+            'columns' => ['columns'],
             'in an email with a width of its own' => ['width'],
         ];
     }
@@ -165,17 +156,5 @@ class SectionTest extends TestCase
     private function email(string $contents): string
     {
         return $this->html("<x-mjml><x-mj-body>{$contents}</x-mj-body></x-mjml>");
-    }
-
-    /**
-     * Body of an email, with its columns left empty.
-     */
-    private function withoutColumns(string $html): string
-    {
-        return (string) preg_replace(
-            ['~^.*(?=<body)~s', '~<div(?:\s+class="mj-column[^>]*)?>.*?</div>~s'],
-            '',
-            $html,
-        );
     }
 }

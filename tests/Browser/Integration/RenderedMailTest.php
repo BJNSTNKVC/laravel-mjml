@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Browser\Integration;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -12,33 +13,36 @@ use PHPUnit\Framework\Attributes\Test;
 
 class RenderedMailTest extends TestCase
 {
+    use RegistersStandIns;
+
+    /**
+     * Serve the email with the stand-ins it contains.
+     */
+    #[Override]
+    protected function defineWebRoutes($router): void
+    {
+        $this->setUpRegistersStandIns();
+
+        parent::defineWebRoutes($router);
+    }
+
     #[Override]
     protected function mail(): string
     {
         return <<<'BLADE'
-            <!doctype html>
-            <html lang="en">
-                <head>
-                    <title>Welcome</title>
-                    <meta name="viewport" content="width=device-width, initial-scale=1">
-                    <style>
-                        body { margin: 0; }
-                        .section { margin: 0 auto; max-width: 600px; font-size: 0; }
-                        .column { display: inline-block; width: 100%; font-size: 13px; vertical-align: top; }
-
-                        @@media only screen and (min-width: 480px) {
-                            .column { width: 50%; }
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="section">
+            <x-mjml lang="en">
+                <x-mj-body>
+                    <x-mj-section padding="0">
                         @foreach(['one' => 'Hello John Doe', 'two' => 'Lorem ipsum'] as $id => $text)
-                            <div id="{{ $id }}" class="column">{{ $text }}</div>
+                            <x-mj-column>
+                                <x-mj-raw>
+                                    <div id="{{ $id }}" style="font-size: 13px;">{{ $text }}</div>
+                                </x-mj-raw>
+                            </x-mj-column>
                         @endforeach
-                    </div>
-                </body>
-            </html>
+                    </x-mj-section>
+                </x-mj-body>
+            </x-mjml>
             BLADE;
     }
 
@@ -47,7 +51,6 @@ class RenderedMailTest extends TestCase
     {
         $this->browse(function (Browser $browser): void {
             $browser->visit('/')
-                ->assertTitle('Welcome')
                 ->assertSeeIn('#one', 'Hello John Doe')
                 ->assertSeeIn('#two', 'Lorem ipsum');
         });

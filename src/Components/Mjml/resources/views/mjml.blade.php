@@ -35,6 +35,27 @@
                 .mj-outlook-group-fix { width: 100% !important; }
             </style>
         <![endif]-->
+        @if($queries !== [])
+            <style type="text/css">
+                @@media only screen and (min-width:480px) {
+                    @foreach($queries as $rule => $classes)
+                        .{{ implode(', .', $classes) }} {{ $rule }}
+                    @endforeach
+                }
+            </style>
+            <style media="screen and (min-width:480px)">
+                @foreach($queries as $rule => $classes)
+                    .moz-text-html .{{ implode(', .moz-text-html .', $classes) }} {{ $rule }}
+                @endforeach
+            </style>
+            @if($owa === 'desktop')
+                <style type="text/css">
+                    @foreach($queries as $rule => $classes)
+                        [owa] .{{ implode(', .', $classes) }} {{ $rule }}
+                    @endforeach
+                </style>
+            @endif
+        @endif
         {{ $head }}
     </head>
     {{ $body }}
