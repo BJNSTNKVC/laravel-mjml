@@ -1,0 +1,31 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text
+                    align="center"
+                    color="#f00"
+                    container-background-color="#f4f4f4"
+                    css-class="intro wide"
+                    font-family="Helvetica, Arial, sans-serif"
+                    font-size="20px"
+                    font-style="italic"
+                    font-weight="700"
+                    letter-spacing="2px"
+                    line-height="1.5"
+                    padding="5px 10px 15px 20px"
+                    padding-bottom="1px"
+                    padding-left="2px"
+                    padding-right="3px"
+                    padding-top="4px"
+                    text-decoration="underline"
+                    text-transform="uppercase"
+                >
+                    Hello John Doe
+                </mj-text>
+                <mj-text align="justify" letter-spacing="-0.5em" line-height="20px">Lorem ipsum</mj-text>
+                <mj-text align="right" line-height="150%" padding="0">Dolor sit amet</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Text\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class TextTest extends TestCase
 {
+    use ComparesWithMjml;
     use RegistersStandIns;
 
     #[Test]
@@ -45,6 +48,13 @@ class TextTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_leaves_out_attributes_mjml_does_not_have(): void
     {
         $this->assertSame(
@@ -72,6 +82,23 @@ class TextTest extends TestCase
         $this->assertStringContainsString('&quot;&gt;&lt;![endif]--&gt;&lt;script&gt;', $html);
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringNotContainsString('"><![endif]--><', $html);
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute but the height' => ['attributes'],
+            'height' => ['height'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'tags, entities and comments' => ['contents'],
+        ];
     }
 
     /**

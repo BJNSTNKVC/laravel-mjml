@@ -1,0 +1,16 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all font-family="Arial, sans-serif" />
+            <mj-text color="#555555" container-background-color="#ffffff" line-height="1.5" padding="20px" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Hello John Doe</mj-text>
+                <mj-text color="#000000" font-family="Helvetica" padding-left="0">Lorem ipsum</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

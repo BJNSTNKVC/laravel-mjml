@@ -89,6 +89,7 @@ class MjmlTest extends TestCase
             'language' => ['lang'],
             'direction' => ['dir'],
             'contents outside the head and body' => ['outside'],
+            'fonts used in the body' => ['fonts'],
         ];
     }
 

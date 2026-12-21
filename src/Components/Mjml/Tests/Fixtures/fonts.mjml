@@ -1,0 +1,16 @@
+<mjml>
+    <mj-head>
+        <mj-raw><style>p { font-family: Lato; }</style></mj-raw>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text font-family="Droid Sans, sans-serif">Hello John Doe</mj-text>
+                <mj-text font-family="Helvetica, Arial, sans-serif">
+                    <p style="font-family: 'Open Sans', sans-serif;">Lorem ipsum</p>
+                    <p>Roboto</p>
+                </mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

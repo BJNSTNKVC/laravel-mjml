@@ -1,0 +1,20 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>
+                    <h1>Hello John Doe</h1>
+                    <p>Lorem <b>ipsum</b> dolor <a href="https://example.com?a=1&amp;b=2">sit amet</a>,
+                    consectetur &amp; adipiscing&nbsp;elit &copy;</p>
+                    <!-- Lorem ipsum -->
+                    <!--[if mso]><p>Hello Outlook</p><![endif]-->
+                    <ul><li>One</li><li>Two</li></ul>
+                    <img src="https://example.com/image.png" alt="" width="100" />
+                    <br />
+                    <span style="color: #ff0000;">Jane Doe</span>
+                </mj-text>
+                <mj-text><b>Freddie</b> <i>was here</i></mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

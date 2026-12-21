@@ -1,0 +1,23 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-text css-class="everywhere" font-style="italic" font-weight="700" text-decoration="underline" text-transform="uppercase" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text
+                    css-class=""
+                    font-family=""
+                    font-style=""
+                    font-weight=""
+                    text-decoration=""
+                    text-transform=""
+                >
+                    Hello John Doe
+                </mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
