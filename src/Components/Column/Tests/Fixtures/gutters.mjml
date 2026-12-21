@@ -1,0 +1,42 @@
+<mjml>
+    <mj-body>
+        <mj-section gutter="20px">
+            <mj-column></mj-column>
+            <!-- Lorem ipsum -->
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+        </mj-section>
+        <mj-section gutter="20px">
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+        </mj-section>
+        <mj-section gutter="20px">
+            <mj-column width="190px"></mj-column>
+            <mj-column width="190px"></mj-column>
+            <mj-column width="190px"></mj-column>
+        </mj-section>
+        <mj-section gutter="5%">
+            <mj-column width="50%"></mj-column>
+            <mj-column width="50%"></mj-column>
+        </mj-section>
+        <mj-section gutter="2%">
+            <mj-column width="300px"></mj-column>
+            <mj-column width="300px"></mj-column>
+        </mj-section>
+        <mj-section gutter="15px" direction="rtl">
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+        </mj-section>
+        <mj-section gutter="10px" padding="0 25px">
+            <mj-column></mj-column>
+            <mj-raw><p>Hello John Doe</p></mj-raw>
+            <mj-column padding="10px"></mj-column>
+        </mj-section>
+        <mj-section gutter="10px">
+            <mj-column></mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

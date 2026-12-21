@@ -1,0 +1,35 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column
+                background-color="#f4f4f4"
+                border="1px solid #000000"
+                border-bottom="2px dashed #ff0000"
+                border-left="3px solid #00ff00"
+                border-radius="4px"
+                border-right="4px solid #0000ff"
+                border-top="5px dotted #000"
+                css-class="first"
+                direction="rtl"
+                inner-background-color="#fff"
+                inner-border="1px solid #000000"
+                inner-border-bottom="2px solid #000000"
+                inner-border-left="3px solid #000000"
+                inner-border-radius="2px"
+                inner-border-right="4px solid #000000"
+                inner-border-top="5px solid #000000"
+                padding="10px 20px"
+                padding-bottom="5px"
+                padding-left="15px"
+                padding-right="25px"
+                padding-top="30px"
+                vertical-align="middle"
+                width="300px"
+            >
+                <mj-raw><p>Hello John Doe</p></mj-raw>
+            </mj-column>
+            <mj-column padding-top="10px" border-radius="8px"></mj-column>
+            <mj-column padding="0" inner-border-radius="8px"></mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

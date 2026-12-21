@@ -1,3 +1,15 @@
 <mjml owa="desktop">
-    <mj-body></mj-body>
+    <mj-body>
+        <mj-section gutter="20px">
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+        </mj-section>
+        <mj-section gutter="20px">
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+            <mj-column></mj-column>
+        </mj-section>
+    </mj-body>
 </mjml>

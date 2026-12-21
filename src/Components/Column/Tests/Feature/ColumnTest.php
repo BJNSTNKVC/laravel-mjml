@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Column\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Text;
 use Bjnstnkvc\Mjml\Tests\TestCase;
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 class ColumnTest extends TestCase
 {
+    use ComparesWithMjml;
     use RegistersStandIns;
 
     #[Test]
@@ -34,6 +36,13 @@ class ColumnTest extends TestCase
             '~<tbody>\s*<tr>\s*<td\s+align="center"\s+class="intro"\s+style="font-size: 0px; padding: 5px; word-break: break-word;"\s*>~',
             $html,
         );
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -98,6 +107,26 @@ class ColumnTest extends TestCase
         preg_match_all('~<img width="(\d+)">~', $html, $matches);
 
         $this->assertSame($expected, implode(', ', $matches[1]));
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute but padding' => ['attributes'],
+            'every attribute' => ['padding'],
+            'widths' => ['widths'],
+            'gutters' => ['gutters'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'components, comments and text' => ['contents'],
+            'in an email with a width of its own' => ['width'],
+        ];
     }
 
     /**
