@@ -95,6 +95,22 @@ class ComponentTest extends TestCase
         );
     }
 
+    #[Test]
+    public function it_takes_attributes_by_the_names_they_were_written_with(): void
+    {
+        $this->assertSame(5, Section::resolve(['padding-left' => '5px'])->paddingSize('left'));
+        $this->assertSame(2, Section::resolve(['padding-left' => '5px', 'paddingLeft' => '2px'])->paddingSize('left'));
+    }
+
+    #[Test]
+    public function it_stops_blade_from_passing_on_the_attributes_it_takes(): void
+    {
+        $this->assertSame(
+            ['border', 'borderLeft', 'borderRight', 'padding', 'paddingLeft', 'paddingRight', 'border-left', 'border-right', 'padding-left', 'padding-right'],
+            Section::ignoredParameterNames(),
+        );
+    }
+
     /**
      * @param  array<string, string>  $attributes
      * @param  'top'|'right'|'bottom'|'left'  $side
@@ -161,6 +177,18 @@ class ComponentTest extends TestCase
             'in a component of the app that repeats its slot' => [
                 '<x-mjml><x-mj-section><x-pair><x-mj-image /></x-pair></x-mj-section></x-mjml>',
                 [300, 300],
+            ],
+            'in a component of the app that passes on attributes' => [
+                '<x-mjml><x-padded /></x-mjml>',
+                [450],
+            ],
+            'in a component of the app given attributes to pass on' => [
+                '<x-mjml><x-padded padding-left="0" border-right="20px solid" /></x-mjml>',
+                [530],
+            ],
+            'in a component of the app over the defaults of the email' => [
+                '<x-mjml><x-mj-head><x-mj-attributes><x-mj-section padding-left="200px" border-left="10px solid" /></x-mj-attributes></x-mj-head><x-padded /></x-mjml>',
+                [440],
             ],
             'in a layout component' => [
                 "<x-layout><x-mj-section>{$column}{$column}</x-mj-section></x-layout>",

@@ -219,7 +219,8 @@ nothing to do for it. When several set the same attribute, the last of these win
 3. The component's tag, such as `<x-mj-text>`.
 4. `<x-mj-class>` for each name in its `mj-class`, in the order they are listed there.
 5. Its tag inside the `<x-mj-class>` of the closest component around it that has an `mj-class`.
-6. The attribute written on the component itself.
+6. The attribute a component of the app passes on to it.
+7. The attribute written on the component itself.
 
 To fill them in, the component is created again with `resolve()`. Do the same in code and tests, as attributes passed to
 `new` would be lost.
