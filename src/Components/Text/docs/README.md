@@ -3,6 +3,10 @@
 The Text component holds the words of the email. It gives them the same font, size and line height in every email
 client, and leaves the HTML written inside it as it is.
 
+| Desktop                                                                        | Phone                                                             |
+|--------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| ![A label, a heading, two paragraphs and a quote, desktop](images/desktop.png) | ![The same text wrapped onto more lines, phone](images/phone.png) |
+
 ## Usage
 
 Put it in a [Column](../../Column/docs/README.md) component, with text or HTML in it:
