@@ -3,6 +3,10 @@
 The Column component places content side by side within a section. Columns share the width of the section evenly unless
 they set their own, and stack on top of each other on phones.
 
+| Desktop                                                    | Phone                                             |
+|------------------------------------------------------------|---------------------------------------------------|
+| ![Three columns side by side, desktop](images/desktop.png) | ![Three columns stacked, phone](images/phone.png) |
+
 ## Usage
 
 Put it in the [Section](../../Section/docs/README.md) component, with the content of the email in it:
