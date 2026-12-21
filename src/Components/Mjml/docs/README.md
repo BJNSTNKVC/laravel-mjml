@@ -81,6 +81,16 @@ component.
 Open Sans, Droid Sans, Lato, Roboto and Ubuntu are loaded from Google Fonts when the body uses them in a `font-family`,
 as MJML does. The [Text](../../Text/docs/README.md) component uses Ubuntu unless it sets a font of its own.
 
+## Phones
+
+Emails adapt to phones with nothing set: from 480 pixels up, columns sit side by side, and below that they stack and
+take the whole width. The email is written for the phone first, so clients that ignore media queries show the stacked
+version, apart from classic Outlook, which gets tables of its own.
+
+Components that change on phones, such as images that fill the screen, add their styles to the head of the email. Each
+kind of component adds them once, however often it is used, after the media queries of the columns and before the
+styles of the [Head](../../Head/docs/README.md).
+
 ## Classic Outlook
 
 Classic Outlook for Windows lays emails out with Word, which ignores most of the CSS other clients follow. The

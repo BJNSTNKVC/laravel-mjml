@@ -285,6 +285,22 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * Styles every component with this tag adds to the head.
+     */
+    public function headStyle(string $breakpoint): ?string
+    {
+        return null;
+    }
+
+    /**
+     * Styles only this component adds to the head.
+     */
+    public function componentHeadStyle(string $breakpoint): ?string
+    {
+        return null;
+    }
+
+    /**
      * Whether siblings ignore this component when sharing the width.
      */
     public function isRaw(): bool

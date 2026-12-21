@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
+use Bjnstnkvc\Mjml\Helpers\Breakpoint;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
 use Override;
@@ -36,5 +37,21 @@ class Image extends Component
     public function render(): View
     {
         return view('mjml::image');
+    }
+
+    /**
+     * Styles every component with this tag adds to the head.
+     */
+    #[Override]
+    public function headStyle(string $breakpoint): string
+    {
+        $lower = Breakpoint::lower($breakpoint);
+
+        return <<<CSS
+            @media only screen and (max-width:{$lower}) {
+                table.mj-full-width-mobile { width: 100% !important; }
+                td.mj-full-width-mobile { width: auto !important; }
+            }
+            CSS;
     }
 }

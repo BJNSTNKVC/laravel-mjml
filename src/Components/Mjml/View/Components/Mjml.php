@@ -13,6 +13,11 @@ use Override;
 class Mjml extends Component
 {
     /**
+     * Screen width from which columns sit side by side.
+     */
+    private const string BREAKPOINT = '480px';
+
+    /**
      * Addresses of the fonts MJML loads when used, by name.
      */
     private const array FONTS = [
@@ -51,7 +56,9 @@ class Mjml extends Component
             'head' => $this->child('mj-head'),
             'body' => $body,
             'fonts' => $this->fonts($body->toHtml()),
+            'breakpoint' => self::BREAKPOINT,
             'queries' => $this->queries(),
+            'componentStyles' => $this->headStyles(),
         ]);
     }
 
@@ -92,6 +99,41 @@ class Mjml extends Component
         }
 
         return $queries;
+    }
+
+    /**
+     * Styles the components in the body add to the head.
+     *
+     * @return list<HtmlString>
+     */
+    private function headStyles(): array
+    {
+        $own = [];
+        $shared = [];
+
+        foreach (self::within($this->child('mj-body')) as $component) {
+            $own[] = $component->componentHeadStyle(self::BREAKPOINT);
+            $shared[$component->componentName] ??= $component->headStyle(self::BREAKPOINT);
+        }
+
+        return array_map(
+            fn (string $style): HtmlString => new HtmlString($style),
+            array_values(array_filter([...$own, ...$shared], fn (?string $style): bool => $style !== null)),
+        );
+    }
+
+    /**
+     * A component and every one inside it, outermost first.
+     *
+     * @return list<Component>
+     */
+    private static function within(?Component $component): array
+    {
+        if (! $component instanceof Component) {
+            return [];
+        }
+
+        return [$component, ...array_merge([], ...array_map(self::within(...), $component->children))];
     }
 
     /**
