@@ -6,9 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Column\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
-use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Text;
 use Bjnstnkvc\Mjml\Tests\TestCase;
-use Illuminate\Support\Facades\Blade;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -28,8 +26,6 @@ class ColumnTest extends TestCase
     #[Test]
     public function it_puts_components_in_cells(): void
     {
-        Blade::component('mj-text', Text::class);
-
         $html = $this->email('<x-mj-column><x-mj-text align="center" css-class="intro" padding="5px" /></x-mj-column>');
 
         $this->assertMatchesRegularExpression(

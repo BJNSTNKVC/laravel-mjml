@@ -35,6 +35,18 @@
                 .mj-outlook-group-fix { width: 100% !important; }
             </style>
         <![endif]-->
+        @if($fonts !== [])
+            <!--[if !mso]><!-->
+            @foreach($fonts as $font)
+                <link href="{{ $font }}" rel="stylesheet" type="text/css">
+            @endforeach
+            <style type="text/css">
+                @foreach($fonts as $font)
+                    @@import url({{ $font }});
+                @endforeach
+            </style>
+            <!--<![endif]-->
+        @endif
         @if($queries !== [])
             <style type="text/css">
                 @@media only screen and (min-width:480px) {
