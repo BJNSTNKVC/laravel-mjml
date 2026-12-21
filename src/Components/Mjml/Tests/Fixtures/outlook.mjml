@@ -1,0 +1,27 @@
+<mjml>
+    <mj-head>
+        <mj-raw>
+            <!--[if mso | IE]><style>.lorem { color: #000000; }</style><![endif]-->
+            <!--[if mso | IE]><style>.ipsum { color: #ffffff; }</style><![endif]-->
+        </mj-raw>
+    </mj-head>
+    <mj-body>
+        <mj-section background-url="https://example.com/image.png" background-color="#f4f4f4">
+            <mj-column>
+                <mj-text>Hello John Doe</mj-text>
+            </mj-column>
+            <mj-column width="40%" padding="10px">
+                <mj-text>Lorem ipsum</mj-text>
+                <mj-text>Dolor sit amet</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section full-width="full-width" background-url="https://example.com/image.png">
+            <mj-column>
+                <mj-text>Hello Jane Doe</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-column></mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
