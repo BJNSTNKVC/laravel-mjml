@@ -52,6 +52,53 @@ class MjmlTest extends TestCase
     }
 
     #[Test]
+    public function it_adds_the_styles_of_a_tag_to_the_head_once(): void
+    {
+        $html = $this->html('<x-mjml><x-mj-body><x-mj-image /><x-mj-section><x-mj-column><x-mj-image /></x-mj-column></x-mj-section></x-mj-body></x-mjml>');
+
+        $this->assertSame(1, substr_count($html, 'table.mj-full-width-mobile'));
+        $this->assertStringContainsString('@media only screen and (max-width:479px)', $html);
+    }
+
+    #[Test]
+    public function it_adds_the_styles_of_each_component_to_the_head(): void
+    {
+        $html = $this->html('<x-mjml><x-mj-body><x-mj-carousel css-class="one" /><x-mj-carousel css-class="two" /></x-mj-body></x-mjml>');
+
+        $this->assertStringContainsString('.one { display: none; }', $html);
+        $this->assertStringContainsString('.two { display: none; }', $html);
+    }
+
+    #[Test]
+    public function it_puts_the_styles_of_components_before_those_of_tags(): void
+    {
+        $html = $this->html('<x-mjml><x-mj-body><x-mj-image /><x-mj-carousel /></x-mj-body></x-mjml>');
+
+        $this->assertMatchesRegularExpression('~<style type="text/css">\s*@media[^{]*\{ \.mj-carousel \{[^}]*} }\s*@media[^{]*\{\s*table\.mj-full-width-mobile~', $html);
+    }
+
+    #[Test]
+    public function it_puts_the_styles_of_components_between_the_media_queries_and_the_head(): void
+    {
+        $html = $this->html(<<<'BLADE'
+            <x-mjml>
+                <x-mj-head><x-mj-raw><meta name="color-scheme" content="light"></x-mj-raw></x-mj-head>
+                <x-mj-body><x-mj-section><x-mj-column><x-mj-image /></x-mj-column></x-mj-section></x-mj-body>
+            </x-mjml>
+            BLADE);
+
+        $this->assertMatchesRegularExpression('~\(min-width:480px\).*table\.mj-full-width-mobile.*<meta name="color-scheme".*</head>~s', $html);
+    }
+
+    #[Test]
+    public function it_leaves_out_the_styles_of_components_in_the_head(): void
+    {
+        $html = $this->html('<x-mjml><x-mj-head><x-mj-attributes><x-mj-image /></x-mj-attributes></x-mj-head><x-mj-body /></x-mjml>');
+
+        $this->assertStringNotContainsString('mj-full-width-mobile', $html);
+    }
+
+    #[Test]
     public function it_leaves_out_everything_outside_the_head_and_body(): void
     {
         $this->assertSame(

@@ -49,13 +49,13 @@
         @endif
         @if($queries !== [])
             <style type="text/css">
-                @@media only screen and (min-width:480px) {
+                @@media only screen and (min-width:{{ $breakpoint }}) {
                     @foreach($queries as $rule => $classes)
                         .{{ implode(', .', $classes) }} {{ $rule }}
                     @endforeach
                 }
             </style>
-            <style media="screen and (min-width:480px)">
+            <style media="screen and (min-width:{{ $breakpoint }})">
                 @foreach($queries as $rule => $classes)
                     .moz-text-html .{{ implode(', .moz-text-html .', $classes) }} {{ $rule }}
                 @endforeach
@@ -67,6 +67,13 @@
                     @endforeach
                 </style>
             @endif
+        @endif
+        @if($componentStyles !== [])
+            <style type="text/css">
+                @foreach($componentStyles as $style)
+                    {{ $style }}
+                @endforeach
+            </style>
         @endif
         {{ $head }}
     </head>

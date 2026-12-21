@@ -136,6 +136,21 @@ public function innerWidth(): float
 Components that change on wider screens override `mediaQueries()`, which returns the rules by class, along with
 `parent::mediaQueries()` for those of the children. `<x-mjml>` collects them from the body and puts them in the head.
 
+Components with styles of their own for the head, such as those for phones, override `headStyle()`, which `<x-mjml>`
+adds once for each tag, or `componentHeadStyle()`, which it adds for each component. Both receive the breakpoint, from
+which columns sit side by side, and return `null` when there is nothing to add. As in MJML, the styles of components
+come before those of tags. `Bjnstnkvc\Mjml\Helpers\Breakpoint::lower()` turns the breakpoint into the widest phone
+screen, `479px` for `480px`:
+
+```php
+public function headStyle(string $breakpoint): string
+{
+    $lower = Breakpoint::lower($breakpoint);
+
+    return "@media only screen and (max-width:{$lower}) { table.mj-full-width-mobile { width: 100% !important; } }";
+}
+```
+
 Components with a padding or border can ask how much room those take. The sizes are read from the component's own
 attributes the way MJML reads them, so `padding-left` wins over `padding`:
 
