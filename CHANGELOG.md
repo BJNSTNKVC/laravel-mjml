@@ -14,5 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Head component for everything that applies to the whole email rather than to one place in it.
 - A Body component that sets the width of an email and the color behind it.
 - A Section component for the rows of an email, with background images that show in classic Outlook too.
+- A Column component that places content side by side and stacks it on phones, with gutters between columns.
+- Components that fit the space around them, so widths add up without setting them by hand.
 
 [Unreleased]: https://github.com/BJNSTNKVC/laravel-mjml/commits/master
