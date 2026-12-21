@@ -35,7 +35,24 @@ class Mjml extends Component
         return view('mjml::mjml', [
             'head' => $this->child('mj-head'),
             'body' => $this->child('mj-body'),
+            'queries' => $this->queries(),
         ]);
+    }
+
+    /**
+     * Classes of the media queries in the body, by rule.
+     *
+     * @return array<string, list<string>>
+     */
+    private function queries(): array
+    {
+        $queries = [];
+
+        foreach ($this->child('mj-body')?->mediaQueries() ?? [] as $class => $rule) {
+            $queries[$rule][] = $class;
+        }
+
+        return $queries;
     }
 
     /**

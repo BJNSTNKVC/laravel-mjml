@@ -121,6 +121,8 @@ component can use:
 | `$parent`          | Component it is in, or `null`.                                                           |
 | `$children`        | Components directly inside it, also available in the view.                               |
 | `child('mj-head')` | First of those with a tag, or `null`.                                                    |
+| `$index`           | Position among the parent's contents from 0, counting raw components and HTML comments.  |
+| `$total`           | Number of the parent's contents, counted the same way.                                   |
 
 A column, for example, divides the width of its section:
 
@@ -130,6 +132,9 @@ public function innerWidth(): float
     return $this->containerWidth() / $this->siblings();
 }
 ```
+
+Components that change on wider screens override `mediaQueries()`, which returns the rules by class, along with
+`parent::mediaQueries()` for those of the children. `<x-mjml>` collects them from the body and puts them in the head.
 
 Components with a padding or border can ask how much room those take. The sizes are read from the component's own
 attributes the way MJML reads them, so `padding-left` wins over `padding`:
