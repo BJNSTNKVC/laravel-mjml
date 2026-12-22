@@ -6,6 +6,10 @@ namespace Bjnstnkvc\Mjml\Components\Column\View\Components;
 
 use Bjnstnkvc\Mjml\Components\Section\View\Components\Section;
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
+use Bjnstnkvc\Mjml\Enums\Direction;
+use Bjnstnkvc\Mjml\Enums\Side;
+use Bjnstnkvc\Mjml\Enums\Unit;
+use Bjnstnkvc\Mjml\Helpers\Gutter;
 use Bjnstnkvc\Mjml\Helpers\Size;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
@@ -79,9 +83,8 @@ class Column extends Component
     #[Override]
     public function render(): View
     {
-        $hasGutter = filled($this->gutter());
-        $gutterClass = $hasGutter ? $this->gutterClass() : null;
-        $stacked = $hasGutter ? $this->phonePadding() : null;
+        $gutter = $this->gutter();
+        $gutterClass = $gutter?->class($this->size()->unit);
 
         $class = Collection::make([$this->widthClass(), $gutterClass, 'mj-outlook-group-fix', $this->cssClass])
             ->filter()
@@ -89,7 +92,7 @@ class Column extends Component
 
         return $this->view('mjml::column', [
             'class' => $class,
-            'stacked' => $stacked,
+            'stacked' => $gutter?->stacked()->toString(),
         ]);
     }
 
@@ -99,16 +102,14 @@ class Column extends Component
     #[Override]
     public function innerWidth(): float
     {
-        $size = filled($this->width)
-            ? Size::parse($this->width, decimals: true)
-            : new Size((int) ($this->containerWidth() / $this->siblings()), 'px');
+        $containerWidth = $this->containerWidth();
+        $share = (int) ($containerWidth / $this->siblings());
+        $size = $this->writtenSize() ?? Size::pixels($share);
+        $width = $size->toPixels($containerWidth)->value;
 
-        $width = $size->unit === '%' ? $this->containerWidth() * $size->value / 100 : $size->value;
+        $innerBorders = $this->borderSize(Side::Left, 'inner-border') + $this->borderSize(Side::Right, 'inner-border');
 
-        return $width
-            - $this->spacing()
-            - $this->borderSize('left', 'inner-border')
-            - $this->borderSize('right', 'inner-border');
+        return $width - $this->spacing() - $innerBorders;
     }
 
     /**
@@ -119,14 +120,13 @@ class Column extends Component
     #[Override]
     public function outlookStyles(): array
     {
-        $size = $this->size();
-        $width = $size->unit === '%' ? $this->containerWidth() * $size->value / 100 : $size->value;
-        $padding = filled($this->gutter()) ? self::padding($this->gutterPadding('px'), 'px') : null;
+        $width = $this->size()->toPixels($this->containerWidth());
+        $padding = $this->gutter()?->padding(Unit::Pixel);
 
         return [
             'vertical-align' => $this->verticalAlign,
-            'width' => self::pixels($width).'px',
-            'padding' => $padding,
+            'width' => $width->rounded()->toString(),
+            'padding' => $padding?->toString(),
         ];
     }
 
@@ -138,29 +138,41 @@ class Column extends Component
     #[Override]
     public function mediaQueries(): array
     {
-        $gutter = filled($this->gutter());
-        $size = $gutter ? $this->desktopSize() : $this->size();
-        $width = self::number($size->unit === 'px' ? self::pixels($size->value) : $size->value).$size->unit;
-
+        $size = $this->desktopSize();
+        $width = $size->rounded()->toString();
         $queries = [$this->widthClass() => "{ width:{$width} !important; max-width: {$width}; }"];
 
-        if ($gutter) {
-            $padding = self::padding($this->gutterPadding($size->unit), $size->unit);
+        $gutter = $this->gutter();
 
-            $queries[$this->gutterClass()] = "{ padding: {$padding} !important; }";
+        if ($gutter instanceof Gutter) {
+            $padding = $gutter->padding($size->unit)->toString();
+
+            $queries[$gutter->class($size->unit)] = "{ padding: {$padding} !important; }";
         }
 
         return [...$queries, ...parent::mediaQueries()];
     }
 
     /**
-     * Width of the column on wide screens, as written or shared.
+     * Width of the column, as written or shared.
      */
     private function size(): Size
     {
-        return filled($this->width)
-            ? Size::parse($this->width, decimals: true)
-            : new Size(100 / $this->siblings(), '%');
+        $share = 100 / $this->siblings();
+
+        return $this->writtenSize() ?? Size::percent($share);
+    }
+
+    /**
+     * Width written on the column.
+     */
+    private function writtenSize(): ?Size
+    {
+        if (blank($this->width)) {
+            return null;
+        }
+
+        return Size::parse($this->width, decimals: true);
     }
 
     /**
@@ -169,20 +181,8 @@ class Column extends Component
     private function desktopSize(): Size
     {
         $size = $this->size();
-        $reduction = $this->gutterIn($size->unit) * ($this->total - 1) / $this->total;
-        $width = max(0, self::fixed($size->value - $reduction));
 
-        if ($size->unit !== 'px') {
-            return new Size($width, $size->unit);
-        }
-
-        // Columns can only be whole pixels wide, so the pixels the gutters leave over
-        // are handed out one by one. We will give them to the first columns, so the
-        // widths and the gutters still add up to the width that was asked for.
-        $whole = floor($width);
-        $extra = max(0, min($this->total, self::pixels($this->total * ($width - $whole))));
-
-        return new Size($whole + ($this->index < $extra ? 1 : 0), 'px');
+        return $this->gutter()?->narrow($size) ?? $size;
     }
 
     /**
@@ -190,124 +190,25 @@ class Column extends Component
      */
     private function widthClass(): string
     {
-        $size = filled($this->gutter()) ? $this->desktopSize() : $this->size();
-        $width = str_replace('.', '-', self::number($size->unit === 'px' ? self::pixels($size->value) : $size->value));
+        $width = $this->desktopSize()->rounded();
 
-        return $size->unit === '%' ? "mj-column-per-{$width}" : "mj-column-px-{$width}";
-    }
-
-    /**
-     * Class that sets the gutter padding on wide screens.
-     */
-    private function gutterClass(): string
-    {
-        $unit = $this->size()->unit;
-        $gutter = $this->gutterIn($unit);
-        $value = str_replace('.', '-', self::number(self::fixed($unit === 'px' ? self::pixels($gutter) : $gutter)));
-        $name = $unit === '%' ? 'per' : $unit;
-        $direction = $this->sectionDirection() === 'rtl' ? '-rtl' : '';
-
-        return 'mj-column-gutter-'.$this->total.'-'.($this->index + 1)."-{$name}-{$value}{$direction}";
-    }
-
-    /**
-     * Padding that makes up the gutters on wide screens.
-     *
-     * @return array{float, float, float, float}
-     */
-    private function gutterPadding(string $unit): array
-    {
-        if ($this->total === 1) {
-            return [0, 0, 0, 0];
-        }
-
-        $gutter = $this->gutterIn($unit);
-        $first = $this->index === 0;
-        $last = $this->index + 1 === $this->total;
-
-        [$leading, $trailing] = $unit === 'px'
-            ? [ceil(self::pixels($gutter) / 2), floor(self::pixels($gutter) / 2)]
-            : [$gutter / 2, $gutter / 2];
-
-        return $this->sectionDirection() === 'rtl'
-            ? [0, $first ? 0 : $trailing, 0, $last ? 0 : $leading]
-            : [0, $last ? 0 : $leading, 0, $first ? 0 : $trailing];
-    }
-
-    /**
-     * Padding that spaces the columns once they are stacked.
-     */
-    private function phonePadding(): string
-    {
-        $half = $this->gutterIn('%') / 2;
-
-        return self::padding([$this->index === 0 ? 0 : $half, 0, $this->index + 1 === $this->total ? 0 : $half, 0], '%');
-    }
-
-    /**
-     * Gutter of the section, converted to a unit.
-     */
-    private function gutterIn(string $unit): float
-    {
-        $size = Size::parse((string) $this->gutter(), decimals: true);
-
-        return match (true) {
-            $size->unit === $unit => $size->value,
-            $size->unit === 'px' && $unit === '%' => $size->value / $this->containerWidth() * 100,
-            $size->unit === '%' && $unit === 'px' => $this->containerWidth() * $size->value / 100,
-            default => $size->value,
-        };
+        return "mj-column-{$width->token()}";
     }
 
     /**
      * Space the section leaves between its columns.
      */
-    private function gutter(): ?string
+    private function gutter(): ?Gutter
     {
-        return $this->parent instanceof Section ? $this->parent->gutter : null;
-    }
+        $section = $this->parent;
 
-    /**
-     * Direction the section lays its columns out in.
-     */
-    private function sectionDirection(): ?string
-    {
-        return $this->parent instanceof Section ? $this->parent->direction : null;
-    }
+        if (! $section instanceof Section || blank($section->gutter)) {
+            return null;
+        }
 
-    /**
-     * Write the four sides of a padding.
-     *
-     * @param  array{float, float, float, float}  $sides
-     */
-    private static function padding(array $sides, string $unit): string
-    {
-        return Collection::make($sides)
-            ->map(fn (float $side): string => ($unit === 'px' ? self::pixels($side) : self::number(self::fixed($side))).$unit)
-            ->implode(' ');
-    }
+        $size = Size::parse($section->gutter, decimals: true);
+        $direction = Direction::tryFrom($section->direction) ?? Direction::LeftToRight;
 
-    /**
-     * Round a number to whole pixels, halves upwards.
-     */
-    private static function pixels(float $value): int
-    {
-        return (int) floor($value + 0.5);
-    }
-
-    /**
-     * Round a number to six decimals.
-     */
-    private static function fixed(float $value): float
-    {
-        return (float) sprintf('%.6F', $value);
-    }
-
-    /**
-     * Write a number as briefly as it can be read back.
-     */
-    private static function number(float $value): string
-    {
-        return (string) preg_replace('~\.0$~', '', (string) json_encode($value));
+        return new Gutter($size, $this->containerWidth(), $direction, $this->index, $this->total);
     }
 }

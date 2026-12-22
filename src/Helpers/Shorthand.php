@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Helpers;
 
+use Bjnstnkvc\Mjml\Enums\Side;
+
 class Shorthand
 {
     /**
@@ -18,14 +20,14 @@ class Shorthand
 
     /**
      * Read one side of a shorthand value, in pixels.
-     *
-     * @param  'top'|'right'|'bottom'|'left'  $side
      */
-    public static function side(string $value, string $side): int
+    public static function side(string $value, Side $side): int
     {
         $values = array_slice(preg_split('~\s+~', trim($value)) ?: [], 0, 4);
 
-        return (int) $values[self::SIDES[count($values)][$side]];
+        $position = self::SIDES[count($values)][$side->value];
+
+        return (int) $values[$position];
     }
 
     /**

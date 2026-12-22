@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
+use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Helpers\Size;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
@@ -56,7 +57,7 @@ class Column extends Component
 
         $size = Size::parse($this->width, decimals: true);
 
-        return $size->unit === '%' ? $this->containerWidth() * $size->value / 100 : $size->value;
+        return $size->toPixels($this->containerWidth())->value;
     }
 
     /**
@@ -78,7 +79,7 @@ class Column extends Component
     {
         return $this->outerWidth()
             - $this->spacing()
-            - $this->borderSize('left', 'inner-border')
-            - $this->borderSize('right', 'inner-border');
+            - $this->borderSize(Side::Left, 'inner-border')
+            - $this->borderSize(Side::Right, 'inner-border');
     }
 }

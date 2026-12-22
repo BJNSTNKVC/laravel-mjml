@@ -114,6 +114,7 @@ Component classes are all written the same way:
 - `render()` returns `$this->view()`, with one line for each value passed to the view.
 - Values that take a condition or several calls get a variable of their own above the array.
 - Entries that don't always apply are `null` when they don't, and are filtered out afterwards.
+- Units, sides, directions and background positions are compared as the enums in `src/Enums`, never as strings.
 
 ```php
 public function render(): View
@@ -178,14 +179,22 @@ public function headStyle(string $breakpoint): string
 Components with a padding or border can ask how much room those take. The sizes are read from the component's own
 attributes the way MJML reads them, so `padding-left` wins over `padding`:
 
-| Member                | Description                                                             |
-|-----------------------|-------------------------------------------------------------------------|
-| `boxWidth()`          | `containerWidth()` without the left and right padding and border.       |
-| `spacing()`           | Left and right padding and border together.                             |
-| `paddingSize('left')` | Padding on one side. Pass `'inner-padding'` second to read another one. |
-| `borderSize('left')`  | Border on one side. Pass `'inner-border'` second to read another one.   |
+| Member                    | Description                                                             |
+|---------------------------|-------------------------------------------------------------------------|
+| `boxWidth()`              | `containerWidth()` without the left and right padding and border.       |
+| `spacing()`               | Left and right padding and border together.                             |
+| `paddingSize(Side::Left)` | Padding on one side. Pass `'inner-padding'` second to read another one. |
+| `borderSize(Side::Left)`  | Border on one side. Pass `'inner-border'` second to read another one.   |
 
-`Bjnstnkvc\Mjml\Helpers\Size` splits any other size, such as a `width`, into its number and unit.
+The rules several components share are in `Bjnstnkvc\Mjml\Helpers`:
+
+| Class                | Description                                                                   |
+|----------------------|-------------------------------------------------------------------------------|
+| `Size`               | Number and unit of a size, such as a `width`. Converts, rounds and writes it. |
+| `Sides`              | Four sides of a padding in one unit, written as MJML does.                    |
+| `Gutter`             | Width, padding and class a column gets from the gutter of its section.        |
+| `BackgroundPosition` | Horizontal and vertical position of a background image, also in percent.      |
+| `Number`             | Rounds and writes numbers as JavaScript does.                                 |
 
 Use these in `render()`, in the view or in methods called from it. They aren't known in the constructor yet.
 

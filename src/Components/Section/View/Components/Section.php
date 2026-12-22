@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Section\View\Components;
 
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
+use Bjnstnkvc\Mjml\Helpers\BackgroundPosition;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
 use Override;
@@ -103,7 +104,7 @@ class Section extends Component
             ];
         }
 
-        $position = implode(' ', $this->position());
+        $position = $this->position()->toString();
         $image = "url('{$this->backgroundUrl}') {$position} / {$this->backgroundSize} {$this->backgroundRepeat}";
 
         return [
@@ -135,13 +136,11 @@ class Section extends Component
             ];
         }
 
-        [$x, $y] = $this->position();
-
+        $position = $this->position();
         $offset = $this->backgroundRepeat === 'repeat' ? 0 : 50;
-        $left = self::percentage($x, ['left' => 0, 'center' => 50, 'right' => 100], 50);
-        $top = self::percentage($y, ['top' => 0, 'center' => 50, 'bottom' => 100], 0);
+        $left = ($position->left() - $offset) / 100;
+        $top = ($position->top() - $offset) / 100;
 
-        $position = sprintf('%s, %s', ($left - $offset) / 100, ($top - $offset) / 100);
         $type = $this->backgroundRepeat === 'no-repeat' ? 'frame' : 'tile';
         $scale = in_array($size, ['cover', 'contain'], true) ? '1,1' : str_replace(' ', ',', $size);
         $aspect = match (true) {
@@ -151,7 +150,7 @@ class Section extends Component
         };
 
         return [
-            'position' => $position,
+            'position' => "{$left}, {$top}",
             'type' => $type,
             'size' => $scale,
             'aspect' => $aspect,
@@ -159,36 +158,15 @@ class Section extends Component
     }
 
     /**
-     * Position of the background image, the horizontal one first.
-     *
-     * @return array{string, string}
+     * Position of the background image.
      */
-    private function position(): array
+    private function position(): BackgroundPosition
     {
-        $values = explode(' ', $this->backgroundPosition);
-        $vertical = ['top', 'bottom'];
+        $position = BackgroundPosition::parse($this->backgroundPosition);
 
-        [$x, $y] = match (count($values)) {
-            1 => in_array($values[0], $vertical, true) ? ['center', $values[0]] : [$values[0], 'center'],
-            2 => in_array($values[0], $vertical, true) || ($values[0] === 'center' && in_array($values[1], ['left', 'right'], true))
-                ? [$values[1], $values[0]]
-                : [$values[0], $values[1]],
-            default => ['center', 'top'],
-        };
+        $x = filled($this->backgroundPositionX) ? $this->backgroundPositionX : $position->x;
+        $y = filled($this->backgroundPositionY) ? $this->backgroundPositionY : $position->y;
 
-        return [
-            filled($this->backgroundPositionX) ? $this->backgroundPositionX : $x,
-            filled($this->backgroundPositionY) ? $this->backgroundPositionY : $y,
-        ];
-    }
-
-    /**
-     * Read a position as a whole percentage.
-     *
-     * @param  array<string, int>  $names
-     */
-    private static function percentage(string $position, array $names, int $default): int
-    {
-        return $names[$position] ?? (preg_match('~^\d+(\.\d+)?%$~D', $position) === 1 ? (int) $position : $default);
+        return new BackgroundPosition($x, $y);
     }
 }

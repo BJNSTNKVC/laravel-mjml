@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Helpers\Attributes;
 use Bjnstnkvc\Mjml\Helpers\Shorthand;
 use Closure;
@@ -260,32 +261,38 @@ abstract class Component extends BladeComponent implements Htmlable
      */
     public function spacing(): int
     {
-        return $this->paddingSize('left') + $this->paddingSize('right')
-            + $this->borderSize('left') + $this->borderSize('right');
+        $padding = $this->paddingSize(Side::Left) + $this->paddingSize(Side::Right);
+        $border = $this->borderSize(Side::Left) + $this->borderSize(Side::Right);
+
+        return $padding + $border;
     }
 
     /**
      * Padding on one side, in pixels.
-     *
-     * @param  'top'|'right'|'bottom'|'left'  $side
      */
-    public function paddingSize(string $side, string $attribute = 'padding'): int
+    public function paddingSize(Side $side, string $attribute = 'padding'): int
     {
-        $padding = $this->value("{$attribute}-{$side}");
+        $padding = $this->value("{$attribute}-{$side->value}");
 
-        return $padding !== '' ? (int) $padding : Shorthand::side($this->value($attribute), $side);
+        if ($padding !== '') {
+            return (int) $padding;
+        }
+
+        return Shorthand::side($this->value($attribute), $side);
     }
 
     /**
      * Border on one side, in pixels.
-     *
-     * @param  'top'|'right'|'bottom'|'left'  $side
      */
-    public function borderSize(string $side, string $attribute = 'border'): int
+    public function borderSize(Side $side, string $attribute = 'border'): int
     {
-        $border = $this->value("{$attribute}-{$side}");
+        $border = $this->value("{$attribute}-{$side->value}");
 
-        return Shorthand::border($border !== '' ? $border : $this->value($attribute));
+        if ($border !== '') {
+            return Shorthand::border($border);
+        }
+
+        return Shorthand::border($this->value($attribute));
     }
 
     /**

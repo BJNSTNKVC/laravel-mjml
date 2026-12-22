@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
+use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RendersExamples;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Column;
@@ -98,8 +99,8 @@ class ComponentTest extends TestCase
     #[Test]
     public function it_takes_attributes_by_the_names_they_were_written_with(): void
     {
-        $this->assertSame(5, Section::resolve(['padding-left' => '5px'])->paddingSize('left'));
-        $this->assertSame(2, Section::resolve(['padding-left' => '5px', 'paddingLeft' => '2px'])->paddingSize('left'));
+        $this->assertSame(5, Section::resolve(['padding-left' => '5px'])->paddingSize(Side::Left));
+        $this->assertSame(2, Section::resolve(['padding-left' => '5px', 'paddingLeft' => '2px'])->paddingSize(Side::Left));
     }
 
     #[Test]
@@ -113,11 +114,10 @@ class ComponentTest extends TestCase
 
     /**
      * @param  array<string, string>  $attributes
-     * @param  'top'|'right'|'bottom'|'left'  $side
      */
     #[Test]
     #[DataProvider('sides')]
-    public function it_measures_one_side(array $attributes, string $side, int $padding, int $border): void
+    public function it_measures_one_side(array $attributes, Side $side, int $padding, int $border): void
     {
         $section = Section::resolve($attributes);
 
@@ -227,18 +227,18 @@ class ComponentTest extends TestCase
     /**
      * Sections, with the padding and border on one side.
      *
-     * @return array<string, array{array<string, string>, 'top'|'right'|'bottom'|'left', int, int}>
+     * @return array<string, array{array<string, string>, Side, int, int}>
      */
     public static function sides(): array
     {
         return [
-            'shorthand' => [['padding' => '1px 2px 3px 4px', 'border' => '5px solid'], 'left', 4, 5],
-            'a side of its own' => [['padding' => '1px', 'paddingLeft' => '2px', 'border' => '3px solid', 'borderLeft' => '4px solid'], 'left', 2, 4],
-            'zero on a side' => [['padding' => '1px', 'paddingLeft' => '0', 'border' => '3px solid', 'borderLeft' => '0'], 'left', 0, 0],
-            'no border on a side' => [['padding' => '1px', 'border' => '3px solid', 'borderLeft' => 'none'], 'left', 1, 0],
-            'an empty side' => [['padding' => '1px', 'paddingLeft' => '', 'border' => '3px solid', 'borderLeft' => ''], 'left', 1, 3],
-            'empty shorthand' => [['padding' => '', 'border' => ''], 'left', 0, 0],
-            'a side without an attribute' => [['padding' => '1px 2px'], 'top', 1, 0],
+            'shorthand' => [['padding' => '1px 2px 3px 4px', 'border' => '5px solid'], Side::Left, 4, 5],
+            'a side of its own' => [['padding' => '1px', 'paddingLeft' => '2px', 'border' => '3px solid', 'borderLeft' => '4px solid'], Side::Left, 2, 4],
+            'zero on a side' => [['padding' => '1px', 'paddingLeft' => '0', 'border' => '3px solid', 'borderLeft' => '0'], Side::Left, 0, 0],
+            'no border on a side' => [['padding' => '1px', 'border' => '3px solid', 'borderLeft' => 'none'], Side::Left, 1, 0],
+            'an empty side' => [['padding' => '1px', 'paddingLeft' => '', 'border' => '3px solid', 'borderLeft' => ''], Side::Left, 1, 3],
+            'empty shorthand' => [['padding' => '', 'border' => ''], Side::Left, 0, 0],
+            'a side without an attribute' => [['padding' => '1px 2px'], Side::Top, 1, 0],
         ];
     }
 
