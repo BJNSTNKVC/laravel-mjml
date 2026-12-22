@@ -4,19 +4,39 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Helpers;
 
+use Bjnstnkvc\Mjml\Enums\Unit;
+
 readonly class Size
 {
     /**
      * Create a new size instance.
      *
      * @param  float  $value  Number in front of the unit.
-     * @param  string  $unit  Unit after the number.
+     * @param  Unit  $unit  Unit the number is read in.
+     * @param  string|null  $suffix  Unit written after the number, when it is another one.
      */
     public function __construct(
         public float $value,
-        public string $unit,
+        public Unit $unit,
+        private ?string $suffix = null,
     ) {
         //
+    }
+
+    /**
+     * Create a size in pixels.
+     */
+    public static function pixels(float $value): self
+    {
+        return new self($value, Unit::Pixel);
+    }
+
+    /**
+     * Create a size in percent.
+     */
+    public static function percent(float $value): self
+    {
+        return new self($value, Unit::Percent);
     }
 
     /**
@@ -26,8 +46,86 @@ readonly class Size
     {
         preg_match('~[\d.,]*(\D*)$~D', $size, $matches);
 
-        $unit = ($matches[1] ?? '') ?: 'px';
+        $written = ($matches[1] ?? '') ?: Unit::Pixel->value;
+        $unit = Unit::tryFrom($written);
 
-        return new self($decimals && $unit === '%' ? (float) $size : (int) $size, $unit);
+        if ($unit === null) {
+            return new self((int) $size, Unit::Pixel, $written);
+        }
+
+        $keepsDecimals = $decimals && $unit->isPercent();
+        $value = $keepsDecimals ? (float) $size : (int) $size;
+
+        return new self($value, $unit);
+    }
+
+    /**
+     * Copy the size with another number.
+     */
+    public function with(float $value): self
+    {
+        return new self($value, $this->unit, $this->suffix);
+    }
+
+    /**
+     * Convert the size to pixels, as part of a width.
+     */
+    public function toPixels(float $width): self
+    {
+        $value = $this->unit->isPercent() ? $width * $this->value / 100 : $this->value;
+
+        return self::pixels($value);
+    }
+
+    /**
+     * Convert the size to percent, as part of a width.
+     */
+    public function toPercent(float $width): self
+    {
+        $value = $this->unit->isPixel() ? $this->value / $width * 100 : $this->value;
+
+        return self::percent($value);
+    }
+
+    /**
+     * Round pixels to whole ones, and leave percentages alone.
+     */
+    public function rounded(): self
+    {
+        if ($this->unit->isPercent()) {
+            return $this;
+        }
+
+        return $this->with(Number::round($this->value));
+    }
+
+    /**
+     * Round pixels to whole ones, and percentages to six decimals.
+     */
+    public function normalized(): self
+    {
+        if ($this->unit->isPixel()) {
+            return $this->rounded();
+        }
+
+        return $this->with(Number::fixed($this->value));
+    }
+
+    /**
+     * Write the size in CSS.
+     */
+    public function toString(): string
+    {
+        return Number::write($this->value).($this->suffix ?? $this->unit->value);
+    }
+
+    /**
+     * Write the size in a CSS class.
+     */
+    public function token(): string
+    {
+        $number = str_replace('.', '-', Number::write($this->value));
+
+        return "{$this->unit->token()}-{$number}";
     }
 }

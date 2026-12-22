@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Unit\Helpers;
 
+use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Helpers\Shorthand;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,10 +20,10 @@ class ShorthandTest extends TestCase
     public function it_reads_each_side(string $value, array $sides): void
     {
         $this->assertSame($sides, [
-            Shorthand::side($value, 'top'),
-            Shorthand::side($value, 'right'),
-            Shorthand::side($value, 'bottom'),
-            Shorthand::side($value, 'left'),
+            Shorthand::side($value, Side::Top),
+            Shorthand::side($value, Side::Right),
+            Shorthand::side($value, Side::Bottom),
+            Shorthand::side($value, Side::Left),
         ]);
     }
 

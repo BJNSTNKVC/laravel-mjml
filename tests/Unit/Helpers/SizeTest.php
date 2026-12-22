@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Unit\Helpers;
 
+use Bjnstnkvc\Mjml\Enums\Unit;
 use Bjnstnkvc\Mjml\Helpers\Size;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -13,12 +14,13 @@ class SizeTest extends TestCase
 {
     #[Test]
     #[DataProvider('sizes')]
-    public function it_reads_a_size(string $written, float $value, string $unit): void
+    public function it_reads_a_size(string $size, float $value, Unit $unit, string $written): void
     {
-        $size = Size::parse($written);
+        $parsed = Size::parse($size);
 
-        $this->assertSame($value, $size->value);
-        $this->assertSame($unit, $size->unit);
+        $this->assertSame($value, $parsed->value);
+        $this->assertSame($unit, $parsed->unit);
+        $this->assertSame($written, $parsed->toString());
     }
 
     #[Test]
@@ -28,23 +30,80 @@ class SizeTest extends TestCase
         $this->assertSame(50.0, Size::parse('50.9px', decimals: true)->value);
     }
 
+    #[Test]
+    public function it_copies_a_size_with_another_number(): void
+    {
+        $this->assertSame('20%', Size::percent(10)->with(20)->toString());
+        $this->assertSame('20em', Size::parse('10em')->with(20)->toString());
+    }
+
+    #[Test]
+    #[DataProvider('conversions')]
+    public function it_converts_a_size(Size $size, string $pixels, string $percent): void
+    {
+        $this->assertSame($pixels, $size->toPixels(400)->toString());
+        $this->assertSame($percent, $size->toPercent(400)->toString());
+    }
+
+    #[Test]
+    #[DataProvider('roundings')]
+    public function it_rounds_a_size(Size $size, string $rounded, string $normalized): void
+    {
+        $this->assertSame($rounded, $size->rounded()->toString());
+        $this->assertSame($normalized, $size->normalized()->toString());
+    }
+
+    #[Test]
+    public function it_writes_a_size_in_a_class(): void
+    {
+        $this->assertSame('px-150', Size::pixels(150)->token());
+        $this->assertSame('per-33-5', Size::percent(33.5)->token());
+        $this->assertSame('px-1', Size::parse('1em')->token());
+    }
+
     /**
      * Sizes with the value and unit MJML reads.
      *
-     * @return array<string, array{string, float, string}>
+     * @return array<string, array{string, float, Unit, string}>
      */
     public static function sizes(): array
     {
         return [
-            'pixels' => ['600px', 600.0, 'px'],
-            'no unit' => ['600', 600.0, 'px'],
-            'decimals' => ['50.9px', 50.0, 'px'],
-            'a percentage' => ['33.33%', 33.0, '%'],
-            'another unit' => ['1.5em', 1.0, 'em'],
-            'a negative size' => ['-5px', -5.0, 'px'],
-            'spaces in front' => [' 20px', 20.0, 'px'],
-            'no number' => ['auto', 0.0, 'auto'],
-            'nothing' => ['', 0.0, 'px'],
+            'pixels' => ['600px', 600.0, Unit::Pixel, '600px'],
+            'no unit' => ['600', 600.0, Unit::Pixel, '600px'],
+            'decimals' => ['50.9px', 50.0, Unit::Pixel, '50px'],
+            'a percentage' => ['33.33%', 33.0, Unit::Percent, '33%'],
+            'another unit' => ['1.5em', 1.0, Unit::Pixel, '1em'],
+            'a negative size' => ['-5px', -5.0, Unit::Pixel, '-5px'],
+            'spaces in front' => [' 20px', 20.0, Unit::Pixel, '20px'],
+            'no number' => ['auto', 0.0, Unit::Pixel, '0auto'],
+            'nothing' => ['', 0.0, Unit::Pixel, '0px'],
+        ];
+    }
+
+    /**
+     * Sizes converted as part of 400 pixels.
+     *
+     * @return array<string, array{Size, string, string}>
+     */
+    public static function conversions(): array
+    {
+        return [
+            'pixels' => [Size::pixels(100), '100px', '25%'],
+            'percent' => [Size::percent(12.5), '50px', '12.5%'],
+        ];
+    }
+
+    /**
+     * Sizes rounded for a width and for a padding.
+     *
+     * @return array<string, array{Size, string, string}>
+     */
+    public static function roundings(): array
+    {
+        return [
+            'pixels' => [Size::pixels(2.5), '3px', '3px'],
+            'percent' => [Size::percent(12.3456789), '12.3456789%', '12.345679%'],
         ];
     }
 }
