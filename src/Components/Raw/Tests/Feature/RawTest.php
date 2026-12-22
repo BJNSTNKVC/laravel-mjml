@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Raw\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Blade;
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 class RawTest extends TestCase
 {
+    use ComparesWithMjml;
     use RegistersStandIns;
 
     #[Test]
@@ -59,6 +61,13 @@ class RawTest extends TestCase
         $html = $this->html("<x-mjml><x-mj-body><x-mj-section>{$column}<x-mj-raw><!-- Lorem ipsum --></x-mj-raw>{$column}</x-mj-section></x-mj-body></x-mjml>");
 
         $this->assertSame(2, substr_count($html, 'class="mj-column-per-50 mj-outlook-group-fix"'));
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -155,6 +164,21 @@ class RawTest extends TestCase
             'script' => ["<script>\n    let name = 'John   Doe';\n</script>"],
             'comment for Outlook' => ['<!--[if mso]><p>Hello Outlook</p><![endif]-->'],
             'code of another template language' => ['{% if name < 1 %}Hello{% endif %} <%= name %>'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'in the body' => ['body'],
+            'in the head' => ['head'],
+            'in a section and its columns' => ['columns'],
+            'before the document' => ['file-start'],
         ];
     }
 
