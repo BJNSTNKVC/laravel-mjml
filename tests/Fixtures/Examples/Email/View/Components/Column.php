@@ -32,7 +32,9 @@ class Column extends Component
         public readonly ?string $paddingLeft = null,
         public readonly ?string $paddingRight = null,
         public readonly ?string $width = null,
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -40,7 +42,7 @@ class Column extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::column');
+        return $this->view('mjml::column');
     }
 
     /**

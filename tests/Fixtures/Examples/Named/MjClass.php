@@ -16,6 +16,6 @@ class MjClass extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::nothing');
+        return $this->view('mjml::nothing');
     }
 }

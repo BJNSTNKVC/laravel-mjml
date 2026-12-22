@@ -18,7 +18,10 @@ class WelcomeMail extends Mailable
      *
      * @param  string  $name  Name the email greets.
      */
-    public function __construct(public string $name) {}
+    public function __construct(public string $name)
+    {
+        //
+    }
 
     /**
      * Get the message envelope.

@@ -51,12 +51,13 @@ class Mjml extends Component
     #[Override]
     public function render(): View
     {
-        $body = new HtmlString(Outlook::minify($this->child('mj-body')?->toHtml() ?? ''));
+        $html = $this->child('mj-body')?->toHtml() ?? '';
+        $body = Outlook::minify($html);
 
-        return view('mjml::mjml', [
+        return $this->view('mjml::mjml', [
             'head' => $this->child('mj-head'),
-            'body' => $body,
-            'fonts' => $this->fonts($body->toHtml()),
+            'body' => new HtmlString($body),
+            'fonts' => $this->fonts($body),
             'breakpoint' => self::BREAKPOINT,
             'queries' => $this->queries(),
             'componentStyles' => $this->headStyles(),

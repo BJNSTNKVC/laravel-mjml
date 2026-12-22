@@ -100,12 +100,18 @@ class Defaults
             $css[] = $this->classes[$class]['cssClass'] ?? null;
         }
 
+        if (! isset($attributes['cssClass'])) {
+            return $attributes;
+        }
+
         // A later class replaces the attributes of the ones before it, but their CSS
         // classes are an exception. MJML adds those together, so we will join all
         // of them here instead of only keeping the ones of the last class.
-        return isset($attributes['cssClass'])
-            ? [...$attributes, 'cssClass' => Collection::make($css)->filter(fn (mixed $class): bool => is_string($class))->implode(' ')]
-            : $attributes;
+        $cssClass = Collection::make($css)
+            ->filter(fn (mixed $class): bool => is_string($class))
+            ->implode(' ');
+
+        return [...$attributes, 'cssClass' => $cssClass];
     }
 
     /**

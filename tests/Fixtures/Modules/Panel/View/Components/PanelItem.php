@@ -14,6 +14,6 @@ class PanelItem extends Component
      */
     public function render(): View
     {
-        return view('mjml::panel-item');
+        return $this->view('mjml::panel-item');
     }
 }

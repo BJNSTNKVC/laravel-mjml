@@ -18,7 +18,9 @@ class Carousel extends Component
      */
     public function __construct(
         public readonly string $cssClass = 'mj-carousel',
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -26,7 +28,7 @@ class Carousel extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::nothing');
+        return $this->view('mjml::nothing');
     }
 
     /**

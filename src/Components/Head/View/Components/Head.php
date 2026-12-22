@@ -19,6 +19,6 @@ class Head extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::head');
+        return $this->view('mjml::head');
     }
 }

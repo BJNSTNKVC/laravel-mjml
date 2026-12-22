@@ -29,7 +29,9 @@ class Text extends Component
         public readonly string $fontSize = '13px',
         public readonly string $lineHeight = '1',
         public readonly string $padding = '10px 25px',
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -37,6 +39,6 @@ class Text extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::text');
+        return $this->view('mjml::text');
     }
 }

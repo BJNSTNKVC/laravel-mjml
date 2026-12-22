@@ -64,7 +64,9 @@ class Section extends Component
         public readonly ?string $paddingRight = null,
         public readonly ?string $paddingTop = null,
         public readonly string $textAlign = 'center',
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -72,7 +74,7 @@ class Section extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::section', [
+        return $this->view('mjml::section', [
             'background' => $this->background(),
             'fill' => $this->fill(),
         ]);
@@ -102,9 +104,10 @@ class Section extends Component
         }
 
         $position = implode(' ', $this->position());
+        $image = "url('{$this->backgroundUrl}') {$position} / {$this->backgroundSize} {$this->backgroundRepeat}";
 
         return [
-            'background' => ltrim("{$this->backgroundColor} url('{$this->backgroundUrl}') {$position} / {$this->backgroundSize} {$this->backgroundRepeat}"),
+            'background' => ltrim("{$this->backgroundColor} {$image}"),
             'background-position' => $position,
             'background-repeat' => $this->backgroundRepeat,
             'background-size' => $this->backgroundSize,
@@ -124,7 +127,12 @@ class Section extends Component
         // without a size repeats there no matter what. We will start it from the
         // top of the section then, since that is where MJML places it as well.
         if ($size === 'auto') {
-            return ['position' => '0.5, 0', 'type' => 'tile', 'size' => null, 'aspect' => null];
+            return [
+                'position' => '0.5, 0',
+                'type' => 'tile',
+                'size' => null,
+                'aspect' => null,
+            ];
         }
 
         [$x, $y] = $this->position();
@@ -133,15 +141,20 @@ class Section extends Component
         $left = self::percentage($x, ['left' => 0, 'center' => 50, 'right' => 100], 50);
         $top = self::percentage($y, ['top' => 0, 'center' => 50, 'bottom' => 100], 0);
 
+        $position = sprintf('%s, %s', ($left - $offset) / 100, ($top - $offset) / 100);
+        $type = $this->backgroundRepeat === 'no-repeat' ? 'frame' : 'tile';
+        $scale = in_array($size, ['cover', 'contain'], true) ? '1,1' : str_replace(' ', ',', $size);
+        $aspect = match (true) {
+            $size === 'cover' => 'atleast',
+            str_contains($size, ' ') => null,
+            default => 'atmost',
+        };
+
         return [
-            'position' => sprintf('%s, %s', ($left - $offset) / 100, ($top - $offset) / 100),
-            'type' => $this->backgroundRepeat === 'no-repeat' ? 'frame' : 'tile',
-            'size' => in_array($size, ['cover', 'contain'], true) ? '1,1' : str_replace(' ', ',', $size),
-            'aspect' => match (true) {
-                $size === 'cover' => 'atleast',
-                str_contains($size, ' ') => null,
-                default => 'atmost',
-            },
+            'position' => $position,
+            'type' => $type,
+            'size' => $scale,
+            'aspect' => $aspect,
         ];
     }
 

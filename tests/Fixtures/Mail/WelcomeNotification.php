@@ -17,7 +17,10 @@ class WelcomeNotification extends Notification
      *
      * @param  string  $name  Name the email greets.
      */
-    public function __construct(public string $name) {}
+    public function __construct(public string $name)
+    {
+        //
+    }
 
     /**
      * Get the notification's delivery channels.

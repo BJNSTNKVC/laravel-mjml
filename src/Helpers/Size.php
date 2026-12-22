@@ -15,7 +15,9 @@ readonly class Size
     public function __construct(
         public float $value,
         public string $unit,
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Read a size, dropping decimals unless a percentage keeps them.

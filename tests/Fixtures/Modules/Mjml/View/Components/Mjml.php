@@ -14,6 +14,6 @@ class Mjml extends Component
      */
     public function render(): View
     {
-        return view('mjml::mjml');
+        return $this->view('mjml::mjml');
     }
 }

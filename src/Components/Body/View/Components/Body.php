@@ -26,7 +26,9 @@ class Body extends Component
         public readonly ?string $cssClass = null,
         public readonly ?string $id = null,
         public readonly string $width = '600px',
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -34,7 +36,9 @@ class Body extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::body', ['email' => $this->parent]);
+        return $this->view('mjml::body', [
+            'email' => $this->parent,
+        ]);
     }
 
     /**

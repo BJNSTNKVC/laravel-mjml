@@ -16,7 +16,7 @@ class Raw extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::raw');
+        return $this->view('mjml::raw');
     }
 
     /**

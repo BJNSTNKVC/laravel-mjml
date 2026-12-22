@@ -11,6 +11,17 @@
     'vertical-align' => $verticalAlign,
     'border-collapse' => filled($borderRadius) ? 'separate' : null,
 ])
+@php($innerTable = [
+    'background-color' => $innerBackgroundColor,
+    'border' => $innerBorder,
+    'border-bottom' => $innerBorderBottom,
+    'border-left' => $innerBorderLeft,
+    'border-radius' => $innerBorderRadius,
+    'border-right' => $innerBorderRight,
+    'border-top' => $innerBorderTop,
+])
+@php($innerStyles = $padded ? $innerTable : $table)
+@php($innerCollapse = filled($innerBorderRadius) ? 'separate' : ($innerStyles['border-collapse'] ?? null))
 
 <div
     class="{{ $class }}"
@@ -52,16 +63,8 @@
         cellspacing="0"
         role="presentation"
         style="{{ $styles([
-            ...$padded ? [
-                'background-color' => $innerBackgroundColor,
-                'border' => $innerBorder,
-                'border-bottom' => $innerBorderBottom,
-                'border-left' => $innerBorderLeft,
-                'border-radius' => $innerBorderRadius,
-                'border-right' => $innerBorderRight,
-                'border-top' => $innerBorderTop,
-            ] : $table,
-            ...filled($innerBorderRadius) ? ['border-collapse' => 'separate'] : [],
+            ...$innerStyles,
+            'border-collapse' => $innerCollapse,
         ]) }}"
         width="100%"
     >
