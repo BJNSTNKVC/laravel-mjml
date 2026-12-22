@@ -6,9 +6,11 @@ namespace Bjnstnkvc\Mjml\Components\Section\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Section\View\Components\Section;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
+use ReflectionParameter;
 
 class SectionTest extends TestCase
 {
@@ -103,9 +105,8 @@ class SectionTest extends TestCase
      */
     private function attributes(Section $section): array
     {
-        return array_intersect_key(
-            get_object_vars($section),
-            array_flip(array_column((new ReflectionMethod($section, '__construct'))->getParameters(), 'name')),
-        );
+        return Collection::make((new ReflectionMethod($section, '__construct'))->getParameters())
+            ->mapWithKeys(fn (ReflectionParameter $parameter): array => [$parameter->name => $section->{$parameter->name}])
+            ->all();
     }
 }

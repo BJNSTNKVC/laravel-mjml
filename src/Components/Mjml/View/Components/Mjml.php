@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 use Bjnstnkvc\Mjml\Helpers\Outlook;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Override;
 
@@ -74,15 +75,14 @@ class Mjml extends Component
     /**
      * Addresses of the fonts the body uses.
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     private function fonts(string $body): array
     {
-        return array_values(array_filter(
-            self::FONTS,
-            fn (string $name): bool => preg_match('~"[^"]*font-family:[^"]*'.preg_quote($name, '~').'[^"]*"~i', $body) === 1,
-            ARRAY_FILTER_USE_KEY,
-        ));
+        return Collection::make(self::FONTS)
+            ->filter(fn (string $url, string $name): bool => preg_match('~"[^"]*font-family:[^"]*'.preg_quote($name, '~').'[^"]*"~i', $body) === 1)
+            ->values()
+            ->all();
     }
 
     /**
@@ -104,7 +104,7 @@ class Mjml extends Component
     /**
      * Styles the components in the body add to the head.
      *
-     * @return list<HtmlString>
+     * @return array<int, HtmlString>
      */
     private function headStyles(): array
     {
@@ -116,10 +116,11 @@ class Mjml extends Component
             $shared[$component->componentName] ??= $component->headStyle(self::BREAKPOINT);
         }
 
-        return array_map(
-            fn (string $style): HtmlString => new HtmlString($style),
-            array_values(array_filter([...$own, ...$shared], fn (?string $style): bool => $style !== null)),
-        );
+        return Collection::make([...$own, ...$shared])
+            ->filter(fn (?string $style): bool => $style !== null)
+            ->map(fn (string $style): HtmlString => new HtmlString($style))
+            ->values()
+            ->all();
     }
 
     /**

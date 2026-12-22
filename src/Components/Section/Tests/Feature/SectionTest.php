@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Section\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -68,7 +69,9 @@ class SectionTest extends TestCase
             'padding', 'padding-bottom', 'padding-left', 'padding-right', 'padding-top', 'text-align',
         ];
 
-        $bound = implode(' ', array_map(fn (string $attribute): string => ":{$attribute}=\"\$value\"", $attributes));
+        $bound = Collection::make($attributes)
+            ->map(fn (string $attribute): string => ":{$attribute}=\"\$value\"")
+            ->implode(' ');
 
         foreach (['', 'full-width="full-width"'] as $width) {
             $html = $this->html(

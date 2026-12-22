@@ -9,6 +9,7 @@ use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
 use Bjnstnkvc\Mjml\Helpers\Size;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Override;
 
 class Column extends Component
@@ -79,12 +80,12 @@ class Column extends Component
         $gutter = filled($this->gutter());
 
         return view('mjml::column', [
-            'class' => implode(' ', array_filter([
+            'class' => Collection::make([
                 $this->widthClass(),
                 $gutter ? $this->gutterClass() : null,
                 'mj-outlook-group-fix',
                 $this->cssClass,
-            ])),
+            ])->filter()->implode(' '),
             'stacked' => $gutter ? $this->phonePadding() : null,
         ]);
     }
@@ -277,10 +278,9 @@ class Column extends Component
      */
     private static function padding(array $sides, string $unit): string
     {
-        return implode(' ', array_map(
-            fn (float $side): string => ($unit === 'px' ? self::pixels($side) : self::number(self::fixed($side))).$unit,
-            $sides,
-        ));
+        return Collection::make($sides)
+            ->map(fn (float $side): string => ($unit === 'px' ? self::pixels($side) : self::number(self::fixed($side))).$unit)
+            ->implode(' ');
     }
 
     /**

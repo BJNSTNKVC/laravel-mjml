@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Illuminate\Support\Collection;
+
 class Defaults
 {
     /**
@@ -102,7 +104,7 @@ class Defaults
         // classes are an exception. MJML adds those together, so we will join all
         // of them here instead of only keeping the ones of the last class.
         return isset($attributes['cssClass'])
-            ? [...$attributes, 'cssClass' => implode(' ', array_filter($css, is_string(...)))]
+            ? [...$attributes, 'cssClass' => Collection::make($css)->filter(fn (mixed $class): bool => is_string($class))->implode(' ')]
             : $attributes;
     }
 
@@ -113,9 +115,8 @@ class Defaults
      */
     private function nested(string $classes, string $tag): array
     {
-        return array_merge(...array_map(
-            fn (string $class): array => $this->nested[$class][$tag] ?? [],
-            explode(' ', $classes),
-        ));
+        return Collection::make(explode(' ', $classes))
+            ->flatMap(fn (string $class): array => $this->nested[$class][$tag] ?? [])
+            ->all();
     }
 }
