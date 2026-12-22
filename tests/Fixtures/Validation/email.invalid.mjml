@@ -1,0 +1,29 @@
+<mjml>
+    <mj-head>
+        <mj-text>Lorem ipsum</mj-text>
+        <mj-attributes>
+            <mj-all colour="red" />
+            <mj-text colour="red" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body css-class="email" mj-class="wide" bgcolor="#ffffff">
+        <mj-section
+            pading="10px"
+            css-class="intro"
+            colour="red"
+        >
+            <mj-column><mj-text>Lorem</mj-text><mj-text colour="red">Ipsum</mj-text></mj-column>
+            <mj-text>Dolor</mj-text>
+        </mj-section>
+        <!-- A comment
+             over two lines -->
+        <mj-column>
+            <mj-section></mj-section>
+        </mj-column>
+        <mj-section>
+            <mj-section></mj-section>
+            <mj-raw><p>Sit</p></mj-raw>
+        </mj-section>
+        <mj-text>Amet</mj-text>
+    </mj-body>
+</mjml>

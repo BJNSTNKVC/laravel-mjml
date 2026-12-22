@@ -3,15 +3,13 @@
 declare(strict_types=1);
 
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
-use Illuminate\Foundation\Application as Laravel;
 use Illuminate\Support\Facades\Blade;
 use Orchestra\Testbench\Foundation\Application;
 
 require __DIR__.'/../../../vendor/autoload.php';
 
-Application::create(basePath: null, resolvingCallback: function (Laravel $app): void {
-    $app->register(MjmlServiceProvider::class);
-});
+$app = Application::create();
+$app->register(MjmlServiceProvider::class);
 
 $email = <<<'BLADE'
     <x-mjml>

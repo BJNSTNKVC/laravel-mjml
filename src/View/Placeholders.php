@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Bjnstnkvc\Mjml\Validation\Validator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use LogicException;
 
@@ -46,6 +48,8 @@ class Placeholders
     public function fill(Component $root): HtmlString
     {
         try {
+            Validator::check($root);
+
             return new HtmlString($root->place(Defaults::of($root))->toHtml());
         } finally {
             $this->components = array_diff_key($this->components, $this->used);
@@ -75,11 +79,28 @@ class Placeholders
     /**
      * Leave only the components and comments of markup.
      */
-    public function strip(string $html): string
+    public static function strip(string $html): string
     {
         preg_match_all('~<!--.*?-->|'.self::PATTERN.'~s', $html, $matches);
 
         return implode('', $matches[0]);
+    }
+
+    /**
+     * Names of the HTML tags in markup, comments aside.
+     *
+     * @return array<int, string>
+     */
+    public static function elements(string $html): array
+    {
+        $markup = (string) preg_replace('~<!--.*?-->|'.self::PATTERN.'~s', '', $html);
+
+        preg_match_all('~<([a-z][\w:-]*)~i', $markup, $matches);
+
+        return Collection::make($matches[1])
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**

@@ -15,6 +15,6 @@ trait LeavesOutText
     #[Override]
     protected function markup(): string
     {
-        return app(Placeholders::class)->strip(parent::markup());
+        return Placeholders::strip(parent::markup());
     }
 }

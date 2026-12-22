@@ -51,9 +51,9 @@ class PlaceholdersTest extends TestCase
 
         $this->assertSame(
             "{$image}<!-- Two\nlines --><!--[if mso]><b>Three</b><![endif]-->{$image}",
-            $placeholders->strip("One{$image}<p><!-- Two\nlines --></p><!--[if mso]><b>Three</b><![endif]-->{$image} four"),
+            Placeholders::strip("One{$image}<p><!-- Two\nlines --></p><!--[if mso]><b>Three</b><![endif]-->{$image} four"),
         );
-        $this->assertSame('', $placeholders->strip('<p>One</p>'));
+        $this->assertSame('', Placeholders::strip('<p>One</p>'));
     }
 
     #[Test]

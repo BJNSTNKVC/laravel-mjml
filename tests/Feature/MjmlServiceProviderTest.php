@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -18,6 +19,16 @@ class MjmlServiceProviderTest extends TestCase
     {
         $this->assertNotNull($this->app);
         $this->assertArrayHasKey(MjmlServiceProvider::class, $this->app->getLoadedProviders());
+    }
+
+    #[Test]
+    public function it_publishes_its_configuration(): void
+    {
+        $paths = MjmlServiceProvider::pathsToPublish(MjmlServiceProvider::class, 'mjml-config');
+
+        $this->assertSame('soft', Config::get('mjml.validation'));
+        $this->assertSame([config_path('mjml.php')], array_values($paths));
+        $this->assertFileExists((string) array_key_first($paths));
     }
 
     #[Test]

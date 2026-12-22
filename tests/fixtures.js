@@ -1,7 +1,10 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import mjml2html from 'mjml';
 
-const fixtures = globSync('{src,tests}/**/Fixtures/**/*.mjml').sort();
+const isInvalid = (fixture) => fixture.endsWith('.invalid.mjml');
+const files = globSync('{src,tests}/**/Fixtures/**/*.mjml').sort();
+const fixtures = files.filter((fixture) => !isInvalid(fixture));
+const invalid = files.filter(isInvalid);
 
 for (const fixture of fixtures) {
     let seed = 1;
@@ -18,4 +21,12 @@ for (const fixture of fixtures) {
         console.error(`${fixture}: ${error.message}`);
         process.exitCode = 1;
     }
+}
+
+for (const fixture of invalid) {
+    const { errors } = await mjml2html(readFileSync(fixture, 'utf8'));
+    const lines = errors.map(({ line, tagName, message }) => `Line ${line} (${tagName}) — ${message}\n`);
+
+    writeFileSync(fixture.replace(/\.mjml$/, '.txt'), lines.join(''));
+    console.log(fixture);
 }

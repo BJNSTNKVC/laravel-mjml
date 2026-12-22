@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\View;
 use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Helpers\Attributes;
 use Bjnstnkvc\Mjml\Helpers\Shorthand;
+use Bjnstnkvc\Mjml\Validation\Location;
 use Closure;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
@@ -66,6 +67,16 @@ abstract class Component extends BladeComponent implements Htmlable
      * @var array<string, mixed>
      */
     private array $passed = [];
+
+    /**
+     * Place the component was written in.
+     */
+    private ?Location $location = null;
+
+    /**
+     * Components waiting for the same email.
+     */
+    private Placeholders $placeholders;
 
     /**
      * Create the component from the attributes written on it.
@@ -129,6 +140,13 @@ abstract class Component extends BladeComponent implements Htmlable
     {
         parent::withAttributes($attributes);
 
+        // The compiled view is what calls this method, so the first step back is the
+        // line of the component in there. Once the email is complete, the view is
+        // no longer running and there would be no way left to find that line.
+        $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
+
+        $this->location = new Location($caller['file'] ?? '', $caller['line'] ?? 0);
+
         /** @var iterable<string, mixed> $bag */
         $bag = $this->attributes->getAttributes();
 
@@ -153,9 +171,9 @@ abstract class Component extends BladeComponent implements Htmlable
             /** @var array<string, mixed> $data */
             $this->viewData = $data;
 
-            $placeholders = app(Placeholders::class);
+            $this->placeholders = app(Placeholders::class);
 
-            return $this->isRoot() ? $placeholders->fill($this) : $placeholders->hold($this);
+            return $this->isRoot() ? $this->placeholders->fill($this) : $this->placeholders->hold($this);
         };
     }
 
@@ -220,6 +238,44 @@ abstract class Component extends BladeComponent implements Htmlable
         $unknown = $this->attributes->getAttributes();
 
         return [...Attributes::normalize($unknown), ...$this->given];
+    }
+
+    /**
+     * Names of the attributes this component doesn't have, as written.
+     *
+     * @return array<int, string>
+     */
+    public function unknownAttributes(): array
+    {
+        /** @var list<string> $parameters */
+        $parameters = static::extractConstructorParameters();
+        $known = [...$parameters, 'cssClass', 'mjClass'];
+
+        /** @var iterable<string, mixed> $attributes */
+        $attributes = $this->attributes->getAttributes();
+
+        return Collection::make($attributes)
+            ->reject(fn (mixed $value, string $name): bool => $value === null || in_array(Str::camel($name), $known, true))
+            ->keys()
+            ->all();
+    }
+
+    /**
+     * Names of the HTML tags written directly inside this component.
+     *
+     * @return array<int, string>
+     */
+    public function elements(): array
+    {
+        return Placeholders::elements($this->slot());
+    }
+
+    /**
+     * Place this component was written in, if known.
+     */
+    public function location(): ?Location
+    {
+        return $this->location;
     }
 
     /**
@@ -386,14 +442,11 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Contents as Blade rendered them.
+     * Contents the component renders.
      */
     protected function markup(): string
     {
-        /** @var ComponentSlot $slot */
-        $slot = $this->viewData['slot'];
-
-        return $slot->toHtml();
+        return $this->slot();
     }
 
     /**
@@ -421,6 +474,7 @@ abstract class Component extends BladeComponent implements Htmlable
         $component->componentName = $this->componentName;
         $component->attributes = $this->attributes;
         $component->viewData = $this->viewData;
+        $component->placeholders = $this->placeholders;
 
         return $component;
     }
@@ -454,13 +508,24 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * Contents as Blade rendered them.
+     */
+    private function slot(): string
+    {
+        /** @var ComponentSlot $slot */
+        $slot = $this->viewData['slot'];
+
+        return $slot->toHtml();
+    }
+
+    /**
      * Contents split into text and components.
      *
      * @return list<string|Component>
      */
     private function parts(): array
     {
-        return app(Placeholders::class)->split($this->markup());
+        return $this->placeholders->split($this->markup());
     }
 
     /**
