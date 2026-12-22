@@ -1,4 +1,4 @@
-<!doctype html>
+{{ $start }}<!doctype html>
 <html
     lang="{{ $lang }}"
     dir="{{ $dir }}"
