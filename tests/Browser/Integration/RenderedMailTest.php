@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Browser\Integration;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,19 +12,6 @@ use PHPUnit\Framework\Attributes\Test;
 
 class RenderedMailTest extends TestCase
 {
-    use RegistersStandIns;
-
-    /**
-     * Serve the email with the stand-ins it contains.
-     */
-    #[Override]
-    protected function defineWebRoutes($router): void
-    {
-        $this->setUpRegistersStandIns();
-
-        parent::defineWebRoutes($router);
-    }
-
     #[Override]
     protected function mail(): string
     {

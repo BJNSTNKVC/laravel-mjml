@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
+use Bjnstnkvc\Mjml\Components\Raw\View\Components\Raw;
 use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Helpers\Outlook;
 use Bjnstnkvc\Mjml\View\Component;
@@ -56,6 +57,7 @@ class Mjml extends Component
         $body = Outlook::minify($html);
 
         return $this->view('mjml::mjml', [
+            'start' => $this->start(),
             'head' => $this->child('mj-head'),
             'body' => new HtmlString($body),
             'fonts' => $this->fonts($body),
@@ -74,6 +76,22 @@ class Mjml extends Component
         $html = Outlook::merge(parent::toHtml());
 
         return Html::minify($html);
+    }
+
+    /**
+     * Contents that go before the document, each on a line.
+     */
+    private function start(): HtmlString
+    {
+        $lines = Collection::make($this->children)
+            ->whereInstanceOf(Raw::class)
+            ->filter(fn (Raw $raw): bool => $raw->isFileStart())
+            ->map(fn (Raw $raw): string => $raw->toHtml())
+            ->filter(fn (string $html): bool => $html !== '')
+            ->map(fn (string $html): string => "{$html}\n")
+            ->implode('');
+
+        return new HtmlString($lines);
     }
 
     /**

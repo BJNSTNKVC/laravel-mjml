@@ -55,8 +55,8 @@ The components that go in it are:
 | `<x-mj-style>`           | CSS for the whole email.                             |
 | `<x-mj-title>`           | Title of the email, read out by screen readers.      |
 
-Text and HTML tags written directly inside `<x-mj-head>` are left out, as they are by MJML. Wrap them in `<x-mj-raw>`
-to keep them.
+Text and HTML tags written directly inside `<x-mj-head>` are left out, as they are by MJML. Wrap them in a
+[Raw](../../Raw/docs/README.md) component to keep them.
 
 HTML comments stay in the email, including the conditional ones only Outlook reads:
 

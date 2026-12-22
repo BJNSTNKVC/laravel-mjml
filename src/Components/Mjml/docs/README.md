@@ -70,8 +70,9 @@ Both are set on the `<html>` tag and once more around the content, since webmail
 
 ## Contents
 
-Everything readers see goes in the [Body](../../Body/docs/README.md) component. Only the head and the body belong
-directly inside `<x-mjml>`. Anything else written there is left out, as it is by MJML.
+Everything readers see goes in the [Body](../../Body/docs/README.md) component. Next to the head and the body, only a
+[Raw](../../Raw/docs/README.md#before-the-document) component belongs directly inside `<x-mjml>`, for what has to come
+before the document. Anything else written there is left out, as it is by MJML.
 
 ## Title, fonts and styles
 

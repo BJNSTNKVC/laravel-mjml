@@ -1,0 +1,19 @@
+<mjml>
+    <mj-body>
+        <mj-raw>
+            <h1>Hello John Doe</h1>
+            <p>Lorem <b>ipsum</b> dolor <a href="https://example.com?a=1&amp;b=2">sit amet</a>,
+            consectetur &amp; adipiscing&nbsp;elit &copy;</p>
+            <!-- Lorem ipsum -->
+            <!--[if mso]>
+                <p>Hello   Outlook</p>
+            <![endif]-->
+            <style type="text/css">.intro { color: #ff0000; }</style>
+            <img src="https://example.com/open.gif" alt="" width="1" height="1" />
+        </mj-raw>
+        <mj-raw><b>Freddie</b></mj-raw>
+        <mj-raw><i>was here</i></mj-raw>
+        <mj-raw>Lorem ipsum</mj-raw>
+        <mj-raw></mj-raw>
+    </mj-body>
+</mjml>

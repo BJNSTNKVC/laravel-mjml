@@ -1,0 +1,11 @@
+<mjml>
+    <mj-raw position="file-start"><!-- Lorem ipsum --></mj-raw>
+    <mj-raw><!-- Left out --></mj-raw>
+    <mj-head>
+        <mj-raw position="file-start"><meta name="author" content="John Doe"></mj-raw>
+    </mj-head>
+    <mj-body>
+        <mj-raw position="file-start"><p>Hello John Doe</p></mj-raw>
+    </mj-body>
+    <mj-raw position="file-start"><!-- dolor --> sit amet</mj-raw>
+</mjml>

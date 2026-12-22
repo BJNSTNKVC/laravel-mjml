@@ -76,7 +76,7 @@ supported.
 ## Contents
 
 [Sections](../../Section/docs/README.md), wrappers and heroes go directly in the body. Text and HTML tags written there
-are left out, as they are by MJML. Wrap them in `<x-mj-raw>` to keep them.
+are left out, as they are by MJML. Wrap them in a [Raw](../../Raw/docs/README.md) component to keep them.
 
 HTML comments stay in the email. A component inside one still takes effect, so use a Blade comment (`{{-- --}}`) to
 switch it off.
