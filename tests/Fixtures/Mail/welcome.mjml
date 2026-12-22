@@ -1,0 +1,10 @@
+<mjml lang="en">
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text font-size="20px">Hello John Doe,</mj-text>
+                <mj-text>Lorem ipsum dolor sit amet.</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
