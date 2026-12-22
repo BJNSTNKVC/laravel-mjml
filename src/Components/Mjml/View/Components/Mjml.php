@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
+use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Helpers\Outlook;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
@@ -65,12 +66,14 @@ class Mjml extends Component
     }
 
     /**
-     * Render the email, joining the conditional comments for Outlook.
+     * Render the email as small as it can be.
      */
     #[Override]
     public function toHtml(): string
     {
-        return Outlook::merge(parent::toHtml());
+        $html = Outlook::merge(parent::toHtml());
+
+        return Html::minify($html);
     }
 
     /**

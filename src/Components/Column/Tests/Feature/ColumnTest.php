@@ -30,7 +30,7 @@ class ColumnTest extends TestCase
         $html = $this->email('<x-mj-column><x-mj-text align="center" css-class="intro" padding="5px" /></x-mj-column>');
 
         $this->assertMatchesRegularExpression(
-            '~<tbody>\s*<tr>\s*<td\s+align="center"\s+class="intro"\s+style="font-size: 0px; padding: 5px; word-break: break-word;"\s*>~',
+            '~<tbody>\s*<tr>\s*<td\s+align="center"\s+class="intro"\s+style="font-size:0px;padding:5px;word-break:break-word;">~',
             $html,
         );
     }

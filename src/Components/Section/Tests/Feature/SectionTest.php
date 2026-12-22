@@ -56,7 +56,7 @@ class SectionTest extends TestCase
         $html = $this->email("<x-mj-section>{$contents}</x-mj-section>");
 
         $this->assertSame($count, preg_match_all('~<div\s+class="mj-column-per-~', $html));
-        $this->assertSame($count, preg_match_all('~<td\s+class=""\s+style="vertical-align: top;~', $html));
+        $this->assertSame($count, preg_match_all('~<td\s+style="vertical-align:top;~', $html));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 
