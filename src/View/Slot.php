@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\ComponentSlot;
 use Override;
@@ -40,9 +41,8 @@ class Slot extends ComponentSlot
     #[Override]
     public function toHtml(): string
     {
-        return implode('', array_map(
-            fn (HtmlString|Component $part): string => $part->toHtml(),
-            $this->parts(),
-        ));
+        return Collection::make($this->parts())
+            ->map(fn (HtmlString|Component $part): string => $part->toHtml())
+            ->implode('');
     }
 }

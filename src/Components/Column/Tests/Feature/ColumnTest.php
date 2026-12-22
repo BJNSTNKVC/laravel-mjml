@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Column\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -80,7 +81,9 @@ class ColumnTest extends TestCase
             'inner-border-left', 'inner-border-radius', 'inner-border-right', 'inner-border-top', 'vertical-align',
         ];
 
-        $bound = implode(' ', array_map(fn (string $attribute): string => ":{$attribute}=\"\$value\"", $attributes));
+        $bound = Collection::make($attributes)
+            ->map(fn (string $attribute): string => ":{$attribute}=\"\$value\"")
+            ->implode(' ');
 
         foreach (['', 'padding="10px"'] as $padding) {
             $html = $this->html(

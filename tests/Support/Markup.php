@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Support;
 
+use Illuminate\Support\Collection;
+
 /**
  * @phpstan-type Part array{type: string, value: string, outlook: bool}
  */
@@ -45,7 +47,9 @@ class Markup
             };
         }
 
-        return implode("\n", array_filter($lines, fn (string $line): bool => $line !== ''));
+        return Collection::make($lines)
+            ->filter(fn (string $line): bool => $line !== '')
+            ->implode("\n");
     }
 
     /**
@@ -153,12 +157,10 @@ class Markup
      */
     private static function declarations(string $style): string
     {
-        $declarations = array_map(
-            fn (string $declaration): string => (string) preg_replace(['~^([^\s:]+)\s*:\s*~', '~\s+!~'], ['$1:', '!'], self::collapse($declaration)),
-            explode(';', $style),
-        );
-
-        return implode(';', array_filter($declarations, fn (string $declaration): bool => $declaration !== ''));
+        return Collection::make(explode(';', $style))
+            ->map(fn (string $declaration): string => (string) preg_replace(['~^([^\s:]+)\s*:\s*~', '~\s+!~'], ['$1:', '!'], self::collapse($declaration)))
+            ->filter(fn (string $declaration): bool => $declaration !== '')
+            ->implode(';');
     }
 
     /**

@@ -6,9 +6,11 @@ namespace Bjnstnkvc\Mjml\Components\Text\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Text\View\Components\Text;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
+use ReflectionParameter;
 
 class TextTest extends TestCase
 {
@@ -73,9 +75,8 @@ class TextTest extends TestCase
      */
     private function attributes(Text $text): array
     {
-        return array_intersect_key(
-            get_object_vars($text),
-            array_flip(array_column((new ReflectionMethod($text, '__construct'))->getParameters(), 'name')),
-        );
+        return Collection::make((new ReflectionMethod($text, '__construct'))->getParameters())
+            ->mapWithKeys(fn (ReflectionParameter $parameter): array => [$parameter->name => $text->{$parameter->name}])
+            ->all();
     }
 }

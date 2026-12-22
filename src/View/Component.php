@@ -31,7 +31,7 @@ abstract class Component extends BladeComponent implements Htmlable
     /**
      * Components directly inside this one.
      *
-     * @var list<Component>
+     * @var array<int, Component>
      */
     protected array $children = [];
 
@@ -80,12 +80,13 @@ abstract class Component extends BladeComponent implements Htmlable
         // Blade adds the attributes of the component around this one to the data, by
         // the names they were written with. We will match the hyphenated ones to
         // parameters too, while anything written on the tag itself still wins.
-        $hyphenated = array_filter($data, fn (string $name): bool => str_contains($name, '-'), ARRAY_FILTER_USE_KEY);
+        [$hyphenated, $written] = Collection::make($data)
+            ->partition(fn (mixed $value, string $name): bool => str_contains($name, '-'));
 
-        $given = array_intersect_key(
-            [...Attributes::normalize($hyphenated), ...Attributes::normalize(array_diff_key($data, $hyphenated))],
-            array_flip($parameters),
-        );
+        $given = Collection::make(Attributes::normalize($hyphenated))
+            ->merge(Attributes::normalize($written))
+            ->only($parameters)
+            ->all();
 
         $component = parent::resolve($given);
         $component->given = $given;
@@ -133,10 +134,10 @@ abstract class Component extends BladeComponent implements Htmlable
         /** @var list<string> $parameters */
         $parameters = static::extractConstructorParameters();
 
-        $this->passed = array_diff_key(
-            array_intersect_key(Attributes::normalize($bag), array_flip($parameters)),
-            $this->given,
-        );
+        $this->passed = Collection::make(Attributes::normalize($bag))
+            ->only($parameters)
+            ->diffKeys($this->given)
+            ->all();
 
         return $this;
     }
@@ -197,14 +198,14 @@ abstract class Component extends BladeComponent implements Htmlable
     /**
      * Components written directly inside this one.
      *
-     * @return list<Component>
+     * @return array<int, Component>
      */
     public function contents(?string $tag = null): array
     {
-        return array_values(array_filter(
-            self::components($this->parts()),
-            fn (self $component): bool => $tag === null || $component->componentName === $tag,
-        ));
+        return Collection::make(self::components($this->parts()))
+            ->filter(fn (self $component): bool => $tag === null || $component->componentName === $tag)
+            ->values()
+            ->all();
     }
 
     /**
@@ -292,9 +293,9 @@ abstract class Component extends BladeComponent implements Htmlable
      */
     public function siblings(): int
     {
-        $siblings = $this->parent->children ?? [$this];
-
-        return count(array_filter($siblings, fn (self $sibling): bool => ! $sibling->isRaw()));
+        return Collection::make($this->parent->children ?? [$this])
+            ->reject(fn (self $sibling): bool => $sibling->isRaw())
+            ->count();
     }
 
     /**
@@ -340,7 +341,9 @@ abstract class Component extends BladeComponent implements Htmlable
      */
     public function mediaQueries(): array
     {
-        return array_merge([], ...array_map(fn (self $child): array => $child->mediaQueries(), $this->children));
+        return Collection::make($this->children)
+            ->flatMap(fn (self $child): array => $child->mediaQueries())
+            ->all();
     }
 
     /**
@@ -457,10 +460,13 @@ abstract class Component extends BladeComponent implements Htmlable
      * Components among the parts of a slot.
      *
      * @param  list<string|Component>  $parts
-     * @return list<Component>
+     * @return array<int, Component>
      */
     private static function components(array $parts): array
     {
-        return array_values(array_filter($parts, fn (string|self $part): bool => $part instanceof self));
+        return Collection::make($parts)
+            ->whereInstanceOf(self::class)
+            ->values()
+            ->all();
     }
 }

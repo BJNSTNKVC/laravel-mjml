@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Text\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -72,7 +73,9 @@ class TextTest extends TestCase
             'padding-right', 'padding-top', 'text-decoration', 'text-transform',
         ];
 
-        $bound = implode(' ', array_map(fn (string $attribute): string => ":{$attribute}=\"\$value\"", $attributes));
+        $bound = Collection::make($attributes)
+            ->map(fn (string $attribute): string => ":{$attribute}=\"\$value\"")
+            ->implode(' ');
 
         $html = $this->html(
             "<x-mjml><x-mj-body><x-mj-section><x-mj-column><x-mj-text {$bound}>Lorem ipsum</x-mj-text></x-mj-column></x-mj-section></x-mj-body></x-mjml>",

@@ -6,9 +6,11 @@ namespace Bjnstnkvc\Mjml\Components\Column\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Column\View\Components\Column;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
+use ReflectionParameter;
 
 class ColumnTest extends TestCase
 {
@@ -149,9 +151,8 @@ class ColumnTest extends TestCase
      */
     private function attributes(Column $column): array
     {
-        return array_intersect_key(
-            get_object_vars($column),
-            array_flip(array_column((new ReflectionMethod($column, '__construct'))->getParameters(), 'name')),
-        );
+        return Collection::make((new ReflectionMethod($column, '__construct'))->getParameters())
+            ->mapWithKeys(fn (ReflectionParameter $parameter): array => [$parameter->name => $column->{$parameter->name}])
+            ->all();
     }
 }
