@@ -17,7 +17,9 @@ class ComponentFinder
     public function __construct(
         private readonly string $path = __DIR__.'/../Components',
         private readonly string $namespace = 'Bjnstnkvc\\Mjml\\Components',
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Component classes by the tag they render.

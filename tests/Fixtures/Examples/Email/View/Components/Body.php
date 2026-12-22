@@ -17,7 +17,9 @@ class Body extends Component
      */
     public function __construct(
         public readonly string $width = '600px',
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -25,7 +27,7 @@ class Body extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::body');
+        return $this->view('mjml::body');
     }
 
     /**

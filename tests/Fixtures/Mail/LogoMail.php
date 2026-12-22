@@ -15,7 +15,10 @@ class LogoMail extends Mailable
      *
      * @param  string  $logo  Image the email embeds, as PNG data.
      */
-    public function __construct(public string $logo) {}
+    public function __construct(public string $logo)
+    {
+        //
+    }
 
     /**
      * Get the message envelope.

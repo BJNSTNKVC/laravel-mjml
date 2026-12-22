@@ -106,6 +106,30 @@ Nothing has to be registered by hand. The package finds the classes and names ea
 `SocialElement` becomes `<x-mj-social-element>`. Only `Mjml` goes without the `mj-`. Views are loaded as
 `mjml::social-element`, and the test suites pick up the tests.
 
+### Classes
+
+Component classes are all written the same way:
+
+- A constructor with nothing but promoted parameters has a body with only `//` in it.
+- `render()` returns `$this->view()`, with one line for each value passed to the view.
+- Values that take a condition or several calls get a variable of their own above the array.
+- Entries that don't always apply are `null` when they don't, and are filtered out afterwards.
+
+```php
+public function render(): View
+{
+    $linkClass = filled($this->href) ? 'mj-link' : null;
+
+    $class = Collection::make([$linkClass, $this->cssClass])
+        ->filter()
+        ->implode(' ');
+
+    return $this->view('mjml::example', [
+        'class' => $class,
+    ]);
+}
+```
+
 ### Sizes
 
 Blade renders the inside of a component before the component itself, so a column can't ask how many columns there are, or
@@ -199,7 +223,9 @@ is `$paddingLeft`:
 public function __construct(
     public readonly string $color = '#000000',
     public readonly ?string $paddingLeft = null,
-) {}
+) {
+    //
+}
 ```
 
 Make every parameter a string, and `null` by default when MJML has no default. They arrive the way MJML reads them:

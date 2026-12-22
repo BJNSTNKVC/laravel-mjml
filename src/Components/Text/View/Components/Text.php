@@ -51,7 +51,9 @@ class Text extends Component
         public readonly ?string $paddingTop = null,
         public readonly ?string $textDecoration = null,
         public readonly ?string $textTransform = null,
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -59,6 +61,6 @@ class Text extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::text');
+        return $this->view('mjml::text');
     }
 }

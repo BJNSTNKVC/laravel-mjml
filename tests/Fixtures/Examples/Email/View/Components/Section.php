@@ -27,7 +27,9 @@ class Section extends Component
         public readonly string $padding = '20px 0',
         public readonly ?string $paddingLeft = null,
         public readonly ?string $paddingRight = null,
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -35,7 +37,7 @@ class Section extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::section');
+        return $this->view('mjml::section');
     }
 
     /**

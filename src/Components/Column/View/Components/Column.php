@@ -69,7 +69,9 @@ class Column extends Component
         public readonly ?string $paddingTop = null,
         public readonly string $verticalAlign = 'top',
         public readonly ?string $width = null,
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -77,16 +79,17 @@ class Column extends Component
     #[Override]
     public function render(): View
     {
-        $gutter = filled($this->gutter());
+        $hasGutter = filled($this->gutter());
+        $gutterClass = $hasGutter ? $this->gutterClass() : null;
+        $stacked = $hasGutter ? $this->phonePadding() : null;
 
-        return view('mjml::column', [
-            'class' => Collection::make([
-                $this->widthClass(),
-                $gutter ? $this->gutterClass() : null,
-                'mj-outlook-group-fix',
-                $this->cssClass,
-            ])->filter()->implode(' '),
-            'stacked' => $gutter ? $this->phonePadding() : null,
+        $class = Collection::make([$this->widthClass(), $gutterClass, 'mj-outlook-group-fix', $this->cssClass])
+            ->filter()
+            ->implode(' ');
+
+        return $this->view('mjml::column', [
+            'class' => $class,
+            'stacked' => $stacked,
         ]);
     }
 
@@ -118,11 +121,12 @@ class Column extends Component
     {
         $size = $this->size();
         $width = $size->unit === '%' ? $this->containerWidth() * $size->value / 100 : $size->value;
+        $padding = filled($this->gutter()) ? self::padding($this->gutterPadding('px'), 'px') : null;
 
         return [
             'vertical-align' => $this->verticalAlign,
             'width' => self::pixels($width).'px',
-            'padding' => filled($this->gutter()) ? self::padding($this->gutterPadding('px'), 'px') : null,
+            'padding' => $padding,
         ];
     }
 

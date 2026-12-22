@@ -1,6 +1,7 @@
 @use('Illuminate\Support\HtmlString')
 @php($wide = $fullWidth === 'full-width')
 @php($rounded = filled($borderRadius))
+@php($innerBackground = $wide ? [] : $background)
 
 @if($wide)
     <table
@@ -37,7 +38,7 @@
 <div
     @if(! $wide && isset($cssClass)) class="{{ $cssClass }}" @endif
     style="{{ $styles([
-        ...$wide ? [] : $background,
+        ...$innerBackground,
         'margin' => '0px auto',
         'max-width' => "{$containerWidth()}px",
         'border-radius' => $borderRadius,
@@ -55,7 +56,7 @@
         cellspacing="0"
         role="presentation"
         style="{{ $styles([
-            ...$wide ? [] : $background,
+            ...$innerBackground,
             'width' => '100%',
             'border-collapse' => $rounded ? 'separate' : null,
         ]) }}"

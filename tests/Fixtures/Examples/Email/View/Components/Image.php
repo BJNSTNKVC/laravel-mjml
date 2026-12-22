@@ -28,7 +28,9 @@ class Image extends Component
         public readonly ?string $paddingRight = null,
         public readonly ?string $title = null,
         public readonly ?string $width = null,
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Get the view that represents the component.
@@ -36,7 +38,7 @@ class Image extends Component
     #[Override]
     public function render(): View
     {
-        return view('mjml::image');
+        return $this->view('mjml::image');
     }
 
     /**
