@@ -59,6 +59,13 @@ abstract class Component extends BladeComponent implements Htmlable
     private array $given = [];
 
     /**
+     * Attributes passed on in an attribute bag, by parameter.
+     *
+     * @var array<string, mixed>
+     */
+    private array $passed = [];
+
+    /**
      * Create the component from the attributes written on it.
      *
      * @param  array<string, mixed>  $data
@@ -68,7 +75,16 @@ abstract class Component extends BladeComponent implements Htmlable
     {
         /** @var list<string> $parameters */
         $parameters = static::extractConstructorParameters();
-        $given = Attributes::normalize(array_intersect_key($data, array_flip($parameters)));
+
+        // Blade adds the attributes of the component around this one to the data, by
+        // the names they were written with. We will match the hyphenated ones to
+        // parameters too, while anything written on the tag itself still wins.
+        $hyphenated = array_filter($data, fn (string $name): bool => str_contains($name, '-'), ARRAY_FILTER_USE_KEY);
+
+        $given = array_intersect_key(
+            [...Attributes::normalize($hyphenated), ...Attributes::normalize(array_diff_key($data, $hyphenated))],
+            array_flip($parameters),
+        );
 
         $component = parent::resolve($given);
         $component->given = $given;
@@ -77,10 +93,48 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * Names of the attributes Blade no longer passes on.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public static function ignoredParameterNames(): array
+    {
+        /** @var list<string> $names */
+        $names = parent::ignoredParameterNames();
+
+        return array_values(array_unique([...$names, ...array_map(Str::kebab(...), $names)]));
+    }
+
+    /**
      * Get the view that represents the component.
      */
     #[Override]
     abstract public function render(): View;
+
+    /**
+     * Take the attributes Blade passes on in an attribute bag.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    #[Override]
+    public function withAttributes(array $attributes): static
+    {
+        parent::withAttributes($attributes);
+
+        /** @var iterable<string, mixed> $bag */
+        $bag = $this->attributes->getAttributes();
+
+        /** @var list<string> $parameters */
+        $parameters = static::extractConstructorParameters();
+
+        $this->passed = array_diff_key(
+            array_intersect_key(Attributes::normalize($bag), array_flip($parameters)),
+            $this->given,
+        );
+
+        return $this;
+    }
 
     /**
      * Wait for the whole email before rendering the view.
@@ -103,7 +157,7 @@ abstract class Component extends BladeComponent implements Htmlable
      */
     public function place(Defaults $defaults, ?self $parent = null): static
     {
-        $component = $parent instanceof self ? $this->withDefaults($defaults, $parent) : clone $this;
+        $component = $this->withDefaults($defaults, $parent);
         $component->parent = $parent;
 
         // The head is where an email sets its defaults, but MJML does not apply them
@@ -336,17 +390,19 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Copy the component, filling in what the email sets for it.
+     * Copy the component with its defaults and passed attributes.
      */
-    private function withDefaults(Defaults $defaults, self $parent): static
+    private function withDefaults(Defaults $defaults, ?self $parent): static
     {
-        $attributes = $defaults->for($this->componentName, $this->classes() ?? '', $parent->outerClasses());
+        $attributes = $parent instanceof self
+            ? $defaults->for($this->componentName, $this->classes() ?? '', $parent->outerClasses())
+            : [];
 
-        if ($attributes === []) {
+        if ($attributes === [] && $this->passed === []) {
             return clone $this;
         }
 
-        $component = static::resolve([...$attributes, ...$this->given]);
+        $component = static::resolve([...$attributes, ...$this->passed, ...$this->given]);
         $component->componentName = $this->componentName;
         $component->attributes = $this->attributes;
         $component->viewData = $this->viewData;

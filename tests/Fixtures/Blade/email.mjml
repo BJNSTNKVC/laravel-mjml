@@ -1,0 +1,25 @@
+<mjml lang="en">
+    <mj-body background-color="#ffffff">
+        <mj-section padding-bottom="0">
+            <mj-column>
+                <mj-text font-size="20px">Hello John Doe,</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-column background-color="#f4f4f4" padding-left="10px">
+                <mj-text>Lorem</mj-text>
+            </mj-column>
+            <mj-column background-color="#f4f4f4" padding-left="10px">
+                <mj-text>Ipsum</mj-text>
+            </mj-column>
+            <mj-column background-color="#f4f4f4" padding-left="10px">
+                <mj-text>Dolor</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-column>
+                <mj-text align="center" color="#888888" font-size="11px">123 Main Street</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
