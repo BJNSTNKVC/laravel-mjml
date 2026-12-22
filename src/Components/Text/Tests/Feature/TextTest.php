@@ -30,7 +30,7 @@ class TextTest extends TestCase
         $html = $this->email('<x-mj-text align="center" container-background-color="#fff" css-class="intro" padding="5px">Lorem ipsum</x-mj-text>');
 
         $this->assertMatchesRegularExpression(
-            '~<td\s+align="center"\s+class="intro"\s+style="background: #ffffff; font-size: 0px; padding: 5px; word-break: break-word;"\s*>~',
+            '~<td\s+align="center"\s+class="intro"\s+style="background:#ffffff;font-size:0px;padding:5px;word-break:break-word;">~',
             $html,
         );
     }
@@ -45,7 +45,7 @@ class TextTest extends TestCase
             ['names' => ['John Doe', '<b>Jane Doe</b>']],
         );
 
-        $this->assertStringContainsString('<p>John Doe</p>  <p>&lt;b&gt;Jane Doe&lt;/b&gt;</p></div>', $html);
+        $this->assertStringContainsString('<p>John Doe</p> <p>&lt;b&gt;Jane Doe&lt;/b&gt;</p></div>', $html);
     }
 
     #[Test]

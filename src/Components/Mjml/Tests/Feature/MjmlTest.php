@@ -52,6 +52,36 @@ class MjmlTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_out_spaces_readers_never_see(): void
+    {
+        $html = $this->html('<x-mjml><x-mj-body><x-mj-section><x-mj-column><x-mj-text>Hello   <b>John Doe</b></x-mj-text></x-mj-column></x-mj-section></x-mj-body></x-mjml>');
+
+        $this->assertDoesNotMatchRegularExpression('~\s{2}~', $html);
+        $this->assertStringContainsString('>Hello <b>John Doe</b></div>', $html);
+    }
+
+    #[Test]
+    public function it_keeps_the_line_breaks_of_text_that_shows_them(): void
+    {
+        $html = $this->html(
+            '<x-mjml><x-mj-body><x-mj-section><x-mj-column><x-mj-text><div style="white-space: pre-line">{{ $message }}</div></x-mj-text></x-mj-column></x-mj-section></x-mj-body></x-mjml>',
+            ['message' => "Hello John Doe,\n\nLorem ipsum"],
+        );
+
+        $this->assertStringContainsString("Hello John Doe,\n\nLorem ipsum</div>", $html);
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_is_smaller_than_the_official_output(string $fixture): void
+    {
+        $path = __DIR__."/../Fixtures/{$fixture}";
+        $html = $this->html($this->components((string) file_get_contents("{$path}.mjml")));
+
+        $this->assertLessThan(filesize("{$path}.html"), strlen($html));
+    }
+
+    #[Test]
     public function it_adds_the_styles_of_a_tag_to_the_head_once(): void
     {
         $html = $this->html('<x-mjml><x-mj-body><x-mj-image /><x-mj-section><x-mj-column><x-mj-image /></x-mj-column></x-mj-section></x-mj-body></x-mjml>');

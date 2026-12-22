@@ -77,6 +77,36 @@ Embed images with `$message->embed()`, as in any Laravel email:
 
 The image is sent along with the email, and previews show it in place.
 
+## Size
+
+Gmail cuts off emails over 102 KB and hides the rest behind a link, often along with the unsubscribe link. Images don't
+count, as only the HTML does.
+
+Every email is made smaller while it renders, with nothing to turn on. Runs of spaces and line breaks become one, as
+browsers show them anyway, and inline styles lose the spaces between their declarations. These keep every space:
+
+- `<pre>`, `<textarea>` and `<script>`.
+- Tags with a `white-space` of `pre`, `pre-wrap`, `pre-line` or `break-spaces` in their `style`.
+- HTML comments, non-breaking spaces and the values of attributes other than `style`.
+
+To show the line breaks of a text someone typed, set `white-space` on the tag itself. Set through a class, it isn't
+noticed, and blank lines are lost:
+
+```blade
+<x-mj-text>
+    <div style="white-space: pre-line">{{ $comment }}</div>
+</x-mj-text>
+```
+
+Long emails can still reach the limit. Check the size of one with a lot of content in a test:
+
+```php
+$this->assertLessThan(102 * 1024, strlen((new OrderMail($order))->render()));
+```
+
+If it is too large, show fewer items and link to the rest. Use Blade comments for notes to yourself, as HTML comments
+are sent along.
+
 ## Tests
 
 Laravel's assertions for mailables work as usual:

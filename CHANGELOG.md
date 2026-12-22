@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Emails that adapt to phones by default, with room for components to add styles of their own for small screens.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
+- Emails without the spaces readers never see, so Gmail, which cuts off anything over 102 KB, shows more of them whole.
 - Warnings about unknown attributes, misplaced components and tags that are left out, with the view and line to look at.
 
 [Unreleased]: https://github.com/BJNSTNKVC/laravel-mjml/commits/master

@@ -61,8 +61,9 @@ but doesn't use them.
 
 ## Contents
 
-Whatever is written inside the component goes into the email as it is, apart from the spaces at its start and end.
-Blade works there as anywhere else, so `{{ $name }}` is escaped and `@foreach` repeats what it holds:
+Whatever is written inside the component goes into the email as it is, apart from
+[spaces readers never see](../../../../docs/sending-emails.md#size). Blade works there as anywhere else, so
+`{{ $name }}` is escaped and `@foreach` repeats what it holds:
 
 ```blade
 <x-mj-text>

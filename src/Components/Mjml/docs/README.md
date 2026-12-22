@@ -100,7 +100,14 @@ backgrounds show there too, with nothing written by hand.
 As MJML does, the MJML component removes the spaces between the tags in those comments and joins neighbouring ones into
 one, which keeps the email smaller.
 
+## Size
+
+Gmail cuts off emails over 102 KB. To stay below that for longer, the MJML component leaves out the spaces and line
+breaks readers never see. Text that shows them keeps them. See
+[Sending emails](../../../../docs/sending-emails.md#size) for which text that is and how to check the size.
+
 ## Differences from MJML
 
-The document is the one MJML 5.4 makes, apart from its whitespace. MJML refuses an email without a body, while here
-it comes out empty and is [reported](../../../../docs/finding-mistakes.md), unless the package is set to be strict.
+The document is the one MJML 5.4 makes, apart from its whitespace, which MJML only reduces with its `minify` option.
+MJML refuses an email without a body, while here it comes out empty and is
+[reported](../../../../docs/finding-mistakes.md), unless the package is set to be strict.
