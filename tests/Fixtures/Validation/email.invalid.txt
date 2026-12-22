@@ -1,0 +1,10 @@
+Line 3 (mj-text) — mj-text cannot be used inside mj-head, only inside: mj-attributes, mj-column, mj-hero
+Line 6 (mj-text) — Attribute colour is illegal
+Line 9 (mj-body) — Attribute bgcolor is illegal
+Line 20 (mj-column) — mj-column cannot be used inside mj-body, only inside: mj-attributes, mj-group, mj-section
+Line 27 (mj-text) — mj-text cannot be used inside mj-body, only inside: mj-attributes, mj-column, mj-hero
+Line 10 (mj-section) — Attributes pading, colour are illegal
+Line 16 (mj-text) — mj-text cannot be used inside mj-section, only inside: mj-attributes, mj-column, mj-hero
+Line 15 (mj-text) — Attribute colour is illegal
+Line 21 (mj-section) — mj-section cannot be used inside mj-column, only inside: mj-attributes, mj-body, mj-wrapper
+Line 24 (mj-section) — mj-section cannot be used inside mj-section, only inside: mj-attributes, mj-body, mj-wrapper

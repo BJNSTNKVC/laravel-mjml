@@ -1,0 +1,68 @@
+# Finding Mistakes
+
+A misspelled attribute or a component in the wrong place doesn't stop an email from rendering. It only looks broken in
+someone's inbox. The package checks every email while it renders and reports what it finds, as MJML does.
+
+## What is checked
+
+| Mistake                       | Example                                            |
+|-------------------------------|----------------------------------------------------|
+| Attribute that doesn't exist  | `pading` on `<x-mj-section>`                       |
+| Component in the wrong place  | `<x-mj-text>` directly in `<x-mj-section>`         |
+| HTML tag that is left out     | `<p>`, or `<mj-text>` without `x-`, in a section   |
+| Email without a body          | `<x-mjml>` without `<x-mj-body>`                   |
+| Component outside of an email | `<x-mj-section>` sent without `<x-mjml>` around it |
+
+The last one is found when Laravel sends the email. The others are found whenever it renders, previews and tests
+included.
+
+Values aren't checked, so `width="wide"` isn't reported. A misspelled component, such as `<x-mj-txt>`, is an error in
+Blade itself.
+
+## Reports
+
+Each mistake comes with the view, the line and the component it is about:
+
+```
+The email has invalid markup:
+Line 4 of resources/views/mail/welcome.blade.php (mj-section) — Attribute pading is illegal
+Line 9 of resources/views/mail/partials/footer.blade.php (mj-text) — mj-text cannot be used inside mj-section, only inside: mj-attributes, mj-column, mj-hero
+```
+
+For a tag that is left out, that is the component around it. Emails rendered from a string and dynamic components have
+no view to point to, so only the component is named.
+
+## Strictness
+
+Set how strict the package is with `MJML_VALIDATION` in `.env`:
+
+| Level    | What happens                                                                 |
+|----------|------------------------------------------------------------------------------|
+| `soft`   | Mistakes are logged as a warning, and the email is sent anyway. The default. |
+| `strict` | Mistakes throw an exception, so the email isn't sent.                        |
+| `skip`   | Nothing is checked.                                                          |
+
+A good setup is `strict` while building emails and in tests, and `soft` in production, where an email with a mistake is
+better than none. For tests, set it in `phpunit.xml`:
+
+```xml
+<env name="MJML_VALIDATION" value="strict"/>
+```
+
+To change the default for the whole app, publish the configuration file:
+
+```bash
+php artisan vendor:publish --tag=mjml-config
+```
+
+The exception is a `Bjnstnkvc\Mjml\Exceptions\InvalidMarkup`, with the mistakes in its `$problems`. Laravel wraps it in
+a `ViewException` when a view throws it.
+
+## Differences from MJML
+
+- MJML also checks values, such as whether a `width` has a unit it knows.
+- MJML doesn't check `<mjml>` itself. Here its attributes are checked too, and so is what goes directly inside it.
+- MJML refuses an email without a body at every level. Here that follows the level like any other mistake.
+- Components inside a text are checked here, while MJML takes them for text.
+- A few attributes MJML accepts without documenting or using them count as unknown: `text-padding` on a section, and
+  `background-color` and `vertical-align` on a text.

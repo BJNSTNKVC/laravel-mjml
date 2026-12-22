@@ -4,6 +4,7 @@ includes:
 parameters:
     level: 10
     paths:
+        - config
         - src
         - tests
         - rector.php
@@ -11,5 +12,7 @@ parameters:
         - src/Components/*/resources/views
         - tests/Fixtures/Modules
         - tests/Fixtures/Examples
+    configDirectories:
+        - config
     tmpDir: build/phpstan
     reportUnmatchedIgnoredErrors: true

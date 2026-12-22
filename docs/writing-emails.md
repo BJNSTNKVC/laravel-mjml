@@ -118,5 +118,5 @@ A layout the email extends with `@extends`, and fills with `@section`, works the
 ## Rendering
 
 Components only render inside `<x-mjml>`, as their widths depend on the whole email, so a partial rendered on its own
-gives placeholders instead. For the same reason, their output can't be cached or reused in another email: render the
+gives placeholders instead. The package [reports](finding-mistakes.md) those when the email is sent. For the same reason, their output can't be cached or reused in another email: render the
 components again for each one.

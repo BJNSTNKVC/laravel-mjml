@@ -103,4 +103,4 @@ one, which keeps the email smaller.
 ## Differences from MJML
 
 The document is the one MJML 5.4 makes, apart from its whitespace. MJML refuses an email without a body, while here
-it comes out empty.
+it comes out empty and is [reported](../../../../docs/finding-mistakes.md), unless the package is set to be strict.

@@ -260,6 +260,12 @@ nothing to do for it. When several set the same attribute, the last of these win
 To fill them in, the component is created again with `resolve()`. Do the same in code and tests, as attributes passed to
 `new` would be lost.
 
+### Validation
+
+`<x-mjml>` checks the whole email before it renders, so components have nothing to do for it. An attribute is known when
+it is a parameter of the constructor. Which components go where is in `Bjnstnkvc\Mjml\Validation\Nesting`, which already
+lists every component of MJML.
+
 ## Comparing with MJML
 
 Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with
@@ -284,6 +290,9 @@ docker compose exec node npm run fixtures
 ```
 
 Commit them along with the fixture, and never edit them by hand.
+
+Fixtures named `.invalid.mjml` hold markup MJML complains about. They get a `.txt` file with its warnings instead, which
+the tests of the validator compare with the package's own.
 
 Fixtures can use a few components the package doesn't have yet, through the example ones the `RegistersStandIns` trait
 registers. Remove each from the trait once the real component exists.

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml;
 
 use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
+use Bjnstnkvc\Mjml\Validation\Validator;
 use Bjnstnkvc\Mjml\View\Placeholders;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Override;
 
@@ -18,6 +21,8 @@ class MjmlServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../config/mjml.php', 'mjml');
+
         $this->app->scoped(Placeholders::class);
     }
 
@@ -29,5 +34,13 @@ class MjmlServiceProvider extends ServiceProvider
         $this->loadViewsFrom($components->views(), 'mjml');
 
         Blade::components($components->classes());
+
+        $this->publishes([__DIR__.'/../config/mjml.php' => $this->app->configPath('mjml.php')], 'mjml-config');
+
+        Event::listen(function (MessageSending $event): void {
+            $html = $event->message->getHtmlBody();
+
+            Validator::sent(is_string($html) ? $html : '', app(Placeholders::class));
+        });
     }
 }

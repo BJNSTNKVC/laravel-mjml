@@ -86,3 +86,6 @@ Laravel's assertions for mailables work as usual:
     ->assertSeeInHtml('Hello John Doe,')
     ->assertSeeInOrderInHtml(['Hello John Doe,', 'Lorem ipsum dolor sit amet.']);
 ```
+
+Let them fail on misspelled attributes and misplaced components too, by making the package
+[strict](finding-mistakes.md#strictness) in tests.
