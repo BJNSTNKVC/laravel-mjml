@@ -10,6 +10,7 @@ use Closure;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\Component as BladeComponent;
 use Illuminate\View\ComponentSlot;
@@ -95,7 +96,7 @@ abstract class Component extends BladeComponent implements Htmlable
     /**
      * Names of the attributes Blade no longer passes on.
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     #[Override]
     public static function ignoredParameterNames(): array
@@ -103,7 +104,11 @@ abstract class Component extends BladeComponent implements Htmlable
         /** @var list<string> $names */
         $names = parent::ignoredParameterNames();
 
-        return array_values(array_unique([...$names, ...array_map(Str::kebab(...), $names)]));
+        return Collection::make($names)
+            ->concat(Collection::make($names)->map(fn (string $name): string => Str::kebab($name)))
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**

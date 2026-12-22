@@ -133,7 +133,13 @@ class Mjml extends Component
             return [];
         }
 
-        return [$component, ...array_merge([], ...array_map(self::within(...), $component->children))];
+        $components = [$component];
+
+        foreach ($component->children as $child) {
+            $components = [...$components, ...self::within($child)];
+        }
+
+        return $components;
     }
 
     /**
