@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Section component for the rows of an email, with background images that show in classic Outlook too.
 - A Column component that places content side by side and stacks it on phones, with gutters between columns.
 - A Text component that gives text the same font, size and line height in every email client.
+- A Raw component that lets other HTML through as it is, in the head, in the body or before the document starts.
 - Components that fit the space around them, so widths add up without setting them by hand.
 - Emails that lay out in classic Outlook as in other clients, with its markup as compact as MJML makes it.
 - Emails that adapt to phones by default, with room for components to add styles of their own for small screens.

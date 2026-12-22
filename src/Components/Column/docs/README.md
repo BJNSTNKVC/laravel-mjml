@@ -146,7 +146,8 @@ Classic Outlook ignores media queries, so each column gets a table cell of its o
 ## Contents
 
 Content components go directly in a column, each in a table row of its own. Sections and columns can't go in a column.
-Text and HTML tags written there are left out, as they are by MJML. Wrap them in `<x-mj-raw>` to keep them.
+Text and HTML tags written there are left out, as they are by MJML. Wrap them in a
+[Raw](../../Raw/docs/README.md) component to keep them.
 
 HTML comments stay in the email. A component inside one still takes effect, so use a Blade comment (`{{-- --}}`) to
 switch it off. In a section with a gutter, MJML counts HTML comments as columns when it shares out the gutters, so a

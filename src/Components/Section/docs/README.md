@@ -128,7 +128,7 @@ at the end, so `css-class="intro"` can be styled there through `.intro-outlook`.
 ## Contents
 
 Columns and groups go directly in a section, and sections can't go in other sections. Text and HTML tags written there
-are left out, as they are by MJML. Wrap them in `<x-mj-raw>` to keep them.
+are left out, as they are by MJML. Wrap them in a [Raw](../../Raw/docs/README.md) component to keep them.
 
 HTML comments stay in the email. A component inside one still takes effect, so use a Blade comment (`{{-- --}}`) to
 switch it off.
