@@ -20,5 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Emails that lay out in classic Outlook as in other clients, with its markup as compact as MJML makes it.
 - Emails that adapt to phones by default, with room for components to add styles of their own for small screens.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
+- Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
 
 [Unreleased]: https://github.com/BJNSTNKVC/laravel-mjml/commits/master
