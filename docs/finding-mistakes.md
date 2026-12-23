@@ -16,6 +16,9 @@ someone's inbox. The package checks every email while it renders and reports wha
 The last one is found when Laravel sends the email. The others are found whenever it renders, previews and tests
 included.
 
+`<x-mj-all>` and `<x-mj-class>` take the attributes of every component, so theirs aren't checked, as in MJML. Neither is
+a name in `mj-class` that no class has.
+
 Values aren't checked, so `width="wide"` isn't reported. A misspelled component, such as `<x-mj-txt>`, is an error in
 Blade itself.
 

@@ -103,7 +103,8 @@ src/Components/Social
 ```
 
 Nothing has to be registered by hand. The package finds the classes and names each tag after its class, so
-`SocialElement` becomes `<x-mj-social-element>`. Only `Mjml` goes without the `mj-`. Views are loaded as
+`SocialElement` becomes `<x-mj-social-element>`. Names that already start with `Mj` don't get the prefix again: `Mjml`
+becomes `<x-mjml>`, and `MjClass` becomes `<x-mj-class>`, as PHP reserves the name `Class`. Views are loaded as
 `mjml::social-element`, and the test suites pick up the tests.
 
 ### Classes
