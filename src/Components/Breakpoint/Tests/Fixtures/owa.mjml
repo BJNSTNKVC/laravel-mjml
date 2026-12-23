@@ -1,0 +1,15 @@
+<mjml owa="desktop">
+    <mj-head>
+        <mj-breakpoint width="600px" />
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Hello John Doe</mj-text>
+            </mj-column>
+            <mj-column>
+                <mj-text>Lorem ipsum</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

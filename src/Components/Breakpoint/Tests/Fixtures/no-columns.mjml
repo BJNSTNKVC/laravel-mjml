@@ -1,0 +1,8 @@
+<mjml>
+    <mj-head>
+        <mj-breakpoint width="600px" />
+    </mj-head>
+    <mj-body>
+        <mj-raw><p>Lorem ipsum</p></mj-raw>
+    </mj-body>
+</mjml>

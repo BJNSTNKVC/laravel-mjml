@@ -130,8 +130,9 @@ Without a padding, the `inner-` attributes aren't shown, though `inner-border` s
 
 ## Phones
 
-Below 480 pixels, columns take the whole width of the section and stack in the order they are written. To show them
-the other way around on wider screens, set `direction="rtl"` on the section.
+Below 480 pixels, or the width set with the [Breakpoint](../../Breakpoint/docs/README.md) component, columns take the
+whole width of the section and stack in the order they are written. To show them the other way around on wider screens,
+set `direction="rtl"` on the section.
 
 Email clients that ignore media queries show the stacked version on every screen, apart from classic Outlook, which
 gets markup of its own. Setting `owa="desktop"` on the [MJML](../../Mjml/docs/README.md) component shows the desktop
