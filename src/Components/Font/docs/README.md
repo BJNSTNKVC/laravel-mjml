@@ -59,8 +59,8 @@ conditional comment that it skips, which leaves it with the common ones.
 ## When a font is loaded
 
 A font is loaded when its name is in a `font-family` of the body, in the attribute of a component or in the `style` of a
-tag. Upper and lower case don't matter. A font that is only used in CSS in the head isn't loaded, so name it in the
-body as well.
+tag. A [Style](../../Style/docs/README.md) component with `inline` counts as well. Upper and lower case don't matter. A
+font that is only used in CSS in the head isn't loaded, so name it in the body as well.
 
 As in MJML, the name can also be part of a longer one. An email that uses Roboto Condensed therefore loads Roboto too.
 

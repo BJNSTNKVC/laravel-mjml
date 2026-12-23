@@ -93,8 +93,9 @@ browsers show them anyway, and inline styles lose the spaces between their decla
 - Tags with a `white-space` of `pre`, `pre-wrap`, `pre-line` or `break-spaces` in their `style`.
 - HTML comments, non-breaking spaces and the values of attributes other than `style`.
 
-To show the line breaks of a text someone typed, set `white-space` on the tag itself. Set through a class, it isn't
-noticed, and blank lines are lost:
+To show the line breaks of a text someone typed, set `white-space` on the tag itself, or through a
+[Style](../src/Components/Style/docs/README.md) component with `inline`. Set in any other stylesheet, it isn't noticed,
+and blank lines are lost:
 
 ```blade
 <x-mj-text>

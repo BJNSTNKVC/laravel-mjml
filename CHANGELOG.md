@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Font component that loads a web font only in emails that use it, and never in classic Outlook.
 - A Breakpoint component that sets the screen width below which columns stack.
 - An Attributes component that sets defaults once, for all components, for one kind or for those with a class.
+- A Style component that adds CSS to the head, or puts it on the elements it matches for clients without stylesheets.
 - Components that fit the space around them, so widths add up without setting them by hand.
 - Emails that lay out in classic Outlook as in other clients, with its markup as compact as MJML makes it.
 - Emails that adapt to phones by default, with room for components to add styles of their own for small screens.
