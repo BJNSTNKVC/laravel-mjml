@@ -46,7 +46,8 @@ The body itself renders:
 ```
 
 Webmail clients remove the `<body>` tag, so the color is set once more on the `<div>`. The same goes for the language
-and direction, which come from the [MJML](../../Mjml/docs/README.md) component.
+and direction, which come from the [MJML](../../Mjml/docs/README.md) component. The
+[title](../../Title/docs/README.md) of the email, if it has one, becomes the `aria-label` of the `<div>`.
 
 ## Attributes
 

@@ -36,6 +36,9 @@ public function content(): Content
 The view gives a complete document, with its styles in the head, so Laravel sends it as it is. Use `view` rather than
 `markdown`, as Laravel adds the styles of its own mail theme to every tag of a Markdown email.
 
+The subject only names the email in the inbox. To name the document as well, give the view a
+[title](../src/Components/Title/docs/README.md).
+
 The components only make the HTML version. Pass a plain text view as `text` to send one along with it.
 
 ## Notifications
