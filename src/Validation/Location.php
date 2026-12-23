@@ -22,7 +22,7 @@ class Location
     }
 
     /**
-     * Line and path of a tag, empty without a view.
+     * Line and path of a tag.
      */
     public function toString(string $tag): string
     {
@@ -90,7 +90,7 @@ class Location
     }
 
     /**
-     * Contents of a file, empty when it is gone.
+     * Contents of a file.
      */
     private static function read(string $file): string
     {

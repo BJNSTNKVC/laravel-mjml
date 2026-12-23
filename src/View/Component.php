@@ -271,7 +271,7 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Place this component was written in, if known.
+     * Place this component was written in.
      */
     public function location(): ?Location
     {
@@ -498,7 +498,7 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Value of an attribute, empty when there is none.
+     * Value of an attribute.
      */
     private function value(string $attribute): string
     {
