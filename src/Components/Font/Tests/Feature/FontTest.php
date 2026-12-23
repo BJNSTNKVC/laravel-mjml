@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Font\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class FontTest extends TestCase
 {
+    use ComparesWithMjml;
+
     private const string FONT = '<x-mj-font name="Raleway" href="https://example.com/raleway.css" />';
 
     #[Test]
@@ -87,6 +90,13 @@ class FontTest extends TestCase
             'fonts.googleapis.com',
             $this->email('<x-mj-font name="Ubuntu" href="" />', 'Ubuntu, Arial, sans-serif'),
         );
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -171,6 +181,24 @@ class FontTest extends TestCase
                 '@foreach(["Raleway", "Lora"] as $name)<x-mj-font :name="$name" href="https://example.com/{{ strtolower($name) }}.css" />@endforeach',
                 'https://example.com/raleway.css',
             ],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'used by a text' => ['used'],
+            'used nowhere' => ['unused'],
+            'used only in the head' => ['styles'],
+            'more than one' => ['several'],
+            'the same name twice and a built-in one' => ['replaced'],
+            'address with a query' => ['address'],
+            'names with a built-in one or an apostrophe in them' => ['names'],
         ];
     }
 
