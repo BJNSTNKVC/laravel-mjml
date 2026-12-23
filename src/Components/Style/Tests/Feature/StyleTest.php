@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Style\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class StyleTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_puts_css_in_the_head(): void
     {
@@ -87,6 +90,13 @@ class StyleTest extends TestCase
     public function it_uses_the_css_blade_rendered(string $head, string $expected): void
     {
         $this->assertStringContainsString($expected, $this->email($head, data: ['color' => '#e63946', 'font' => "'Open Sans'"]));
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -183,6 +193,28 @@ class StyleTest extends TestCase
             'font' => ['<x-mj-style>@font-face { font-family: Raleway; }</x-mj-style>', '@font-face { font-family: Raleway; }'],
             'import' => ['<x-mj-style>@import url(https://example.com/font.css);</x-mj-style>', '@import url(https://example.com/font.css);'],
             'child selector' => ['<x-mj-style>.intro > div { margin: 0; }</x-mj-style>', '.intro > div { margin: 0; }'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'in the head' => ['head'],
+            'on elements' => ['inline'],
+            'another value of the attribute' => ['other-value'],
+            'more than one of both' => ['several'],
+            'selectors' => ['selectors'],
+            'which rule counts' => ['precedence'],
+            'variables' => ['variables'],
+            'attributes of tables and images' => ['tables'],
+            'CSS that is not put on elements' => ['ignored'],
+            'font' => ['font'],
+            'no contents to put on elements' => ['no-css'],
         ];
     }
 
