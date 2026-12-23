@@ -13,7 +13,7 @@ readonly class Size
      *
      * @param  float  $value  Number in front of the unit.
      * @param  Unit  $unit  Unit the number is read in.
-     * @param  string|null  $suffix  Unit written after the number, when it is another one.
+     * @param  string|null  $suffix  Unit written after the number.
      */
     public function __construct(
         public float $value,

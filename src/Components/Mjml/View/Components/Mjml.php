@@ -81,7 +81,7 @@ class Mjml extends Component
     }
 
     /**
-     * Last title in the head, empty when there is none.
+     * Last title in the head.
      */
     public function title(): string
     {
@@ -89,7 +89,7 @@ class Mjml extends Component
     }
 
     /**
-     * Last preview in the head, null when there is none.
+     * Last preview in the head.
      */
     public function preview(): ?HtmlString
     {

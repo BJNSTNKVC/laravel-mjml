@@ -36,7 +36,7 @@ readonly class BackgroundPosition
     }
 
     /**
-     * Distance from the left in whole percent, centered when unknown.
+     * Distance from the left in whole percent.
      */
     public function left(): int
     {
@@ -50,7 +50,7 @@ readonly class BackgroundPosition
     }
 
     /**
-     * Distance from the top in whole percent, none when unknown.
+     * Distance from the top in whole percent.
      */
     public function top(): int
     {

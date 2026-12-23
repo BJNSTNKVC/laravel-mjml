@@ -13,7 +13,7 @@ class Problem
      *
      * @param  string  $message  What is wrong.
      * @param  string  $tag  Tag of the component it is about.
-     * @param  string  $location  Line and path of the view, if known.
+     * @param  string  $location  Line and path of the view.
      */
     public function __construct(
         public readonly string $message,
