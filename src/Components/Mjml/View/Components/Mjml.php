@@ -8,7 +8,9 @@ use Bjnstnkvc\Mjml\Components\Breakpoint\View\Components\Breakpoint;
 use Bjnstnkvc\Mjml\Components\Font\View\Components\Font;
 use Bjnstnkvc\Mjml\Components\Preview\View\Components\Preview;
 use Bjnstnkvc\Mjml\Components\Raw\View\Components\Raw;
+use Bjnstnkvc\Mjml\Components\Style\View\Components\Style;
 use Bjnstnkvc\Mjml\Components\Title\View\Components\Title;
+use Bjnstnkvc\Mjml\Css\Inliner;
 use Bjnstnkvc\Mjml\Helpers\Attributes;
 use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Helpers\Outlook;
@@ -71,6 +73,7 @@ class Mjml extends Component
             'breakpoint' => $breakpoint,
             'queries' => $this->queries(),
             'componentStyles' => $this->headStyles($breakpoint),
+            'tagStyles' => $this->tagStyles(),
         ]);
     }
 
@@ -80,9 +83,10 @@ class Mjml extends Component
     #[Override]
     public function toHtml(): string
     {
-        $html = Outlook::merge(parent::toHtml());
+        $html = Inliner::inline(parent::toHtml(), $this->inlineCss());
+        $merged = Outlook::merge($html);
 
-        return Html::minify($html);
+        return Html::minify($merged);
     }
 
     /**
@@ -139,7 +143,7 @@ class Mjml extends Component
      */
     private function fonts(string $body): array
     {
-        $families = self::families($body);
+        $families = self::families($body, $this->inlineCss());
 
         $added = Collection::make($this->child('mj-head')?->children)
             ->whereInstanceOf(Font::class)
@@ -155,11 +159,12 @@ class Mjml extends Component
     /**
      * Fonts named in the inline styles of the body.
      */
-    private static function families(string $body): string
+    private static function families(string $body, string $css): string
     {
-        preg_match_all('~"[^"]*?font-family:([^"]*)(?=")~i', $body, $matches);
+        preg_match_all('~"[^"]*?font-family:([^"]*)(?=")~i', $body, $written);
+        preg_match_all('~font-family\s*:([^;}]*)~i', $css, $added);
 
-        $families = implode("\n", $matches[1]);
+        $families = implode("\n", [...$written[1], ...$added[1]]);
 
         return Attributes::decode($families);
     }
@@ -210,6 +215,35 @@ class Mjml extends Component
             ->map(fn (string $style): HtmlString => new HtmlString($style))
             ->values()
             ->all();
+    }
+
+    /**
+     * CSS of the email for the head, by component.
+     *
+     * @return array<int, HtmlString>
+     */
+    private function tagStyles(): array
+    {
+        return Collection::make($this->child('mj-head')?->children)
+            ->whereInstanceOf(Style::class)
+            ->reject(fn (Style $style): bool => $style->isInline())
+            ->map(fn (Style $style): string => $style->css())
+            ->filter(fn (string $css): bool => $css !== '')
+            ->map(fn (string $css): HtmlString => new HtmlString($css))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * CSS that goes on the elements it matches.
+     */
+    private function inlineCss(): string
+    {
+        return Collection::make($this->child('mj-head')?->children)
+            ->whereInstanceOf(Style::class)
+            ->filter(fn (Style $style): bool => $style->isInline())
+            ->map(fn (Style $style): string => $style->css())
+            ->implode("\n");
     }
 
     /**
