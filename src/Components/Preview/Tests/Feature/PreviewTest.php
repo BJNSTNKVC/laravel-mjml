@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Preview\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class PreviewTest extends TestCase
 {
+    use ComparesWithMjml;
+
     private const string STYLE = 'display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;';
 
     #[Test]
@@ -40,6 +43,13 @@ class PreviewTest extends TestCase
 
         $this->assertStringContainsString($this->hidden($expected), $html);
         $this->assertSame(1, substr_count($html, 'display:none'));
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -100,6 +110,24 @@ class PreviewTest extends TestCase
             'after the one of a layout' => ['<x-mj-preview>John</x-mj-preview><x-mj-preview>Jane</x-mj-preview>', 'Jane'],
             'zero' => ['<x-mj-preview>{{ 0 }}</x-mj-preview>', '0'],
             'filled up with spaces' => ["<x-mj-preview>John{!! str_repeat('&#847;&zwnj;&nbsp;', 2) !!}</x-mj-preview>", 'John&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'text' => ['text'],
+            'tags, entities and comments' => ['contents'],
+            'no contents' => ['empty'],
+            'only a comment' => ['comment'],
+            'more than one' => ['two'],
+            'empty after another' => ['last-empty'],
+            'font' => ['font'],
         ];
     }
 
