@@ -85,7 +85,7 @@ with `{{ $attributes }}`, and give them defaults with `merge`:
 ```
 
 An attribute written on a component wins over one passed on to it, and both win over the defaults in
-`<x-mj-attributes>`.
+[`<x-mj-attributes>`](../src/Components/Attributes/docs/README.md).
 
 As it does for every class component, Laravel also gives the components inside yours the attributes left out of
 `@props`, even without `{{ $attributes }}`. A component that has one of them takes it, and the components inside that

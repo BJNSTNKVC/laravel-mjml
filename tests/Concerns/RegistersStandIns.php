@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Concerns;
 
-use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\All;
-use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Attributes;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Carousel;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Image;
 use Illuminate\Support\Facades\Blade;
@@ -19,8 +17,6 @@ trait RegistersStandIns
     protected function setUpRegistersStandIns(): void
     {
         Blade::components([
-            'mj-all' => All::class,
-            'mj-attributes' => Attributes::class,
             'mj-carousel' => Carousel::class,
             'mj-image' => Image::class,
         ]);

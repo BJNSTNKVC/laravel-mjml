@@ -74,7 +74,11 @@ class Defaults
             return;
         }
 
-        $name = is_string($attributes['name'] ?? null) ? $attributes['name'] : '';
+        $name = $attributes['name'] ?? null;
+
+        if (! is_string($name)) {
+            return;
+        }
 
         unset($attributes['name']);
 
@@ -93,25 +97,23 @@ class Defaults
     private function named(string $classes): array
     {
         $attributes = [];
-        $css = [];
 
         foreach (explode(' ', $classes) as $class) {
-            $attributes = [...$attributes, ...$this->classes[$class] ?? []];
-            $css[] = $this->classes[$class]['cssClass'] ?? null;
+            $own = $this->classes[$class] ?? [];
+            $before = $attributes['cssClass'] ?? '';
+            $added = $own['cssClass'] ?? '';
+
+            // A later class replaces the attributes of the ones before it, but their CSS
+            // classes are an exception. MJML adds those together, so we will join the
+            // two here. It still lets a later class with an empty one clear them.
+            if (is_string($before) && is_string($added) && $before !== '' && $added !== '') {
+                $own['cssClass'] = "{$before} {$added}";
+            }
+
+            $attributes = [...$attributes, ...$own];
         }
 
-        if (! isset($attributes['cssClass'])) {
-            return $attributes;
-        }
-
-        // A later class replaces the attributes of the ones before it, but their CSS
-        // classes are an exception. MJML adds those together, so we will join all
-        // of them here instead of only keeping the ones of the last class.
-        $cssClass = Collection::make($css)
-            ->filter(fn (mixed $class): bool => is_string($class))
-            ->implode(' ');
-
-        return [...$attributes, 'cssClass' => $cssClass];
+        return $attributes;
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Helpers;
 
 use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Modules\Mjml\View\Components\Mjml;
+use Bjnstnkvc\Mjml\Tests\Fixtures\Modules\Panel\View\Components\MjList;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Modules\Panel\View\Components\Panel;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Modules\Panel\View\Components\PanelItem;
 use Bjnstnkvc\Mjml\Tests\TestCase;
@@ -18,6 +19,7 @@ class ComponentFinderTest extends TestCase
     {
         $this->assertSame([
             'mjml' => Mjml::class,
+            'mj-list' => MjList::class,
             'mj-panel' => Panel::class,
             'mj-panel-item' => PanelItem::class,
         ], $this->finder()->classes());

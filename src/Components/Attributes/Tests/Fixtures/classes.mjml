@@ -1,0 +1,29 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-class name="quiet" color="#999999" css-class="quiet" font-size="11px" />
+            <mj-class name="large" css-class="large" font-size="24px" />
+            <mj-class name="plain" css-class="" />
+            <mj-class name="Large" align="right" />
+            <mj-class name="card" background-color="#eeeeee" padding="30px" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body mj-class="card">
+        <mj-section mj-class="card">
+            <mj-column mj-class="card">
+                <mj-text>None</mj-text>
+                <mj-text mj-class="quiet">One</mj-text>
+                <mj-text mj-class="quiet large">Two</mj-text>
+                <mj-text mj-class="large quiet">Two, other way around</mj-text>
+                <mj-text mj-class="quiet plain">Without a CSS class</mj-text>
+                <mj-text mj-class="quiet plain large">Without a CSS class before the last</mj-text>
+                <mj-text mj-class="quiet quiet">Twice the same</mj-text>
+                <mj-text mj-class="missing">Missing</mj-text>
+                <mj-text mj-class="Large">Another case</mj-text>
+                <mj-text mj-class="">Empty</mj-text>
+                <mj-text mj-class=" quiet  large ">Spaces</mj-text>
+                <mj-text css-class="own" font-size="18px" mj-class="quiet large">Own attributes</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

@@ -1,0 +1,28 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-class name="outer">
+                <mj-text font-size="50px" />
+            </mj-class>
+            <mj-class name="first" font-size="30px" line-height="3" />
+            <mj-class name="second" font-size="40px" />
+            <mj-text font-size="20px" letter-spacing="2px" line-height="2" />
+            <mj-all font-size="10px" font-weight="700" letter-spacing="1px" line-height="1.5" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Tag</mj-text>
+                <mj-text mj-class="first">Class</mj-text>
+                <mj-text mj-class="first second">Last class</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section mj-class="outer">
+            <mj-column>
+                <mj-text mj-class="first second">Tag in the class around it</mj-text>
+                <mj-text font-size="60px" mj-class="first second">Own attribute</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

@@ -1,0 +1,20 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-body background-color="#f4f4f4" width="500px" />
+            <mj-section background-color="#ffffff" gutter="20px" padding="10px" />
+            <mj-column background-color="#eeeeee" vertical-align="middle" />
+            <mj-text color="#333333" font-size="16px" line-height="1.5" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Hello John Doe</mj-text>
+            </mj-column>
+            <mj-column width="200px">
+                <mj-text font-size="12px">Lorem ipsum</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
