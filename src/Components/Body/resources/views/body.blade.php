@@ -5,6 +5,7 @@
     @isset($cssClass) class="{{ $cssClass }}" @endisset
     style="word-spacing: normal;@isset($backgroundColor) background-color: {{ $backgroundColor }};@endisset"
 >
+    {{ $email->preview() }}
     <div
         @if($title !== '') aria-label="{{ $title }}" @endif
         lang="{{ $email->lang }}"

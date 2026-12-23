@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
+use Bjnstnkvc\Mjml\Components\Preview\View\Components\Preview;
 use Bjnstnkvc\Mjml\Components\Raw\View\Components\Raw;
 use Bjnstnkvc\Mjml\Components\Title\View\Components\Title;
 use Bjnstnkvc\Mjml\Helpers\Html;
@@ -84,11 +85,30 @@ class Mjml extends Component
      */
     public function title(): string
     {
-        $title = Collection::make($this->child('mj-head')?->children)
-            ->whereInstanceOf(Title::class)
-            ->last();
+        return $this->last(Title::class)?->text() ?? '';
+    }
 
-        return $title?->text() ?? '';
+    /**
+     * Last preview in the head, null when there is none.
+     */
+    public function preview(): ?HtmlString
+    {
+        return $this->last(Preview::class)?->hidden();
+    }
+
+    /**
+     * Last component of a class directly inside the head.
+     *
+     * @template TComponent of Component
+     *
+     * @param  class-string<TComponent>  $class
+     * @return TComponent|null
+     */
+    private function last(string $class): ?Component
+    {
+        return Collection::make($this->child('mj-head')?->children)
+            ->whereInstanceOf($class)
+            ->last();
     }
 
     /**

@@ -19,6 +19,7 @@ class RenderedMailTest extends TestCase
             <x-mjml lang="en">
                 <x-mj-head>
                     <x-mj-title>Welcome, John Doe</x-mj-title>
+                    <x-mj-preview>Dolor sit amet</x-mj-preview>
                 </x-mj-head>
                 <x-mj-body>
                     <x-mj-section padding="0">
@@ -42,7 +43,9 @@ class RenderedMailTest extends TestCase
             $browser->visit('/')
                 ->assertTitle('Welcome, John Doe')
                 ->assertSeeIn('#one', 'Hello John Doe')
-                ->assertSeeIn('#two', 'Lorem ipsum');
+                ->assertSeeIn('#two', 'Lorem ipsum')
+                ->assertSourceHas('Dolor sit amet')
+                ->assertDontSee('Dolor sit amet');
         });
     }
 
