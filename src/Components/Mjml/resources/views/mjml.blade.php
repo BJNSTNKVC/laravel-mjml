@@ -42,7 +42,7 @@
             @endforeach
             <style type="text/css">
                 @foreach($fonts as $font)
-                    @@import url({{ $font }});
+                    @@import url({!! $font !!});
                 @endforeach
             </style>
             <!--<![endif]-->
