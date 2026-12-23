@@ -7,7 +7,7 @@
     xmlns:o="urn:schemas-microsoft-com:office:office"
 >
     <head>
-        <title></title>
+        <title>{{ $title() }}</title>
         <!--[if !mso]><!-->
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <!--<![endif]-->

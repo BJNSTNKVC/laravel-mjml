@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
 use Bjnstnkvc\Mjml\Components\Raw\View\Components\Raw;
+use Bjnstnkvc\Mjml\Components\Title\View\Components\Title;
 use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Helpers\Outlook;
 use Bjnstnkvc\Mjml\View\Component;
@@ -76,6 +77,18 @@ class Mjml extends Component
         $html = Outlook::merge(parent::toHtml());
 
         return Html::minify($html);
+    }
+
+    /**
+     * Last title in the head, empty when there is none.
+     */
+    public function title(): string
+    {
+        $title = Collection::make($this->child('mj-head')?->children)
+            ->whereInstanceOf(Title::class)
+            ->last();
+
+        return $title?->text() ?? '';
     }
 
     /**
