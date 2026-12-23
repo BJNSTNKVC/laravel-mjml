@@ -88,7 +88,8 @@ are loaded with the [Font](../../Font/docs/README.md) component.
 
 Emails adapt to phones with nothing set: from 480 pixels up, columns sit side by side, and below that they stack and
 take the whole width. The email is written for the phone first, so clients that ignore media queries show the stacked
-version, apart from classic Outlook, which gets tables of its own.
+version, apart from classic Outlook, which gets tables of its own. To change the 480 pixels, use the
+[Breakpoint](../../Breakpoint/docs/README.md) component.
 
 Components that change on phones, such as images that fill the screen, add their styles to the head of the email. Each
 kind of component adds them once, however often it is used, after the media queries of the columns and before the
