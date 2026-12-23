@@ -1,8 +1,8 @@
 # Head
 
 The Head component holds everything that applies to the whole email rather than to one place in it: its
-[title](../../Title/docs/README.md), [preview](../../Preview/docs/README.md), fonts, styles and the defaults its
-components share. Readers don't see any of it as content.
+[title](../../Title/docs/README.md), [preview](../../Preview/docs/README.md), [fonts](../../Font/docs/README.md), styles
+and the defaults its components share. Readers don't see any of it as content.
 
 ## Usage
 

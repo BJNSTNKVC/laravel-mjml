@@ -83,7 +83,7 @@ Other components don't belong in a text.
 
 Open Sans, Droid Sans, Lato, Roboto and Ubuntu are loaded from Google Fonts when the email uses them in a
 `font-family`, as MJML does. With the default `font-family`, that means Ubuntu, with Helvetica and Arial for clients
-that don't load web fonts. Other fonts are loaded with the Font component in the [Head](../../Head/docs/README.md).
+that don't load web fonts. Other fonts are loaded with the [Font](../../Font/docs/README.md) component.
 
 ## Height
 
