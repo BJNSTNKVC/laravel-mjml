@@ -17,6 +17,9 @@ class RenderedMailTest extends TestCase
     {
         return <<<'BLADE'
             <x-mjml lang="en">
+                <x-mj-head>
+                    <x-mj-title>Welcome, John Doe</x-mj-title>
+                </x-mj-head>
                 <x-mj-body>
                     <x-mj-section padding="0">
                         @foreach(['one' => 'Hello John Doe', 'two' => 'Lorem ipsum'] as $id => $text)
@@ -37,6 +40,7 @@ class RenderedMailTest extends TestCase
     {
         $this->browse(function (Browser $browser): void {
             $browser->visit('/')
+                ->assertTitle('Welcome, John Doe')
                 ->assertSeeIn('#one', 'Hello John Doe')
                 ->assertSeeIn('#two', 'Lorem ipsum');
         });

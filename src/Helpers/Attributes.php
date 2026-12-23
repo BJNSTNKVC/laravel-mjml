@@ -42,7 +42,7 @@ class Attributes
     /**
      * Decode the entities in a value.
      */
-    private static function decode(string $value): string
+    public static function decode(string $value): string
     {
         // Views escape every attribute they print, so an entity that was already in
         // the markup would end up in the email escaped twice. We will decode them

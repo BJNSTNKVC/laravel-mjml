@@ -1,0 +1,9 @@
+<mjml>
+    <mj-head>
+        <mj-title>
+            Hello John Doe,
+            lorem   ipsum
+        </mj-title>
+    </mj-head>
+    <mj-body></mj-body>
+</mjml>
