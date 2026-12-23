@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Raw\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
@@ -15,7 +14,6 @@ use PHPUnit\Framework\Attributes\Test;
 class RawTest extends TestCase
 {
     use ComparesWithMjml;
-    use RegistersStandIns;
 
     #[Test]
     #[DataProvider('contents')]

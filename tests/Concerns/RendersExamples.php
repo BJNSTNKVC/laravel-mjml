@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Tests\Concerns;
 
 use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
-use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Named\MjClass;
 use Bjnstnkvc\Mjml\Tests\Support\Markup;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
@@ -27,10 +26,6 @@ trait RendersExamples
 
         $this->app?->register(MjmlServiceProvider::class, true);
 
-        // PHP reserves the word "Class", so this component cannot be named after its
-        // tag like the others. The finder would give it the wrong tag because of
-        // that, so we will register the component by hand with the right one.
-        Blade::component(MjClass::class, 'mj-class');
         Blade::anonymousComponentPath($this->examples('components'));
         View::addLocation($this->examples('components'));
     }

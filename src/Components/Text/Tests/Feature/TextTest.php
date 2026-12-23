@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Text\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,7 +13,6 @@ use PHPUnit\Framework\Attributes\Test;
 class TextTest extends TestCase
 {
     use ComparesWithMjml;
-    use RegistersStandIns;
 
     #[Test]
     public function it_renders_its_contents(): void

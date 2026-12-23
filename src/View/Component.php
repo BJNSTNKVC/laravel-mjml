@@ -494,7 +494,11 @@ abstract class Component extends BladeComponent implements Htmlable
      */
     private function outerClasses(): string
     {
-        return $this->classes() ?? $this->parent?->outerClasses() ?? '';
+        if (! $this->parent instanceof self) {
+            return '';
+        }
+
+        return $this->classes() ?? $this->parent->outerClasses();
     }
 
     /**

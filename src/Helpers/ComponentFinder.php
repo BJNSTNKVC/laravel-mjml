@@ -55,6 +55,11 @@ class ComponentFinder
      */
     private function tag(string $name): string
     {
-        return $name === 'Mjml' ? 'mjml' : 'mj-'.Str::kebab($name);
+        $tag = Str::kebab($name);
+
+        // PHP reserves some of the words MJML uses in its tags, "class" among them. A
+        // component with such a tag has to be named after all of it instead, so we
+        // will only add the prefix to the names that do not start with it yet.
+        return Str::startsWith($tag, 'mj') ? $tag : "mj-{$tag}";
     }
 }
