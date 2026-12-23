@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Title\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class TitleTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_names_the_document_and_the_email(): void
     {
@@ -46,6 +49,13 @@ class TitleTest extends TestCase
     public function it_takes_the_title_blade_rendered(string $head, string $expected): void
     {
         $this->assertStringContainsString("<title>{$expected}</title>", $this->email($head));
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -119,6 +129,23 @@ class TitleTest extends TestCase
             'with a condition inside' => ['<x-mj-title>Hello @if(true) John @else Jane @endif</x-mj-title>', 'Hello John'],
             'after the one of a layout' => ['<x-mj-title>John</x-mj-title><x-mj-title>Jane</x-mj-title>', 'Jane'],
             'zero' => ['<x-mj-title>{{ 0 }}</x-mj-title>', '0'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'text' => ['text'],
+            'entities' => ['entities'],
+            'text over several lines' => ['lines'],
+            'no contents' => ['empty'],
+            'more than one' => ['two'],
+            'empty after another' => ['last-empty'],
         ];
     }
 

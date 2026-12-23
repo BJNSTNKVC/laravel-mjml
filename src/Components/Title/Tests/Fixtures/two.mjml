@@ -1,0 +1,9 @@
+<mjml>
+    <mj-head>
+        <mj-title>Hello John Doe</mj-title>
+        <!-- Lorem ipsum -->
+        <mj-raw><meta name="author" content="John Doe"></mj-raw>
+        <mj-title>Hello Jane Doe</mj-title>
+    </mj-head>
+    <mj-body></mj-body>
+</mjml>
