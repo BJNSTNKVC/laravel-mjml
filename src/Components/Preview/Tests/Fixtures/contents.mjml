@@ -1,0 +1,10 @@
+<mjml>
+    <mj-head>
+        <mj-preview>
+            Hello <b>John</b> &amp; "Jane" &lt;Doe&gt;,
+            lorem   <!-- Lorem ipsum --> ipsum &copy;&nbsp;2026&#847;&zwnj;&nbsp;
+            <!--[if mso]> <b>dolor</b> <![endif]-->
+        </mj-preview>
+    </mj-head>
+    <mj-body></mj-body>
+</mjml>

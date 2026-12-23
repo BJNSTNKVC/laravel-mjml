@@ -1,0 +1,7 @@
+<mjml>
+    <mj-head>
+        <mj-preview>Hello John Doe</mj-preview>
+        <mj-preview></mj-preview>
+    </mj-head>
+    <mj-body></mj-body>
+</mjml>
