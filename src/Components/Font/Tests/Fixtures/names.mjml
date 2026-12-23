@@ -1,0 +1,13 @@
+<mjml>
+    <mj-head>
+        <mj-font name="Roboto Condensed" href="https://example.com/condensed.css" />
+        <mj-font name="Rock'n Roll" href="https://example.com/rock.css" />
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text font-family="Roboto Condensed, Rock'n Roll, sans-serif">Hello John Doe</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

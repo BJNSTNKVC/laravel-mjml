@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
+use Bjnstnkvc\Mjml\Components\Font\View\Components\Font;
 use Bjnstnkvc\Mjml\Components\Preview\View\Components\Preview;
 use Bjnstnkvc\Mjml\Components\Raw\View\Components\Raw;
 use Bjnstnkvc\Mjml\Components\Title\View\Components\Title;
+use Bjnstnkvc\Mjml\Helpers\Attributes;
 use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Helpers\Outlook;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Override;
 
 class Mjml extends Component
@@ -134,10 +137,29 @@ class Mjml extends Component
      */
     private function fonts(string $body): array
     {
+        $families = self::families($body);
+
+        $added = Collection::make($this->child('mj-head')?->children)
+            ->whereInstanceOf(Font::class)
+            ->mapWithKeys(fn (Font $font): array => [(string) $font->name => $font->url()]);
+
         return Collection::make(self::FONTS)
-            ->filter(fn (string $url, string $name): bool => preg_match('~"[^"]*font-family:[^"]*'.preg_quote($name, '~').'[^"]*"~i', $body) === 1)
+            ->replace($added)
+            ->filter(fn (string $url, string $name): bool => $url !== '' && Str::contains($families, $name, ignoreCase: true))
             ->values()
             ->all();
+    }
+
+    /**
+     * Fonts named in the inline styles of the body.
+     */
+    private static function families(string $body): string
+    {
+        preg_match_all('~"[^"]*?font-family:([^"]*)(?=")~i', $body, $matches);
+
+        $families = implode("\n", $matches[1]);
+
+        return Attributes::decode($families);
     }
 
     /**

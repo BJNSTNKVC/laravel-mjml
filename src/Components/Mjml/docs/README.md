@@ -77,10 +77,12 @@ before the document. Anything else written there is left out, as it is by MJML.
 ## Title, preview, fonts and styles
 
 Whatever applies to the whole email, such as its [title](../../Title/docs/README.md),
-[preview](../../Preview/docs/README.md), fonts and styles, goes in the [Head](../../Head/docs/README.md) component.
+[preview](../../Preview/docs/README.md), [fonts](../../Font/docs/README.md) and styles, goes in the
+[Head](../../Head/docs/README.md) component.
 
 Open Sans, Droid Sans, Lato, Roboto and Ubuntu are loaded from Google Fonts when the body uses them in a `font-family`,
-as MJML does. The [Text](../../Text/docs/README.md) component uses Ubuntu unless it sets a font of its own.
+as MJML does. The [Text](../../Text/docs/README.md) component uses Ubuntu unless it sets a font of its own. Other fonts
+are loaded with the [Font](../../Font/docs/README.md) component.
 
 ## Phones
 
