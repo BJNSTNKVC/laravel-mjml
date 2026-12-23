@@ -1,0 +1,32 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all color="#111111" font-weight="700" />
+            <mj-text font-size="20px" line-height="2" />
+            <mj-text font-size="21px" />
+            <mj-class name="quiet" css-class="quiet" letter-spacing="1px">
+                <mj-text align="right" font-style="italic" />
+            </mj-class>
+        </mj-attributes>
+        <mj-attributes />
+        <mj-attributes>
+            <mj-all color="#222222" />
+            <mj-text line-height="3" />
+            <mj-class name="quiet" css-class="silent" text-transform="uppercase">
+                <mj-text align="center" />
+            </mj-class>
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section mj-class="quiet">
+            <mj-column>
+                <mj-text>Hello John Doe</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-column>
+                <mj-text mj-class="quiet">Lorem ipsum</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

@@ -1,0 +1,41 @@
+<mjml mj-class="card">
+    <mj-head>
+        <mj-attributes>
+            <mj-class name="card" background-color="#eeeeee">
+                <mj-section padding="0" />
+                <mj-column padding="10px" />
+                <mj-text align="right" color="#333333" />
+                <mj-all color="#ff0000" />
+            </mj-class>
+            <mj-class name="dark" background-color="#000000">
+                <mj-text color="#ffffff" />
+            </mj-class>
+            <mj-class name="quiet" color="#999999" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Outside</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section mj-class="card">
+            <mj-column>
+                <mj-text>Inside</mj-text>
+                <mj-text mj-class="quiet">With a class of its own</mj-text>
+                <mj-text color="#0000ff">With an attribute of its own</mj-text>
+            </mj-column>
+            <mj-column mj-class="quiet">
+                <mj-text>Behind another class</mj-text>
+            </mj-column>
+            <mj-column mj-class="">
+                <mj-text>Behind an empty class</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section mj-class="card dark">
+            <mj-column>
+                <mj-text>Inside two</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

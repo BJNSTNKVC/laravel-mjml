@@ -1,0 +1,24 @@
+<mjml>
+    <mj-head>
+        <mj-title>Welcome</mj-title>
+        <mj-attributes>
+            Lorem ipsum
+            <!-- Lorem ipsum -->
+            <mj-title>Goodbye</mj-title>
+            <mj-preview>Dolor sit amet</mj-preview>
+            <mj-breakpoint width="320px" />
+            <mj-font name="Arial" href="https://example.com/arial.css" />
+            <mj-raw><meta name="author" content="John Doe"></mj-raw>
+            <mj-text font-family="Arial, sans-serif">Consectetur</mj-text>
+            <mj-class name="quiet" color="#999999">Adipiscing</mj-class>
+            <mj-all line-height="1.5">Elit</mj-all>
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text mj-class="quiet">Hello John Doe</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

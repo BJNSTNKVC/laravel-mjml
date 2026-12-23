@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Attributes\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class AttributesTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_sets_a_default_for_every_component(): void
     {
@@ -74,6 +77,13 @@ class AttributesTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_only_counts_directly_in_the_first_head(): void
     {
         $attributes = '<x-mj-attributes><x-mj-all color="#336699" /></x-mj-attributes>';
@@ -112,6 +122,26 @@ class AttributesTest extends TestCase
                 '@foreach($colors as $name => $color)<x-mj-class :name="$name" :color="$color" />@endforeach',
                 ['colors' => ['quiet' => '#999999', 'brand' => '#336699']],
             ],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'for every component' => ['all'],
+            'for each kind of component' => ['tags'],
+            'for components with a class' => ['classes'],
+            'names of classes' => ['names'],
+            'for components inside a class' => ['nested'],
+            'the same attribute in every place' => ['precedence'],
+            'more than one' => ['repeated'],
+            'text and components for the head in it' => ['contents'],
+            'attributes no component has' => ['unknown'],
         ];
     }
 
