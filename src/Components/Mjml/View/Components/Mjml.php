@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
+use Bjnstnkvc\Mjml\Components\Breakpoint\View\Components\Breakpoint;
 use Bjnstnkvc\Mjml\Components\Font\View\Components\Font;
 use Bjnstnkvc\Mjml\Components\Preview\View\Components\Preview;
 use Bjnstnkvc\Mjml\Components\Raw\View\Components\Raw;
@@ -21,7 +22,7 @@ use Override;
 class Mjml extends Component
 {
     /**
-     * Screen width from which columns sit side by side.
+     * Breakpoint of an email that doesn't set one.
      */
     private const string BREAKPOINT = '480px';
 
@@ -60,15 +61,16 @@ class Mjml extends Component
     {
         $html = $this->child('mj-body')?->toHtml() ?? '';
         $body = Outlook::minify($html);
+        $breakpoint = $this->breakpoint();
 
         return $this->view('mjml::mjml', [
             'start' => $this->start(),
             'head' => $this->child('mj-head'),
             'body' => new HtmlString($body),
             'fonts' => $this->fonts($body),
-            'breakpoint' => self::BREAKPOINT,
+            'breakpoint' => $breakpoint,
             'queries' => $this->queries(),
-            'componentStyles' => $this->headStyles(),
+            'componentStyles' => $this->headStyles($breakpoint),
         ]);
     }
 
@@ -163,6 +165,16 @@ class Mjml extends Component
     }
 
     /**
+     * Screen width from which columns sit side by side.
+     */
+    private function breakpoint(): string
+    {
+        $width = $this->last(Breakpoint::class)?->screen();
+
+        return $width ?? self::BREAKPOINT;
+    }
+
+    /**
      * Classes of the media queries in the body, by rule.
      *
      * @return array<string, list<string>>
@@ -183,14 +195,14 @@ class Mjml extends Component
      *
      * @return array<int, HtmlString>
      */
-    private function headStyles(): array
+    private function headStyles(string $breakpoint): array
     {
         $own = [];
         $shared = [];
 
         foreach (self::within($this->child('mj-body')) as $component) {
-            $own[] = $component->componentHeadStyle(self::BREAKPOINT);
-            $shared[$component->componentName] ??= $component->headStyle(self::BREAKPOINT);
+            $own[] = $component->componentHeadStyle($breakpoint);
+            $shared[$component->componentName] ??= $component->headStyle($breakpoint);
         }
 
         return Collection::make([...$own, ...$shared])
