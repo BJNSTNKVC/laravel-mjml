@@ -125,6 +125,8 @@ class Document
      */
     public function select(string $selector): array
     {
+        $selector = Syntax::splitNegations($selector);
+
         try {
             $path = $this->selectors->toXPath($selector);
         } catch (ExceptionInterface) {

@@ -35,6 +35,8 @@ class InlinerTest extends TestCase
             'only those that match' => ['<p>1</p><b>2</b>', 'p { color: red; }', '<p style="color: red;">1</p><b>2</b>'],
             'later rule' => ['<p></p>', 'p { color: red; } p { color: blue; }', '<p style="color: blue;"></p>'],
             'more specific rule' => ['<p class="a"></p>', '.a { color: red; } p { color: blue; }', '<p class="a" style="color: red;"></p>'],
+            'negation of a list' => ['<p class="x">1</p><p>2</p>', 'p:not(.x, .y) { color: red; }', '<p class="x">1</p><p style="color: red;">2</p>'],
+            'negation of a list among other rules' => ['<p class="a"></p>', 'p:not(.x, .y) { color: red; } p.a { color: blue; }', '<p class="a" style="color: red;"></p>'],
             'inline style' => ['<p style="color: red"></p>', 'p { color: blue; margin: 0; }', '<p style="margin: 0; color: red;"></p>'],
             'important rule' => ['<p style="color: red"></p>', 'p { color: blue !important; }', '<p style="color: blue;"></p>'],
             'important inline style' => ['<p style="color: red !important"></p>', 'p { color: blue !important; }', '<p style="color: red;"></p>'],
