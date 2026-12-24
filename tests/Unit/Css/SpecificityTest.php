@@ -43,6 +43,9 @@ class SpecificityTest extends TestCase
             'pseudo-class with an argument' => ['tr:nth-child(2n + 1) td', [0, 0, 3]],
             'negation' => ['td:not(.price)', [0, 1, 1]],
             'negation of a pseudo-class' => ['td:not(:nth-child(2))', [0, 0, 2]],
+            'negation of a negation' => ['td:not(:not(.price))', [0, 1, 1]],
+            'element inside' => ['td:has(.price)', [0, 0, 2]],
+            'element inside without another' => ['td:has(> b:not(.price)) p', [0, 0, 3]],
         ];
     }
 }

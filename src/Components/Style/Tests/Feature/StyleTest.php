@@ -49,6 +49,17 @@ class StyleTest extends TestCase
     }
 
     #[Test]
+    public function it_applies_the_other_rules_when_a_selector_has_a_mistake(): void
+    {
+        $css = 'v|rect { color: blue; } b:not(svg|b), .name { color: #e63946; }';
+
+        $this->assertStringContainsString(
+            '<b class="name" style="color:#e63946;">John Doe</b>',
+            $this->email("<x-mj-style inline=\"inline\">{$css}</x-mj-style>"),
+        );
+    }
+
+    #[Test]
     #[DataProvider('elsewhere')]
     public function it_only_puts_css_on_elements_when_asked_to(string $attribute): void
     {

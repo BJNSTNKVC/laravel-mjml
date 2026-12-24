@@ -11,58 +11,45 @@ class Syntax
     /**
      * Pattern of a string.
      */
-    private const string STRING = '"(?:\\\\.|[^"\\\\])*+"|\'(?:\\\\.|[^\'\\\\])*+\'';
+    public const string STRING = '"(?:\\\\.|[^"\\\\])*+"|\'(?:\\\\.|[^\'\\\\])*+\'';
 
     /**
      * Pattern of round brackets with everything in them.
      */
-    private const string ARGUMENTS = '(\((?:[^()]++|(?1))*+\))';
+    public const string ARGUMENTS = '(\((?:'.self::STRING.'|[^()"\']++|(?-1)|["\'])*+\))';
 
     /**
      * Pattern of square brackets with everything in them.
      */
-    private const string ATTRIBUTE = '\[[^]]*]';
+    private const string ATTRIBUTE = '\[(?:'.self::STRING.'|[^]"\']++|["\'])*+]';
 
     /**
-     * Split CSS at a character, outside of strings and brackets.
+     * Split CSS at a character, leaving out empty pieces.
      *
      * @return array<int, string>
      */
     public static function split(string $css, string $character): array
     {
-        $skipped = self::STRING.'|'.self::ARGUMENTS.'|'.self::ATTRIBUTE;
-        $pieces = preg_split("~(?:{$skipped})(*SKIP)(*FAIL)|{$character}~s", $css) ?: [];
-
-        return Collection::make($pieces)
-            ->map(fn (string $piece): string => trim($piece))
+        return Collection::make(self::pieces($css, $character))
             ->filter(fn (string $piece): bool => $piece !== '')
             ->values()
             ->all();
     }
 
     /**
-     * Write negations of a list as one per selector.
+     * Split CSS at a character, outside of strings and brackets.
+     *
+     * @return array<int, string>
      */
-    public static function splitNegations(string $selector): string
+    public static function pieces(string $css, string $character): array
     {
-        $skipped = self::STRING.'|'.self::ATTRIBUTE;
-        $arguments = self::ARGUMENTS;
+        $skipped = self::STRING.'|'.self::ARGUMENTS.'|'.self::ATTRIBUTE;
+        $pieces = preg_split("~(?:{$skipped})(*SKIP)(*FAIL)|{$character}~s", $css) ?: [];
 
-        return (string) preg_replace_callback(
-            "~(?:{$skipped})(*SKIP)(*FAIL)|:not{$arguments}~i",
-            function (array $match): string {
-                $negated = self::split(substr($match[1], 1, -1), ',');
-
-                if (count($negated) < 2) {
-                    return $match[0];
-                }
-
-                return Collection::make($negated)
-                    ->map(fn (string $selector): string => ":not({$selector})")
-                    ->implode('');
-            },
-            $selector,
-        );
+        return Collection::make($pieces)
+            ->map(fn (string $piece): string => trim($piece))
+            ->values()
+            ->all();
     }
 
     /**
