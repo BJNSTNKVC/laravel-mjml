@@ -6,10 +6,12 @@ namespace Bjnstnkvc\Mjml\Components\Mjml\View\Components;
 
 use Bjnstnkvc\Mjml\Components\Breakpoint\View\Components\Breakpoint;
 use Bjnstnkvc\Mjml\Components\Font\View\Components\Font;
+use Bjnstnkvc\Mjml\Components\HtmlAttributes\View\Components\HtmlAttributes;
 use Bjnstnkvc\Mjml\Components\Preview\View\Components\Preview;
 use Bjnstnkvc\Mjml\Components\Raw\View\Components\Raw;
 use Bjnstnkvc\Mjml\Components\Style\View\Components\Style;
 use Bjnstnkvc\Mjml\Components\Title\View\Components\Title;
+use Bjnstnkvc\Mjml\Css\Document;
 use Bjnstnkvc\Mjml\Css\Inliner;
 use Bjnstnkvc\Mjml\Helpers\Attributes;
 use Bjnstnkvc\Mjml\Helpers\Html;
@@ -62,7 +64,7 @@ class Mjml extends Component
     public function render(): View
     {
         $html = $this->child('mj-body')?->toHtml() ?? '';
-        $body = Outlook::minify($html);
+        $body = $this->addAttributes(Outlook::minify($html));
         $breakpoint = $this->breakpoint();
 
         return $this->view('mjml::mjml', [
@@ -134,6 +136,51 @@ class Mjml extends Component
             ->implode('');
 
         return new HtmlString($lines);
+    }
+
+    /**
+     * Add the HTML attributes from the head to the body.
+     */
+    private function addAttributes(string $body): string
+    {
+        $selectors = $this->selectors();
+
+        if ($selectors === []) {
+            return $body;
+        }
+
+        $document = new Document($body);
+
+        foreach ($selectors as $path => $attributes) {
+            foreach ($attributes as $name => $value) {
+                $document->set((string) $path, (string) $name, $value);
+            }
+        }
+
+        return $document->toHtml();
+    }
+
+    /**
+     * HTML attributes set in the head, by selector.
+     *
+     * @return array<array-key, array<array-key, string>>
+     */
+    private function selectors(): array
+    {
+        $components = Collection::make($this->child('mj-head')?->children)
+            ->whereInstanceOf(HtmlAttributes::class)
+            ->flatMap(fn (HtmlAttributes $attributes): array => $attributes->selectors())
+            ->all();
+
+        $selectors = [];
+
+        foreach ($components as $selector) {
+            $path = (string) $selector->path;
+
+            $selectors[$path] = array_replace($selectors[$path] ?? [], $selector->values());
+        }
+
+        return $selectors;
     }
 
     /**

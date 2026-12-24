@@ -1,0 +1,26 @@
+<mjml lang="en">
+  <mj-head>
+    <mj-html-attributes>
+      <mj-selector path=".greeting div">
+        <mj-html-attribute name="data-id">42</mj-html-attribute>
+        <mj-html-attribute name="data-name">greeting</mj-html-attribute>
+      </mj-selector>
+      <mj-selector path=".name">
+        <mj-html-attribute name="data-testId">name</mj-html-attribute>
+        <mj-html-attribute name="mc:edit">name</mj-html-attribute>
+      </mj-selector>
+    </mj-html-attributes>
+  </mj-head>
+  <mj-body background-color="#f4f4f4">
+    <mj-section css-class="intro" background-color="#ffffff">
+      <mj-column css-class="narrow" padding="10px">
+        <mj-text css-class="greeting">Hello <b class="name">John Doe</b></mj-text>
+        <mj-text color="#1d3557">
+          <p class="lead" title="Lorem">Lorem <a href="https://example.com">ipsum</a></p>
+          <p>Dolor <a href="https://example.com/sit" target="_blank">sit</a></p>
+          <ul><li>One</li><li>Two</li></ul>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
