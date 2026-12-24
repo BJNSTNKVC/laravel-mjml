@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\HtmlAttributes\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class HtmlAttributesTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_adds_attributes_to_the_elements_a_selector_matches(): void
     {
@@ -84,6 +87,13 @@ class HtmlAttributesTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_only_counts_directly_in_the_first_head(): void
     {
         $attributes = $this->attributes('.name', 'data-id', '42');
@@ -142,6 +152,24 @@ class HtmlAttributesTest extends TestCase
             'echoed value' => ['<x-mj-selector path=".name"><x-mj-html-attribute name="data-id">{{ $order[\'id\'] }}</x-mj-html-attribute></x-mj-selector>', '<b class="name" data-id="42">'],
             'JSON' => ['<x-mj-selector path=".name"><x-mj-html-attribute name="data-order">{{ json_encode($order) }}</x-mj-html-attribute></x-mj-selector>', 'data-order="{&quot;id&quot;:42,&quot;name&quot;:&quot;John &amp; \&quot;Jane\&quot;&quot;}"'],
             'loop' => ['<x-mj-selector path=".name">@foreach($ids as $name => $id)<x-mj-html-attribute :name="$name">{{ $id }}</x-mj-html-attribute>@endforeach</x-mj-selector>', '<b class="name" data-a="1" data-b="2">'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'attributes' => ['attributes'],
+            'selectors' => ['selectors'],
+            'values' => ['values'],
+            'attributes the elements already have' => ['existing'],
+            'more than one for the same element' => ['several'],
+            'CSS that is put on elements' => ['style'],
+            'nothing to add' => ['nothing'],
         ];
     }
 
