@@ -53,31 +53,6 @@ class Syntax
     }
 
     /**
-     * Write negations of a list as one per selector.
-     */
-    public static function splitNegations(string $selector): string
-    {
-        $skipped = self::STRING.'|'.self::ATTRIBUTE;
-        $arguments = self::ARGUMENTS;
-
-        return (string) preg_replace_callback(
-            "~(?:{$skipped})(*SKIP)(*FAIL)|:not{$arguments}~i",
-            function (array $match): string {
-                $negated = self::split(substr($match[1], 1, -1), ',');
-
-                if (count($negated) < 2) {
-                    return $match[0];
-                }
-
-                return Collection::make($negated)
-                    ->map(fn (string $selector): string => ":not({$selector})")
-                    ->implode('');
-            },
-            $selector,
-        );
-    }
-
-    /**
      * Leave the comments out of CSS.
      */
     public static function withoutComments(string $css): string

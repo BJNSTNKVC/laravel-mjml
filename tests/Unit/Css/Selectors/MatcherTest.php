@@ -118,6 +118,11 @@ class MatcherTest extends TestCase
             'any of a list with mistakes' => ['p:is(!!, ::before, .last)', ['five']],
             'negation' => ['p:not(.last)', ['two']],
             'negation of a list' => ['div > :not(p, input, .text)', ['eight', 'eleven']],
+            'negation of descendants' => ['a:not(.wide a)', ['eight']],
+            'negation of children' => ['.text:not(div > p)', ['four']],
+            'negation of siblings' => ['p:not(p ~ p), input:not(a + input)', ['two', 'ten']],
+            'negation of a negation' => ['p:not(:not(.last))', ['five']],
+            'negation of a list of descendants' => ['b:not(.box > b, span b)', ['three']],
         ];
     }
 

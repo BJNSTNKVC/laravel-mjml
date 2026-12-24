@@ -22,13 +22,6 @@ class SyntaxTest extends TestCase
     }
 
     #[Test]
-    #[DataProvider('negations')]
-    public function it_writes_a_negation_for_each_selector_of_a_list(string $selector, string $expected): void
-    {
-        $this->assertSame($expected, Syntax::splitNegations($selector));
-    }
-
-    #[Test]
     #[DataProvider('comments')]
     public function it_leaves_out_comments(string $css, string $expected): void
     {
@@ -51,27 +44,6 @@ class SyntaxTest extends TestCase
             'brackets in a string' => ['a:not([title=")"], b), c', ',', ['a:not([title=")"], b)', 'c']],
             'attribute without quotes' => ['[title=a,b], c', ',', ['[title=a,b]', 'c']],
             'address' => ['src: url(data:image/png;base64,AA); color: red', ';', ['src: url(data:image/png;base64,AA)', 'color: red']],
-        ];
-    }
-
-    /**
-     * Selectors and the same ones with a single selector in each negation.
-     *
-     * @return array<string, array{string, string}>
-     */
-    public static function negations(): array
-    {
-        return [
-            'none' => ['a:is(.b, .c)', 'a:is(.b, .c)'],
-            'one selector' => ['a:not( .b )', 'a:not( .b )'],
-            'nothing in it' => ['a:not()', 'a:not()'],
-            'list' => ['a:not(.b, .c) > d', 'a:not(.b):not(.c) > d'],
-            'several lists' => ['a:not(.b, .c) d:not(e, f)', 'a:not(.b):not(.c) d:not(e):not(f)'],
-            'upper case' => ['a:NOT(.b, .c)', 'a:not(.b):not(.c)'],
-            'list in a list' => [':is(a:not(.b, .c), d)', ':is(a:not(.b):not(.c), d)'],
-            'brackets in a list' => ['a:not(:is(b, c), d)', 'a:not(:is(b, c)):not(d)'],
-            'attribute in a list' => ['a:not([title="b, c"], .d)', 'a:not([title="b, c"]):not(.d)'],
-            'in an attribute' => ['[title=":not(a, b)"]', '[title=":not(a, b)"]'],
         ];
     }
 
