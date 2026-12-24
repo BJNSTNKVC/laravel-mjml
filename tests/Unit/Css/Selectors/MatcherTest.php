@@ -123,6 +123,17 @@ class MatcherTest extends TestCase
             'negation of siblings' => ['p:not(p ~ p), input:not(a + input)', ['two', 'ten']],
             'negation of a negation' => ['p:not(:not(.last))', ['five']],
             'negation of a list of descendants' => ['b:not(.box > b, span b)', ['three']],
+
+            'element inside' => ['div:has(b)', ['one']],
+            'element in any depth inside' => ['body :has(option)', ['seven', 'eleven', 'twelve']],
+            'child inside' => ['p:has(> a)', ['five']],
+            'child that is further inside' => ['div:has(> b)', []],
+            'element after it' => ['p:has(+ span)', ['two']],
+            'element further on' => ['.text:has(~ .last)', ['two', 'four']],
+            'several elements inside' => ['div:has(p > b):has(a)', ['one']],
+            'any element of a list inside' => ['p:has(b, > a)', ['two', 'five']],
+            'no element inside' => ['p:not(:has(a))', ['two']],
+            'element of an element with another inside' => ['div:has(input) > a', ['eight']],
         ];
     }
 
@@ -175,6 +186,8 @@ class MatcherTest extends TestCase
             'position that is not a number' => ['b:nth-child(one)'],
             'position without a number' => ['b:nth-child()'],
             'language that is not a name' => ['b:lang(1)'],
+            'nothing inside' => ['p:has()'],
+            'mistake inside' => ['p:has(b, !!)'],
         ];
     }
 

@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Css\Selectors\Conditions\AttributeCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\LanguageCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\NeverCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\PositionCondition;
+use Bjnstnkvc\Mjml\Css\Selectors\Conditions\RelativeCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\SelectorCondition;
 use Bjnstnkvc\Mjml\Css\Syntax;
 use Bjnstnkvc\Mjml\Exceptions\InvalidSelector;
@@ -101,10 +102,10 @@ class Parser
      *
      * @return array<int, Selector>
      */
-    public static function parse(string $selectors, bool $nested = false): array
+    public static function parse(string $selectors, bool $nested = false, bool $relative = false): array
     {
         return Collection::make(Syntax::pieces(Syntax::withoutComments($selectors), ','))
-            ->map(fn (string $selector): Selector => (new self($selector, $nested))->selector())
+            ->map(fn (string $selector): Selector => (new self($selector, $nested))->selector($relative))
             ->all();
     }
 
@@ -131,9 +132,10 @@ class Parser
     /**
      * Read a selector up to its end.
      */
-    private function selector(): Selector
+    private function selector(bool $relative): Selector
     {
-        $compounds = [$this->compound(Combinator::Descendant)];
+        $first = $relative ? $this->read(self::COMBINATOR) : null;
+        $compounds = [$this->compound(Combinator::from($first[1] ?? ' '))];
 
         while (($match = $this->read(self::COMBINATOR)) !== null) {
             $compounds[] = $this->compound(Combinator::from($match[1] ?? ' '));
@@ -276,6 +278,7 @@ class Parser
         return match ($name) {
             'is', 'where' => new SelectorCondition(self::parseForgiving($arguments)),
             'not' => new SelectorCondition(self::parse($arguments, true), negated: true),
+            'has' => new RelativeCondition(self::parse($arguments, nested: true, relative: true)),
             'nth-child' => new PositionCondition(Series::parse($arguments)),
             'nth-last-child' => new PositionCondition(Series::parse($arguments), fromEnd: true),
             'nth-of-type' => new PositionCondition(Series::parse($arguments), ofType: true),
