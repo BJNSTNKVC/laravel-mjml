@@ -29,9 +29,30 @@ class DocumentTest extends TestCase
 
     #[Test]
     #[DataProvider('markup')]
-    public function it_leaves_elements_that_are_not_styled_as_they_are(string $html): void
+    public function it_leaves_elements_that_are_not_changed_as_they_are(string $html): void
     {
         $this->assertSame($html, (new Document($html))->toHtml());
+    }
+
+    #[Test]
+    #[DataProvider('attributes')]
+    public function it_gives_attributes_to_the_elements_a_selector_matches(string $html, string $selector, string $name, string $value, string $expected): void
+    {
+        $document = new Document($html);
+        $document->set($selector, $name, $value);
+
+        $this->assertSame($expected, $document->toHtml());
+    }
+
+    #[Test]
+    public function it_finds_elements_by_the_attributes_they_were_given(): void
+    {
+        $document = new Document('<p class="a"></p>');
+        $document->set('p', 'Class', 'b');
+        $document->set('.b', 'data-id', '1');
+        $document->set('.a', 'data-id', '2');
+
+        $this->assertSame('<p Class="b" data-id="1"></p>', $document->toHtml());
     }
 
     /**
@@ -72,6 +93,28 @@ class DocumentTest extends TestCase
             'pseudo-element' => ['<p></p>', 'p::before', []],
             'not a selector' => ['<p></p>', 'p!!', []],
             'nothing in it' => ['', 'p', []],
+        ];
+    }
+
+    /**
+     * Markup, a selector with an attribute for it and the result.
+     *
+     * @return array<string, array{string, string, string, string, string}>
+     */
+    public static function attributes(): array
+    {
+        return [
+            'only those that match' => ['<p>1</p><b>2</b>', 'p', 'id', 'a', '<p id="a">1</p><b>2</b>'],
+            'none that match' => ['<P Class=a >1', 'b', 'id', 'a', '<P Class=a >1'],
+            'not a selector' => ['<p></p>', 'p!!', 'id', 'a', '<p></p>'],
+            'one the tag already has' => ['<p title="a" lang="en"></p>', 'p', 'title', 'b', '<p title="b" lang="en"></p>'],
+            'one the tag has in another case' => ['<p TITLE=a></p>', 'p', 'title', 'b', '<p title="b"></p>'],
+            'upper case' => ['<p></p>', 'p', 'data-testId', 'a', '<p data-testId="a"></p>'],
+            'colon' => ['<p></p>', 'p', 'mc:edit', 'a', '<p mc:edit="a"></p>'],
+            'number' => ['<p></p>', 'p', '1', 'a', '<p 1="a"></p>'],
+            'empty' => ['<p></p>', 'p', 'hidden', '', '<p hidden=""></p>'],
+            'quotes and entities' => ['<p></p>', 'p', 'title', '"a" & \'b\' <c>', '<p title="&quot;a&quot; &amp; \'b\' &lt;c&gt;"></p>'],
+            'tag that closes itself' => ['<br/>', 'br', 'id', 'a', '<br id="a" />'],
         ];
     }
 
