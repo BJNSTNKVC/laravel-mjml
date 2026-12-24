@@ -14,9 +14,14 @@ class Syntax
     private const string STRING = '"(?:\\\\.|[^"\\\\])*+"|\'(?:\\\\.|[^\'\\\\])*+\'';
 
     /**
-     * Pattern of brackets with everything in them.
+     * Pattern of round brackets with everything in them.
      */
-    private const string BRACKETS = '(\((?:[^()]++|(?1))*+\))|\[[^]]*]';
+    private const string ARGUMENTS = '(\((?:[^()]++|(?1))*+\))';
+
+    /**
+     * Pattern of square brackets with everything in them.
+     */
+    private const string ATTRIBUTE = '\[[^]]*]';
 
     /**
      * Split CSS at a character, outside of strings and brackets.
@@ -25,7 +30,7 @@ class Syntax
      */
     public static function split(string $css, string $character): array
     {
-        $skipped = self::STRING.'|'.self::BRACKETS;
+        $skipped = self::STRING.'|'.self::ARGUMENTS.'|'.self::ATTRIBUTE;
         $pieces = preg_split("~(?:{$skipped})(*SKIP)(*FAIL)|{$character}~s", $css) ?: [];
 
         return Collection::make($pieces)
@@ -33,6 +38,31 @@ class Syntax
             ->filter(fn (string $piece): bool => $piece !== '')
             ->values()
             ->all();
+    }
+
+    /**
+     * Write negations of a list as one per selector.
+     */
+    public static function splitNegations(string $selector): string
+    {
+        $skipped = self::STRING.'|'.self::ATTRIBUTE;
+        $arguments = self::ARGUMENTS;
+
+        return (string) preg_replace_callback(
+            "~(?:{$skipped})(*SKIP)(*FAIL)|:not{$arguments}~i",
+            function (array $match): string {
+                $negated = self::split(substr($match[1], 1, -1), ',');
+
+                if (count($negated) < 2) {
+                    return $match[0];
+                }
+
+                return Collection::make($negated)
+                    ->map(fn (string $selector): string => ":not({$selector})")
+                    ->implode('');
+            },
+            $selector,
+        );
     }
 
     /**
