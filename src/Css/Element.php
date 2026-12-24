@@ -48,6 +48,20 @@ class Element
     private array $declarations = [];
 
     /**
+     * Values of the added attributes, by lower case name.
+     *
+     * @var array<array-key, string>
+     */
+    private array $added = [];
+
+    /**
+     * Added attribute names as written, by lower case name.
+     *
+     * @var array<array-key, string>
+     */
+    private array $names = [];
+
+    /**
      * Whether a rule matched the element.
      */
     private bool $matched = false;
@@ -70,7 +84,7 @@ class Element
     /**
      * Attributes of the tag, by name in lower case.
      *
-     * @return array<string, string>
+     * @return array<array-key, string>
      */
     public function attributes(): array
     {
@@ -84,7 +98,18 @@ class Element
             $attributes[strtolower((string) $match['name'])] ??= Attributes::decode($value);
         }
 
-        return $attributes;
+        return array_replace($attributes, $this->added);
+    }
+
+    /**
+     * Give the tag an attribute, over the one it has.
+     */
+    public function set(string $name, string $value): void
+    {
+        $key = strtolower($name);
+
+        $this->added[$key] = $value;
+        $this->names[$key] = $name;
     }
 
     /**
@@ -105,22 +130,17 @@ class Element
     }
 
     /**
-     * Opening tag with the styles that count.
+     * Opening tag with the attributes and styles that count.
      */
     public function toHtml(): string
     {
-        if (! $this->matched) {
+        if (! $this->matched && $this->added === []) {
             return $this->tag;
         }
 
-        $attributes = Collection::make([
-            'style' => $this->style(),
-            'width' => $this->size('width'),
-            'height' => $this->size('height'),
-            ...$this->tableAttributes(),
-        ])->filter(fn (?string $value): bool => $value !== null)->all();
+        $styles = $this->matched ? $this->styleAttributes() : [];
 
-        return $this->write($attributes);
+        return $this->write(array_replace($this->added, $styles));
     }
 
     /**
@@ -148,6 +168,21 @@ class Element
 
             $added[$name] = true;
         }
+    }
+
+    /**
+     * Attributes that hold the styles that count.
+     *
+     * @return array<string, string>
+     */
+    private function styleAttributes(): array
+    {
+        return Collection::make([
+            'style' => $this->style(),
+            'width' => $this->size('width'),
+            'height' => $this->size('height'),
+            ...$this->tableAttributes(),
+        ])->filter(fn (?string $value): bool => $value !== null)->all();
     }
 
     /**
@@ -263,7 +298,7 @@ class Element
     /**
      * Write attributes in the tag, over those it has.
      *
-     * @param  array<string, string>  $attributes
+     * @param  array<array-key, string>  $attributes
      */
     private function write(array $attributes): string
     {
@@ -273,15 +308,20 @@ class Element
         $written = (string) preg_replace_callback(
             self::ATTRIBUTE,
             function (array $match) use ($escaped): string {
-                $name = strtolower($match['name']);
+                $key = strtolower($match['name']);
+                $name = $this->names[$key] ?? $key;
 
-                return $escaped->has($name) ? "{$name}=\"{$escaped->pull($name)}\"" : $match[0];
+                return $escaped->has($key) ? "{$name}=\"{$escaped->pull($key)}\"" : $match[0];
             },
             $this->written(),
         );
 
         $added = $escaped
-            ->map(fn (string $value, string $name): string => " {$name}=\"{$value}\"")
+            ->map(function (string $value, int|string $key): string {
+                $name = $this->names[$key] ?? $key;
+
+                return " {$name}=\"{$value}\"";
+            })
             ->implode('');
 
         $name = substr($this->tag, 0, strlen($this->name) + 1);

@@ -125,18 +125,10 @@ class Document
      */
     public function select(string $selector): array
     {
-        $selector = Syntax::splitNegations($selector);
-
-        try {
-            $path = $this->selectors->toXPath($selector);
-        } catch (ExceptionInterface) {
-            return [];
-        }
-
         $elements = [];
 
-        foreach ($this->path->query($path, $this->path->document) ?: [] as $node) {
-            $element = $node instanceof DOMElement ? $this->element($node) : null;
+        foreach ($this->nodes($selector) as $node) {
+            $element = $this->element($node);
 
             if ($element instanceof Element) {
                 $elements[] = $element;
@@ -147,13 +139,61 @@ class Document
     }
 
     /**
-     * Write the email with the styles its elements were given.
+     * Give an attribute to the elements a selector matches.
+     */
+    public function set(string $selector, string $name, string $value): void
+    {
+        foreach ($this->nodes($selector) as $node) {
+            $this->element($node)?->set($name, $value);
+
+            self::describe($node, strtolower($name), $value);
+        }
+    }
+
+    /**
+     * Write the email with what its elements were given.
      */
     public function toHtml(): string
     {
         return Collection::make($this->parts)
             ->map(fn (string|Element $part): string => is_string($part) ? $part : $part->toHtml())
             ->implode('');
+    }
+
+    /**
+     * Nodes a selector matches.
+     *
+     * @return list<DOMElement>
+     */
+    private function nodes(string $selector): array
+    {
+        $selector = Syntax::splitNegations($selector);
+
+        try {
+            $path = $this->selectors->toXPath($selector);
+        } catch (ExceptionInterface) {
+            return [];
+        }
+
+        $nodes = [];
+
+        foreach ($this->path->query($path, $this->path->document) ?: [] as $node) {
+            if ($node instanceof DOMElement) {
+                $nodes[] = $node;
+            }
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * Let selectors find a node by an attribute.
+     */
+    private static function describe(DOMElement $node, string $name, string $value): void
+    {
+        if (preg_match('~^(?!xmlns$)[a-z_][\w.-]*$~D', $name) === 1) {
+            $node->setAttribute($name, $value);
+        }
     }
 
     /**
@@ -171,9 +211,7 @@ class Document
         $node = $this->path->document->createElement($name);
 
         foreach ($element->attributes() as $attribute => $value) {
-            if (preg_match('~^(?!xmlns$)[a-z_][\w.-]*$~D', $attribute) === 1) {
-                $node->setAttribute($attribute, $value);
-            }
+            self::describe($node, (string) $attribute, $value);
         }
 
         $node->setAttribute(self::POSITION, (string) count($this->parts));
