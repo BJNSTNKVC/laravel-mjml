@@ -224,6 +224,9 @@ CSS from `<x-mj-style inline="inline">` is put on the elements it matches by `Bj
 whole email has rendered, so components have nothing to do for it. It follows the rules of the inliner MJML uses and
 leaves every tag that no selector matches as it was.
 
+Attributes from `<x-mj-html-attributes>` are added to the finished body through `Bjnstnkvc\Mjml\Css\Document`, before
+its fonts are collected and any CSS is put on elements. Components have nothing to do for these either.
+
 Without `<x-mjml>` around them, components render only their placeholder, so tests always render a whole email.
 
 ### Attributes
