@@ -86,6 +86,25 @@ what the `!important` is for. With `inline`, it only decides which value is kept
 An attribute is simpler where there is one. To set it for many components at once, use the
 [Attributes](../../Attributes/docs/README.md) component.
 
+## Selectors
+
+In the head, any selector works that the email client knows. With `inline`, most CSS selectors do. These don't match
+anything, even though browsers know most of them:
+
+- States, such as `:hover` and `:required`, and pseudo-elements, such as `::before`.
+- `:has()`.
+- `:not()` around a selector with a space, `>`, `+` or `~` in it, such as `:not(.one .two)`. Write
+  `:not(:is(.one .two))` instead.
+- `:not()` inside another `:not()`.
+- `:first-of-type`, `:last-of-type`, `:nth-of-type()` and `:nth-last-of-type()` without the name of a tag, such as
+  `.one:first-of-type`. `p.one:first-of-type` works.
+- `:nth-child()` and `:nth-last-child()` with `of`, such as `:nth-child(2 of .one)`.
+- Attribute values in upper or lower case alike, such as `[title="one" i]`.
+- `:any-link` and `:dir()`. `:link` works.
+- Selectors with a mistake in them.
+
+In a list with commas, the others still match. Nothing warns about a selector that matches no element.
+
 ## Which one counts
 
 With `inline`, an element gets each property from the last of these that sets it:
@@ -169,4 +188,6 @@ The CSS is applied as by MJML 5.4, with these exceptions:
 - MJML adds an empty `<style>` tag for a component without contents. Here nothing is added.
 - MJML drops a selector with a comma in an attribute or in brackets, such as `:not(.one, .two)`. Here it works.
 - MJML counts a class repeated in a selector, such as `.one.one`, only once. Here each of them counts, as in browsers.
+- MJML also knows most of the [selectors that match nothing here](#selectors), such as `:has()` and `:not(.one .two)`,
+  and a few of jQuery, such as `:first` and `:eq()`.
 - Comments that tell MJML to skip CSS, such as `/* juice ignore next */`, do nothing here.
