@@ -1,0 +1,27 @@
+<mjml lang="en">
+  <mj-head>
+    <mj-style inline="inline">
+      @import url("https://example.com/styles.css");
+      @media only screen and (max-width: 480px) { .name { color: #000000; } }
+      @font-face { font-family: Raleway; src: url(https://example.com/raleway.woff2); }
+      a:hover, a:link { color: #000000; }
+      .name::before { content: "Dear "; color: #000000; }
+      /* .name { color: #000000; } */
+      .name { /* color: #000000; */ color: #e63946; }
+      .name!! { color: #000000; }
+    </mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section css-class="intro" background-color="#f4f4f4">
+      <mj-column css-class="narrow" background-color="#ffffff" padding="10px">
+        <mj-text css-class="quiet">Hello <b class="name">John Doe</b></mj-text>
+        <mj-text color="#1d3557">
+          <p class="lead" style="color: #333333; margin: 0">Lorem <a href="https://example.com" title="a > b">ipsum</a><br>dolor</p>
+          <table class="prices" width="100%"><tr><th>One</th><td class="price" width="40">1</td></tr><tr><th>Two</th><td class="price">2</td></tr></table>
+          <img class="photo" src="https://example.com/photo.jpg" alt="" width="200" />
+          <ul><li>One</li><li>Two</li></ul>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

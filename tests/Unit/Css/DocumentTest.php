@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bjnstnkvc\Mjml\Tests\Unit\Css;
+
+use Bjnstnkvc\Mjml\Css\Document;
+use Bjnstnkvc\Mjml\Css\Element;
+use Illuminate\Support\Collection;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+class DocumentTest extends TestCase
+{
+    /**
+     * @param  list<string>  $expected
+     */
+    #[Test]
+    #[DataProvider('selectors')]
+    public function it_finds_the_elements_a_selector_matches(string $html, string $selector, array $expected): void
+    {
+        $ids = Collection::make((new Document($html))->select($selector))
+            ->map(fn (Element $element): string => $element->attributes()['id'] ?? $element->name)
+            ->all();
+
+        $this->assertSame($expected, $ids);
+    }
+
+    #[Test]
+    #[DataProvider('markup')]
+    public function it_leaves_elements_that_are_not_styled_as_they_are(string $html): void
+    {
+        $this->assertSame($html, (new Document($html))->toHtml());
+    }
+
+    /**
+     * Markup, a selector and the IDs or tags it matches.
+     *
+     * @return array<string, array{string, string, list<string>}>
+     */
+    public static function selectors(): array
+    {
+        $table = '<table id="t"><tr id="one"><th>1<td id="a">2<tr id="two"><td id="b">3</table>';
+
+        return [
+            'class among others' => ["<p id=\"a\" class=\"one\n two\"></p><p class=\"twofold\"></p>", '.two', ['a']],
+            'upper case' => ['<P ID="a"></P>', 'p#a', ['a']],
+            'attribute with entities' => ['<p id="a" title="John &amp; Jane"></p>', '[title="John & Jane"]', ['a']],
+            'attribute without quotes' => ['<p id=a title=John></p>', '[title=John]', ['a']],
+            'child' => ['<div><p id="a"><b><p id="b"></p></b></p></div>', 'div > p', ['a']],
+            'after a tag without contents' => ['<div><br><img src="a.png"><p id="a"></p></div>', 'div > img + p', ['a']],
+            'paragraphs without an end' => ['<div><p id="a">1<p id="b">2<div id="c"></div></div>', 'div > *', ['a', 'b', 'c']],
+            'items without an end' => ['<ul><li id="a">1<li id="b">2</ul>', 'li + li', ['b']],
+            'cells without an end' => [$table, 'th + td', ['a']],
+            'rows without an end' => [$table, 'table > tr:last-child > td', ['b']],
+            'closing tag without a start' => ['<div></p></b><p id="a"></p></div>', 'div > p', ['a']],
+            'tags left open' => ['<div><b><i></div><p id="a"></p>', 'div + p', ['a']],
+            'inside a comment' => ['<!-- <p id="a"></p> --><p id="b"></p>', 'p', ['b']],
+            'only for Outlook' => ['<!--[if mso]><p id="a"></p><![endif]--><p id="b"></p>', 'p', ['b']],
+            'for all but Outlook' => ['<!--[if !mso]><!--><p id="a"></p><!--<![endif]-->', 'p', ['a']],
+            'inside a style tag' => ['<style>/* <p> */</style><p id="a"></p>', 'p', ['a']],
+            'inside a style tag without an end' => ['<p id="a"></p><style>/* <p> */', 'p', ['a']],
+            'empty' => ['<p id="a"></p><p id="b">1</p><p id="c"><b></b></p>', 'p:empty', ['a']],
+            'root' => ['<!doctype html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="v"><body></body></html>', ':root', ['html']],
+            'tag of Outlook' => ['<v:rect v:ext="edit" id="a"><p id="b"></p></v:rect>', '#a > p', ['b']],
+            'attribute with an odd name' => ['<p id="a" @click="go"></p>', 'p', ['a']],
+            'invalid UTF-8' => ["<p id=\"a\" title=\"\xE9\">\xE9</p>", 'p', ['a']],
+            'pseudo-element' => ['<p></p>', 'p::before', []],
+            'not a selector' => ['<p></p>', 'p!!', []],
+            'nothing in it' => ['', 'p', []],
+        ];
+    }
+
+    /**
+     * Markup that is easily changed by accident.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function markup(): array
+    {
+        return [
+            'nothing' => [''],
+            'text' => ['1 < 2 & 3 > 2 &nbsp; é'],
+            'attributes' => ["<P Class='a'  title=\"a > b\" hidden\n>1</P >"],
+            'comments' => ['<!--[if mso | IE]><table><tr><td><![endif]--><br /><!--[if mso | IE]></td></tr></table><![endif]-->'],
+            'styles and scripts' => ['<style>a > b {}</style><script>if (a < b) { "</p>"; }</script>'],
+            'tags without an end' => ['<ul><li>1<li>2</ul><p>1<b>'],
+            'invalid UTF-8' => ["<p title=\"\xE9\">\xE9</p>"],
+        ];
+    }
+}

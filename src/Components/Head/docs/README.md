@@ -2,8 +2,8 @@
 
 The Head component holds everything that applies to the whole email rather than to one place in it: its
 [title](../../Title/docs/README.md), [preview](../../Preview/docs/README.md), [fonts](../../Font/docs/README.md),
-[breakpoint](../../Breakpoint/docs/README.md), styles and the [defaults](../../Attributes/docs/README.md) its components
-share. Readers don't see any of it as content.
+[breakpoint](../../Breakpoint/docs/README.md), [styles](../../Style/docs/README.md) and the
+[defaults](../../Attributes/docs/README.md) its components share. Readers don't see any of it as content.
 
 ## Usage
 

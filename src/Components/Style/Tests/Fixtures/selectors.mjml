@@ -1,0 +1,28 @@
+<mjml lang="en">
+  <mj-head>
+    <mj-style inline="inline">
+      .prices tr:first-child th { color: #111111; }
+      .prices tr:nth-child(2) > th + td { color: #222222; }
+      li:last-child { color: #333333; }
+      li + li { margin-top: 4px; }
+      td:not(.price) { line-height: 1.2; }
+      a[title="a > b"] { color: #444444; }
+      P.lead B, UL LI { color: #555555; }
+      p ~ ul { padding: 0; }
+      br, .narrow { opacity: 1; }
+    </mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section css-class="intro" background-color="#f4f4f4">
+      <mj-column css-class="narrow" background-color="#ffffff" padding="10px">
+        <mj-text css-class="quiet">Hello <b class="name">John Doe</b></mj-text>
+        <mj-text color="#1d3557">
+          <p class="lead" style="color: #333333; margin: 0">Lorem <a href="https://example.com" title="a > b">ipsum</a><br>dolor</p>
+          <table class="prices" width="100%"><tr><th>One</th><td class="price" width="40">1</td></tr><tr><th>Two</th><td class="price">2</td></tr></table>
+          <img class="photo" src="https://example.com/photo.jpg" alt="" width="200" />
+          <ul><li>One</li><li>Two</li></ul>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

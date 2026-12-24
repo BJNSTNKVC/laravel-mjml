@@ -220,6 +220,10 @@ Format views for reading, as their indentation never reaches an inbox. `<x-mjml>
 `Bjnstnkvc\Mjml\Helpers\Html::minify()`, which reduces the spaces in the markup and in inline styles and leaves out an
 empty `class` or `style`. Tests that look for an inline style therefore expect `font-size:0px;padding:5px;`.
 
+CSS from `<x-mj-style inline="inline">` is put on the elements it matches by `Bjnstnkvc\Mjml\Css\Inliner`, once the
+whole email has rendered, so components have nothing to do for it. It follows the rules of the inliner MJML uses and
+leaves every tag that no selector matches as it was.
+
 Without `<x-mjml>` around them, components render only their placeholder, so tests always render a whole email.
 
 ### Attributes

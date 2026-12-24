@@ -75,6 +75,13 @@
                 @endforeach
             </style>
         @endif
+        @if($tagStyles !== [])
+            <style type="text/css">
+                @foreach($tagStyles as $style)
+                    {{ $style }}
+                @endforeach
+            </style>
+        @endif
         {{ $head }}
     </head>
     {{ $body }}

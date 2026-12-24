@@ -1,0 +1,23 @@
+<mjml lang="en">
+  <mj-head>
+    <mj-style inline="inline">
+      .price { width: 80px; height: 20px; text-align: right; vertical-align: top; background-color: #eeeeee; }
+      .prices { width: 50%; background-image: url("https://example.com/prices.png"); }
+      .prices th { background-image: linear-gradient(#ffffff, #000000); width: 5em; }
+      .photo { width: 100%; height: auto; text-align: left; }
+    </mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section css-class="intro" background-color="#f4f4f4">
+      <mj-column css-class="narrow" background-color="#ffffff" padding="10px">
+        <mj-text css-class="quiet">Hello <b class="name">John Doe</b></mj-text>
+        <mj-text color="#1d3557">
+          <p class="lead" style="color: #333333; margin: 0">Lorem <a href="https://example.com" title="a > b">ipsum</a><br>dolor</p>
+          <table class="prices" width="100%"><tr><th>One</th><td class="price" width="40">1</td></tr><tr><th>Two</th><td class="price">2</td></tr></table>
+          <img class="photo" src="https://example.com/photo.jpg" alt="" width="200" />
+          <ul><li>One</li><li>Two</li></ul>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
