@@ -142,6 +142,12 @@ class MatcherTest extends TestCase
             'any position with a tag' => ['div > :nth-of-type(2)', ['five', 'ten']],
             'any position with a tag from the end' => ['.wide > :nth-last-of-type(2)', ['two']],
             'negation of the first of any tag' => ['div > :not(:first-of-type)', ['five', 'ten']],
+
+            'position among some' => [':nth-child(2 of .text)', ['four']],
+            'position among some from the end' => [':nth-last-child(1 of p, span)', ['five']],
+            'odd positions among some' => ['div > :nth-child(odd of input, select)', ['nine', 'eleven']],
+            'position among some that it is not one of' => ['a:nth-child(1 of input)', []],
+            'position among descendants' => [':nth-child(1 of .wide .last)', ['five']],
         ];
     }
 
@@ -196,6 +202,9 @@ class MatcherTest extends TestCase
             'language that is not a name' => ['b:lang(1)'],
             'nothing inside' => ['p:has()'],
             'mistake inside' => ['p:has(b, !!)'],
+            'position among nothing' => ['p:nth-child(1 of )'],
+            'position among some with a mistake' => ['p:nth-child(1 of p, !!)'],
+            'position with a tag among some' => ['p:nth-of-type(1 of p)'],
         ];
     }
 

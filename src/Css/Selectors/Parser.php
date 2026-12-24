@@ -58,6 +58,11 @@ class Parser
     private const string COMBINATOR = '~\G(?:\s*([>+\~])\s*|\s+)~';
 
     /**
+     * Pattern of a series, with the selectors it is for.
+     */
+    private const string SERIES = '~^(?<series>.+?)\s+of(?![\w-])\s*(?<selectors>.+)$~Dis';
+
+    /**
      * Pseudo-elements that can have a single colon.
      */
     private const array ELEMENTS = ['after', 'before', 'first-letter', 'first-line'];
@@ -279,13 +284,27 @@ class Parser
             'is', 'where' => new SelectorCondition(self::parseForgiving($arguments)),
             'not' => new SelectorCondition(self::parse($arguments, true), negated: true),
             'has' => new RelativeCondition(self::parse($arguments, nested: true, relative: true)),
-            'nth-child' => new PositionCondition(Series::parse($arguments)),
-            'nth-last-child' => new PositionCondition(Series::parse($arguments), fromEnd: true),
+            'nth-child' => self::childPosition($arguments, fromEnd: false),
+            'nth-last-child' => self::childPosition($arguments, fromEnd: true),
             'nth-of-type' => new PositionCondition(Series::parse($arguments), ofType: true),
             'nth-last-of-type' => new PositionCondition(Series::parse($arguments), fromEnd: true, ofType: true),
             'lang' => new LanguageCondition($this->languages($arguments)),
             default => $this->fail(),
         };
+    }
+
+    /**
+     * Condition for a position among all children, or some.
+     */
+    private static function childPosition(string $arguments, bool $fromEnd): PositionCondition
+    {
+        if (preg_match(self::SERIES, $arguments, $match) !== 1) {
+            return new PositionCondition(Series::parse($arguments), $fromEnd);
+        }
+
+        $selectors = self::parse($match['selectors'], nested: true);
+
+        return new PositionCondition(Series::parse($match['series']), $fromEnd, selectors: $selectors);
     }
 
     /**
