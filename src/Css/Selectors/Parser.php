@@ -45,7 +45,7 @@ class Parser
      * Pattern of an attribute, with the value to compare.
      */
     private const string ATTRIBUTE = '~\G\[\s*'.self::NAMESPACE.'(?<name>'.self::NAME.')\s*'
-        .'(?:(?<operator>[\~|^$*]?=)\s*(?:(?<string>'.Syntax::STRING.')|(?<word>'.self::NAME.'|\d++))\s*)?]~is';
+        .'(?:(?<operator>[\~|^$*]?=)\s*(?:(?<string>'.Syntax::STRING.')|(?<word>'.self::NAME.'|\d++))\s*(?<case>[is])?\s*)?]~is';
 
     /**
      * Pattern of a pseudo-class or a pseudo-element.
@@ -61,6 +61,17 @@ class Parser
      * Pattern of a series, with the selectors it is for.
      */
     private const string SERIES = '~^(?<series>.+?)\s+of(?![\w-])\s*(?<selectors>.+)$~Dis';
+
+    /**
+     * Attributes with values browsers read in any case.
+     */
+    private const array ANY_CASE = [
+        'accept', 'accept-charset', 'align', 'alink', 'axis', 'bgcolor', 'charset', 'checked', 'clear', 'codetype', 'color',
+        'compact', 'declare', 'defer', 'dir', 'direction', 'disabled', 'enctype', 'face', 'frame', 'hreflang', 'http-equiv',
+        'lang', 'language', 'link', 'media', 'method', 'multiple', 'nohref', 'noresize', 'noshade', 'nowrap', 'readonly',
+        'rel', 'rev', 'rules', 'scope', 'scrolling', 'selected', 'shape', 'target', 'text', 'type', 'valign', 'valuetype',
+        'vlink',
+    ];
 
     /**
      * Pseudo-elements that can have a single colon.
@@ -224,7 +235,13 @@ class Parser
         $operator = Operator::tryFrom($match['operator'] ?? '');
         $value = isset($match['string']) ? substr($match['string'], 1, -1) : $match['word'] ?? '';
 
-        return [new AttributeCondition($name, $operator, self::unescape($value))];
+        $ignoresCase = match (strtolower($match['case'] ?? '')) {
+            'i' => true,
+            's' => false,
+            default => in_array($name, self::ANY_CASE, true),
+        };
+
+        return [new AttributeCondition($name, $operator, self::unescape($value), $ignoresCase)];
     }
 
     /**

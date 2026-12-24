@@ -148,6 +148,11 @@ class MatcherTest extends TestCase
             'odd positions among some' => ['div > :nth-child(odd of input, select)', ['nine', 'eleven']],
             'position among some that it is not one of' => ['a:nth-child(1 of input)', []],
             'position among descendants' => [':nth-child(1 of .wide .last)', ['five']],
+
+            'value in any case' => ['[title="one" i]', ['one']],
+            'value in any case without quotes' => ['[title^=ONE I]', ['one', 'three', 'seven']],
+            'value that has no case' => ['[align=center]', ['seven']],
+            'value of a type' => ['input[type="CHECKBOX"]', ['nine']],
         ];
     }
 
@@ -164,6 +169,7 @@ class MatcherTest extends TestCase
             'language in quotes' => ['p:lang("de-at")', ['five']],
             'several languages' => ['p:lang(de, en)', ['two', 'five']],
             'position far away' => ['p:nth-child(-n+99999999999999999999)', ['two', 'five']],
+            'value in the same case' => ['[align=center s], [align=CENTER s]', ['seven']],
         ];
     }
 
