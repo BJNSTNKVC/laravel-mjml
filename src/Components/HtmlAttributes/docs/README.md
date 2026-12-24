@@ -64,19 +64,12 @@ outermost tag, or on the cell around them, so start from there and look at the r
 
 They reach everything from the `<body>` tag inwards, but not the `<head>` or the tables only classic Outlook reads.
 
-Most CSS selectors work. These don't match anything, even though browsers know most of them:
+Nearly every CSS selector works, `:has()` included. These don't match anything:
 
-- States, such as `:hover` and `:required`.
-- `:has()`.
-- `:not()` around a selector with a space, `>`, `+` or `~` in it, such as `:not(.one .two)`. Write
-  `:not(:is(.one .two))` instead.
-- `:not()` inside another `:not()`.
-- `:first-of-type`, `:last-of-type`, `:nth-of-type()` and `:nth-last-of-type()` without the name of a tag, such as
-  `.one:first-of-type`. `p.one:first-of-type` works.
-- `:nth-child()` and `:nth-last-child()` with `of`, such as `:nth-child(2 of .one)`.
-- Attribute values in upper or lower case alike, such as `[title="one" i]`.
-- `:any-link` and `:dir()`. `:link` works.
-- Selectors with a mistake in them.
+- States, such as `:hover` and `:required`. `:checked`, `:disabled`, `:enabled` and `:link` work.
+- Pseudo-elements, such as `::before`.
+- `:dir()` for text whose direction depends on its contents, as with `dir="auto"`.
+- Selectors with a mistake in them, such as an unknown namespace.
 
 In a list with commas, one of these can keep the others from matching too, so give it an `<x-mj-selector>` of its own.
 Nothing warns about a selector that matches no element.
@@ -119,8 +112,7 @@ The attributes are added as by MJML 5.4, with these exceptions:
 - MJML reads the email as XML when it adds attributes. That closes tags without an end, such as `<br>` and `<p>`, in the
   wrong place and shortens empty ones to `<p/>`. Here the rest of the email stays as it is.
 - MJML tells upper and lower case apart, so `p` doesn't match `<P>`. Here it does, as in browsers.
-- MJML also knows most of the [selectors that match nothing here](#selectors), such as `:has()` and `:not(.one .two)`,
-  and a few of jQuery, such as `:first` and `:eq()`.
+- MJML also knows `:required` and a few selectors of jQuery, such as `:first` and `:eq()`. Here they match nothing.
 - MJML refuses an email with a mistake in a selector, or with nothing in `<mj-html-attributes>` or `<mj-selector>`. Here
   they do nothing.
 - MJML leaves out HTML in a value. Here it is part of the value.
