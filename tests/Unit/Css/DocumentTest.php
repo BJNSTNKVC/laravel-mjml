@@ -89,6 +89,7 @@ class DocumentTest extends TestCase
             'attribute with an odd name' => ['<p id="a" @click="go"></p>', 'p', ['a']],
             'invalid UTF-8' => ["<p id=\"a\" title=\"\xE9\">\xE9</p>", 'p', ['a']],
             'language in an email without one' => ['<p></p>', 'p:lang(en)', []],
+            'direction that depends on the text' => ['<p id="a"></p><p id="b" dir="auto"></p>', 'p:dir(ltr), p:dir(rtl)', ['a']],
             'negation of a list' => ['<p id="a"></p><p id="b" class="one"></p><p id="c" class="two"></p>', 'p:not(.one, .two)', ['a']],
             'negation of a list in a list' => ['<p id="a"></p><p id="b" class="one"></p><b id="c" class="one"></b>', ':is(p:not(.one, .two), b)', ['a', 'c']],
             'negation of a list with a mistake' => ['<p></p>', 'p:not(.one, !!)', []],

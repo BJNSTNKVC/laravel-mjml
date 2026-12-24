@@ -12,6 +12,7 @@ enum PseudoClass: string implements Condition
     case Scope = 'scope';
     case Empty = 'empty';
     case Link = 'link';
+    case AnyLink = 'any-link';
     case Checked = 'checked';
     case Disabled = 'disabled';
     case Enabled = 'enabled';
@@ -24,7 +25,7 @@ enum PseudoClass: string implements Condition
         return match ($this) {
             self::Root, self::Scope => ! $node->parentNode instanceof DOMElement,
             self::Empty => ! $node->hasChildNodes(),
-            self::Link => in_array($node->tagName, ['a', 'area'], true) && $node->hasAttribute('href'),
+            self::Link, self::AnyLink => in_array($node->tagName, ['a', 'area'], true) && $node->hasAttribute('href'),
             self::Checked => self::isChecked($node),
             self::Disabled => self::isField($node) && self::isDisabled($node),
             self::Enabled => self::isField($node) && ! self::isDisabled($node),

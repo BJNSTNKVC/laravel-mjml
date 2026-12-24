@@ -153,6 +153,11 @@ class MatcherTest extends TestCase
             'value in any case without quotes' => ['[title^=ONE I]', ['one', 'three', 'seven']],
             'value that has no case' => ['[align=center]', ['seven']],
             'value of a type' => ['input[type="CHECKBOX"]', ['nine']],
+
+            'any link' => [':any-link', ['six']],
+            'left to right' => ['body :dir(ltr):is(a, b)', ['six', 'eight']],
+            'right to left' => [':dir(RTL)', ['one', 'two', 'three', 'four']],
+            'unknown direction' => ['p:dir(up)', []],
         ];
     }
 
@@ -211,6 +216,7 @@ class MatcherTest extends TestCase
             'position among nothing' => ['p:nth-child(1 of )'],
             'position among some with a mistake' => ['p:nth-child(1 of p, !!)'],
             'position with a tag among some' => ['p:nth-of-type(1 of p)'],
+            'direction that is not a name' => ['p:dir(1)'],
         ];
     }
 

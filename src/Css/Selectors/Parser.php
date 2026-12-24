@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Css\Selectors;
 
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\AttributeCondition;
+use Bjnstnkvc\Mjml\Css\Selectors\Conditions\DirectionCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\LanguageCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\NeverCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\PositionCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\RelativeCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\SelectorCondition;
 use Bjnstnkvc\Mjml\Css\Syntax;
+use Bjnstnkvc\Mjml\Enums\Direction;
 use Bjnstnkvc\Mjml\Exceptions\InvalidSelector;
 use Illuminate\Support\Collection;
 
@@ -306,6 +308,7 @@ class Parser
             'nth-of-type' => new PositionCondition(Series::parse($arguments), ofType: true),
             'nth-last-of-type' => new PositionCondition(Series::parse($arguments), fromEnd: true, ofType: true),
             'lang' => new LanguageCondition($this->languages($arguments)),
+            'dir' => $this->direction($arguments),
             default => $this->fail(),
         };
     }
@@ -322,6 +325,20 @@ class Parser
         $selectors = self::parse($match['selectors'], nested: true);
 
         return new PositionCondition(Series::parse($match['series']), $fromEnd, selectors: $selectors);
+    }
+
+    /**
+     * Condition for the direction of text.
+     */
+    private function direction(string $direction): Condition
+    {
+        if (preg_match('~^'.self::NAME.'$~Di', $direction) !== 1) {
+            $this->fail();
+        }
+
+        $direction = Direction::tryFrom(strtolower($direction));
+
+        return $direction === null ? new NeverCondition : new DirectionCondition($direction);
     }
 
     /**
