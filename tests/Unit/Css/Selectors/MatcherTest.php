@@ -134,6 +134,14 @@ class MatcherTest extends TestCase
             'any element of a list inside' => ['p:has(b, > a)', ['two', 'five']],
             'no element inside' => ['p:not(:has(a))', ['two']],
             'element of an element with another inside' => ['div:has(input) > a', ['eight']],
+
+            'first with a class of any tag' => ['.text:first-of-type', ['two', 'four']],
+            'last with a class of any tag' => ['.text:last-of-type', ['four', 'five']],
+            'only with a class of any tag' => ['.text:only-of-type', ['four']],
+            'any only one of its tag' => ['div > :only-of-type', ['four', 'eight', 'eleven']],
+            'any position with a tag' => ['div > :nth-of-type(2)', ['five', 'ten']],
+            'any position with a tag from the end' => ['.wide > :nth-last-of-type(2)', ['two']],
+            'negation of the first of any tag' => ['div > :not(:first-of-type)', ['five', 'ten']],
         ];
     }
 
