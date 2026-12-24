@@ -133,6 +133,7 @@ class HtmlAttributesTest extends TestCase
             'no path' => ['<x-mj-html-attributes><x-mj-selector><x-mj-html-attribute name="a">1</x-mj-html-attribute></x-mj-selector></x-mj-html-attributes>'],
             'empty path' => ['<x-mj-html-attributes><x-mj-selector path=" "><x-mj-html-attribute name="a">1</x-mj-html-attribute></x-mj-selector></x-mj-html-attributes>'],
             'path that is not a selector' => ['<x-mj-html-attributes><x-mj-selector path="b!!"><x-mj-html-attribute name="a">1</x-mj-html-attribute></x-mj-selector></x-mj-html-attributes>'],
+            'path with an unknown namespace' => ['<x-mj-html-attributes><x-mj-selector path="v|b"><x-mj-html-attribute name="a">1</x-mj-html-attribute></x-mj-selector></x-mj-html-attributes>'],
             'path that matches nothing' => ['<x-mj-html-attributes><x-mj-selector path=".missing"><x-mj-html-attribute name="a">1</x-mj-html-attribute></x-mj-selector></x-mj-html-attributes>'],
             'no name' => ['<x-mj-html-attributes><x-mj-selector path=".name"><x-mj-html-attribute>1</x-mj-html-attribute></x-mj-selector></x-mj-html-attributes>'],
             'name a tag cannot have' => ['<x-mj-html-attributes><x-mj-selector path=".name"><x-mj-html-attribute name="a b">1</x-mj-html-attribute></x-mj-selector></x-mj-html-attributes>'],

@@ -48,6 +48,7 @@ class SyntaxTest extends TestCase
             'strings' => ['[title="a, b"], \'c, d\'', ',', ['[title="a, b"]', "'c, d'"]],
             'escaped quote' => ['"a\", b", c', ',', ['"a\", b"', 'c']],
             'brackets in brackets' => ['a:not(:is(b, c), d), e', ',', ['a:not(:is(b, c), d)', 'e']],
+            'brackets in a string' => ['a:not([title=")"], b), c', ',', ['a:not([title=")"], b)', 'c']],
             'attribute without quotes' => ['[title=a,b], c', ',', ['[title=a,b]', 'c']],
             'address' => ['src: url(data:image/png;base64,AA); color: red', ';', ['src: url(data:image/png;base64,AA)', 'color: red']],
         ];

@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Css;
 
+use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
-use DOMXPath;
 use Illuminate\Support\Collection;
-use Symfony\Component\CssSelector\CssSelectorConverter;
-use Symfony\Component\CssSelector\Exception\ExceptionInterface;
 
 class Document
 {
@@ -74,14 +72,16 @@ class Document
     private array $parts = [];
 
     /**
-     * Search for elements in the document.
+     * Elements of the document, in order.
+     *
+     * @var list<DOMElement>
      */
-    private readonly DOMXPath $path;
+    private array $nodes = [];
 
     /**
-     * Converter of selectors to searches.
+     * Search for elements in the document.
      */
-    private readonly CssSelectorConverter $selectors;
+    private readonly Matcher $matcher;
 
     /**
      * Create a new document.
@@ -90,16 +90,13 @@ class Document
     {
         $document = new DOMDocument;
 
-        $this->path = new DOMXPath($document);
-        $this->selectors = new CssSelectorConverter;
-
         preg_match_all(self::PARTS, $html, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
 
         $current = $document;
 
         foreach ($matches as $match) {
             if ($match['tag'] !== null) {
-                $current = $this->open($current, $match['tag'], strtolower((string) $match['name']));
+                $current = $this->open($document, $current, $match['tag'], strtolower((string) $match['name']));
                 $this->parts[] = (string) $match['contents'];
 
                 continue;
@@ -116,6 +113,8 @@ class Document
                 $current->appendChild($document->createTextNode(' '));
             }
         }
+
+        $this->matcher = new Matcher($this->nodes);
     }
 
     /**
@@ -127,7 +126,7 @@ class Document
     {
         $elements = [];
 
-        foreach ($this->nodes($selector) as $node) {
+        foreach ($this->matcher->select($selector) as $node) {
             $element = $this->element($node);
 
             if ($element instanceof Element) {
@@ -143,7 +142,7 @@ class Document
      */
     public function set(string $selector, string $name, string $value): void
     {
-        foreach ($this->nodes($selector) as $node) {
+        foreach ($this->matcher->select($selector) as $node) {
             $this->element($node)?->set($name, $value);
 
             self::describe($node, strtolower($name), $value);
@@ -161,37 +160,11 @@ class Document
     }
 
     /**
-     * Nodes a selector matches.
-     *
-     * @return list<DOMElement>
-     */
-    private function nodes(string $selector): array
-    {
-        $selector = Syntax::splitNegations($selector);
-
-        try {
-            $path = $this->selectors->toXPath($selector);
-        } catch (ExceptionInterface) {
-            return [];
-        }
-
-        $nodes = [];
-
-        foreach ($this->path->query($path, $this->path->document) ?: [] as $node) {
-            if ($node instanceof DOMElement) {
-                $nodes[] = $node;
-            }
-        }
-
-        return $nodes;
-    }
-
-    /**
      * Let selectors find a node by an attribute.
      */
     private static function describe(DOMElement $node, string $name, string $value): void
     {
-        if (preg_match('~^(?!xmlns$)[a-z_][\w.-]*$~D', $name) === 1) {
+        if (preg_match('~^(?!xmlns(?:$|:))[a-z_][\w.:-]*$~D', $name) === 1) {
             $node->setAttribute($name, $value);
         }
     }
@@ -199,7 +172,7 @@ class Document
     /**
      * Add an element and return where the next part goes.
      */
-    private function open(DOMNode $current, string $tag, string $name): DOMNode
+    private function open(DOMDocument $document, DOMNode $current, string $tag, string $name): DOMNode
     {
         $ends = in_array($name, self::BLOCKS, true) ? ['p'] : self::ENDS[$name] ?? [];
 
@@ -208,7 +181,7 @@ class Document
         }
 
         $element = new Element($name, $tag, $current instanceof DOMElement ? $this->element($current) : null);
-        $node = $this->path->document->createElement($name);
+        $node = $document->createElement($name);
 
         foreach ($element->attributes() as $attribute => $value) {
             self::describe($node, (string) $attribute, $value);
@@ -218,6 +191,7 @@ class Document
         $current->appendChild($node);
 
         $this->parts[] = $element;
+        $this->nodes[] = $node;
 
         return in_array($name, self::VOID, true) ? $current : $node;
     }
