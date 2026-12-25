@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Breakpoint\View\Components;
 
-use Bjnstnkvc\Mjml\View\Component;
-use Illuminate\Contracts\View\View;
-use Override;
+use Bjnstnkvc\Mjml\View\HeadComponent;
 
-class Breakpoint extends Component
+class Breakpoint extends HeadComponent
 {
     /**
      * Create a new component instance.
@@ -19,15 +17,6 @@ class Breakpoint extends Component
         public readonly ?string $width = null,
     ) {
         //
-    }
-
-    /**
-     * Get the view that represents the component.
-     */
-    #[Override]
-    public function render(): View
-    {
-        return $this->view('mjml::breakpoint');
     }
 
     /**

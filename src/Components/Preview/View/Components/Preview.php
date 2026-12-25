@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Preview\View\Components;
 
-use Bjnstnkvc\Mjml\View\Component;
+use Bjnstnkvc\Mjml\View\HeadComponent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
 use Override;
 
-class Preview extends Component
+class Preview extends HeadComponent
 {
     /**
      * Get the view that represents the component.

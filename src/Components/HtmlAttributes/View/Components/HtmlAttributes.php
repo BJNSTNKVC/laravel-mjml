@@ -4,22 +4,11 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\HtmlAttributes\View\Components;
 
-use Bjnstnkvc\Mjml\View\Component;
-use Illuminate\Contracts\View\View;
+use Bjnstnkvc\Mjml\View\HeadComponent;
 use Illuminate\Support\Collection;
-use Override;
 
-class HtmlAttributes extends Component
+class HtmlAttributes extends HeadComponent
 {
-    /**
-     * Get the view that represents the component.
-     */
-    #[Override]
-    public function render(): View
-    {
-        return $this->view('mjml::html-attributes');
-    }
-
     /**
      * Selectors directly inside the component that have a path.
      *

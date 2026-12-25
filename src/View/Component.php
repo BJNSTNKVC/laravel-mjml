@@ -125,10 +125,10 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Get the view that represents the component.
+     * Get the view or markup that represents the component.
      */
     #[Override]
-    abstract public function render(): View;
+    abstract public function render(): View|Htmlable;
 
     /**
      * Take the attributes Blade passes on in an attribute bag.
@@ -283,7 +283,13 @@ abstract class Component extends BladeComponent implements Htmlable
      */
     public function toHtml(): string
     {
-        return $this->render()
+        $view = $this->render();
+
+        if (! $view instanceof View) {
+            return $view->toHtml();
+        }
+
+        return $view
             ->with([...$this->viewData, ...$this->data(), 'children' => $this->children])
             ->render();
     }
@@ -439,6 +445,14 @@ abstract class Component extends BladeComponent implements Htmlable
     protected function child(string $tag): ?self
     {
         return Arr::first($this->children, fn (self $component): bool => $component->componentName === $tag);
+    }
+
+    /**
+     * Contents without the spaces around them.
+     */
+    protected function content(): string
+    {
+        return trim($this->slot());
     }
 
     /**
