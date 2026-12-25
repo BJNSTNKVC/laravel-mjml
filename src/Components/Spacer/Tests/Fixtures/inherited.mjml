@@ -1,0 +1,18 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all padding="10px" />
+            <mj-spacer container-background-color="#ffffff" height="40px" />
+            <mj-class name="small" height="8px" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-spacer />
+                <mj-spacer mj-class="small" />
+                <mj-spacer mj-class="small" height="12px" padding-top="0" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
