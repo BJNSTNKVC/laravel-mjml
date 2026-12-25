@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Body\View\Components;
 
+use Bjnstnkvc\Mjml\Components\Head\View\Components\Head;
+use Bjnstnkvc\Mjml\Components\Mjml\View\Components\Mjml;
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
@@ -36,8 +38,14 @@ class Body extends BodyComponent
     #[Override]
     public function render(): View
     {
+        // The title and preview of an email may hold a body by mistake, which would then
+        // ask for the title or preview it is a part of and never finish rendering.
+        // We will leave both of them out of any body that ended up in a head.
+        $isInHead = $this->closest(Head::class) instanceof Head;
+
         return $this->view('mjml::body', [
-            'email' => $this->parent,
+            'email' => $this->closest(Mjml::class),
+            'isInHead' => $isInHead,
         ]);
     }
 

@@ -296,6 +296,25 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * Closest component of a class around this one.
+     *
+     * @template TComponent of Component
+     *
+     * @param  class-string<TComponent>  $class
+     * @return TComponent|null
+     */
+    protected function closest(string $class): ?self
+    {
+        $component = $this->parent;
+
+        while ($component instanceof self && ! $component instanceof $class) {
+            $component = $component->parent;
+        }
+
+        return $component;
+    }
+
+    /**
      * Contents without the spaces around them.
      */
     protected function content(): string
