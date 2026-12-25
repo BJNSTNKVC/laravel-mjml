@@ -16,6 +16,7 @@ use Bjnstnkvc\Mjml\Css\Inliner;
 use Bjnstnkvc\Mjml\Helpers\Attributes;
 use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Helpers\Outlook;
+use Bjnstnkvc\Mjml\View\BodyComponent;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -63,7 +64,7 @@ class Mjml extends Component
     #[Override]
     public function render(): View
     {
-        $html = $this->child('mj-body')?->toHtml() ?? '';
+        $html = $this->body()?->toHtml() ?? '';
         $body = $this->addAttributes(Outlook::minify($html));
         $breakpoint = $this->breakpoint();
 
@@ -105,6 +106,16 @@ class Mjml extends Component
     public function preview(): ?HtmlString
     {
         return $this->last(Preview::class)?->hidden();
+    }
+
+    /**
+     * Part of the email that readers see.
+     */
+    private function body(): ?BodyComponent
+    {
+        $body = $this->child('mj-body');
+
+        return $body instanceof BodyComponent ? $body : null;
     }
 
     /**
@@ -235,7 +246,7 @@ class Mjml extends Component
     {
         $queries = [];
 
-        foreach ($this->child('mj-body')?->mediaQueries() ?? [] as $class => $rule) {
+        foreach ($this->body()?->mediaQueries() ?? [] as $class => $rule) {
             $queries[$rule][] = $class;
         }
 
@@ -252,7 +263,7 @@ class Mjml extends Component
         $own = [];
         $shared = [];
 
-        foreach (self::within($this->child('mj-body')) as $component) {
+        foreach (self::within($this->body()) as $component) {
             $own[] = $component->componentHeadStyle($breakpoint);
             $shared[$component->componentName] ??= $component->headStyle($breakpoint);
         }
@@ -294,13 +305,13 @@ class Mjml extends Component
     }
 
     /**
-     * A component and every one inside it, outermost first.
+     * A body component and every one inside it, outermost first.
      *
-     * @return list<Component>
+     * @return list<BodyComponent>
      */
     private static function within(?Component $component): array
     {
-        if (! $component instanceof Component) {
+        if (! $component instanceof BodyComponent) {
             return [];
         }
 

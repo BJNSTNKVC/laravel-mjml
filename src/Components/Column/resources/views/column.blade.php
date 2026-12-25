@@ -1,4 +1,4 @@
-@use('Illuminate\Support\HtmlString')
+@use('Bjnstnkvc\Mjml\View\BodyComponent')
 @php($padded = isset($padding) || isset($paddingBottom) || isset($paddingLeft) || isset($paddingRight) || isset($paddingTop))
 @php($table = [
     'background-color' => $backgroundColor,
@@ -70,7 +70,7 @@
     >
         <tbody>
             @foreach($slot->parts() as $part)
-                @if($part instanceof HtmlString || $part->isRaw())
+                @if(! $part instanceof BodyComponent || $part->isRaw())
                     {{ $part }}
                 @else
                     <tr>

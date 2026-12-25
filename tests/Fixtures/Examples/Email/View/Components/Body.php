@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
-use Bjnstnkvc\Mjml\View\Component;
+use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;
 
-class Body extends Component
+class Body extends BodyComponent
 {
     /**
      * Create a new component instance.

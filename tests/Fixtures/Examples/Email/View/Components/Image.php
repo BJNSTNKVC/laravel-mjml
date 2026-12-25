@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
 use Bjnstnkvc\Mjml\Helpers\Breakpoint;
-use Bjnstnkvc\Mjml\View\Component;
+use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;
 
-class Image extends Component
+class Image extends BodyComponent
 {
     /**
      * Create a new component instance.

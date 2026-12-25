@@ -132,9 +132,19 @@ public function render(): View
 }
 ```
 
-Components that go in the head extend `Bjnstnkvc\Mjml\View\HeadComponent`, which renders nothing, so they need neither
-a view nor a `render()`. `<x-mjml>` and the other components read what they hold instead. `content()` returns what is
-written inside one:
+Which class a component extends, both in `Bjnstnkvc\Mjml\View`, depends on where it goes:
+
+| Class           | Components                | What it means for them                                                |
+|-----------------|---------------------------|-----------------------------------------------------------------------|
+| `BodyComponent` | Those that take up space  | They render a view and can use everything under [Sizes](#sizes).      |
+| `HeadComponent` | Those that only hold data | They render nothing and have no width, padding or styles for Outlook. |
+
+Both extend `Component`, which has what every component needs: its attributes, its contents and its place in the email.
+Only `<x-mjml>` and `<x-mj-head>` extend that one directly. `<x-mj-raw>` is a `BodyComponent`, though it can go in the
+head too.
+
+A `HeadComponent` needs neither a view nor a `render()`. `<x-mjml>` and the other components read what it holds instead.
+`content()` returns what is written inside one:
 
 ```php
 class Title extends HeadComponent
@@ -154,15 +164,14 @@ returns nothing from `toHtml()`, as its markup goes in the body.
 ### Sizes
 
 Blade renders the inside of a component before the component itself, so a column can't ask how many columns there are, or
-an image how wide its column is. Component classes therefore extend `Bjnstnkvc\Mjml\View\Component`, which puts a
-placeholder in the email instead. Once all of `<x-mjml>` is known, the views are rendered from the outside in, and each
-component can use:
+an image how wide its column is. Every component therefore puts a placeholder in the email instead. Once all of
+`<x-mjml>` is known, the views are rendered from the outside in, and each `BodyComponent` can use:
 
 | Member             | Description                                                                              |
 |--------------------|------------------------------------------------------------------------------------------|
 | `containerWidth()` | Width the parent leaves for the component, in pixels. 600 when nothing sets one.         |
 | `innerWidth()`     | Width left for its children. Override it in components that set a width or have padding. |
-| `siblings()`       | Number of components sharing the parent, itself included and raw ones left out.          |
+| `siblings()`       | Number of components sharing the parent, without raw ones and those of the head.         |
 | `$parent`          | Component it is in, or `null`.                                                           |
 | `$children`        | Components directly inside it, also available in the view.                               |
 | `child('mj-head')` | First of those with a tag, or `null`.                                                    |
@@ -219,8 +228,9 @@ The rules several components share are in `Bjnstnkvc\Mjml\Helpers`:
 Use these in `render()`, in the view or in methods called from it. They aren't known in the constructor yet.
 
 `{{ $slot }}` renders the children where they were written, along with any markup between them. To put markup around
-each child, loop over `$slot->parts()`, which also has the markup between them as an `HtmlString`. Print that and the
-children whose `isRaw()` is `true` as they are, as MJML does.
+each child, loop over `$slot->parts()`, which also has the markup between them as an `HtmlString`. Only put it around a
+`BodyComponent` whose `isRaw()` is `false`, and print everything else as it is. That includes components of the head
+someone put in the wrong place, which are reported but must not break the email.
 
 Components that only take other components use the `Bjnstnkvc\Mjml\Concerns\LeavesOutText` trait. It drops the text
 and tags written directly inside them and keeps HTML comments, as MJML does.

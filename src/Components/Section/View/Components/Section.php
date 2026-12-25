@@ -6,11 +6,11 @@ namespace Bjnstnkvc\Mjml\Components\Section\View\Components;
 
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
 use Bjnstnkvc\Mjml\Helpers\BackgroundPosition;
-use Bjnstnkvc\Mjml\View\Component;
+use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;
 
-class Section extends Component
+class Section extends BodyComponent
 {
     use LeavesOutText;
 

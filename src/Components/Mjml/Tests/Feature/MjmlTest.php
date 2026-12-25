@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Mjml\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -129,6 +130,19 @@ class MjmlTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('misplaced')]
+    public function it_renders_an_email_with_components_of_the_head_in_its_body(string $contents): void
+    {
+        Log::shouldReceive('warning')->once();
+
+        $html = $this->html("<x-mjml><x-mj-body>{$contents}<x-mj-section><x-mj-column><x-mj-image /></x-mj-column></x-mj-section></x-mj-body></x-mjml>");
+
+        $this->assertStringContainsString('.mj-column-per-100 { width:100% !important;', $html);
+        $this->assertStringContainsString('table.mj-full-width-mobile', $html);
+        $this->assertStringContainsString('<img width="600">', $html);
+    }
+
+    #[Test]
     public function it_leaves_out_everything_outside_the_head_and_body(): void
     {
         $this->assertSame(
@@ -188,6 +202,20 @@ class MjmlTest extends TestCase
             'contents outside the head and body' => ['outside'],
             'fonts used in the body' => ['fonts'],
             'markup for classic Outlook' => ['outlook'],
+        ];
+    }
+
+    /**
+     * Components of the head, written in the body.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function misplaced(): array
+    {
+        return [
+            'without markup' => ['<x-mj-title>Lorem ipsum</x-mj-title>'],
+            'with components of its own' => ['<x-mj-attributes><x-mj-text /></x-mj-attributes>'],
+            'head' => ['<x-mj-head><x-mj-title>Lorem ipsum</x-mj-title></x-mj-head>'],
         ];
     }
 

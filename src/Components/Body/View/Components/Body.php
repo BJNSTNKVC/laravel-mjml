@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Body\View\Components;
 
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
-use Bjnstnkvc\Mjml\View\Component;
+use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;
 
-class Body extends Component
+class Body extends BodyComponent
 {
     use LeavesOutText;
 

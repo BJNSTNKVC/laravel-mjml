@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
-use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Helpers\Attributes;
-use Bjnstnkvc\Mjml\Helpers\Shorthand;
 use Bjnstnkvc\Mjml\Validation\Location;
 use Closure;
 use Illuminate\Contracts\Support\Htmlable;
@@ -20,11 +18,6 @@ use Override;
 
 abstract class Component extends BladeComponent implements Htmlable
 {
-    /**
-     * Width of an email that doesn't set one, in pixels.
-     */
-    private const int EMAIL_WIDTH = 600;
-
     /**
      * Component this one is in.
      */
@@ -295,151 +288,6 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Width the parent leaves for this component, in pixels.
-     */
-    public function containerWidth(): float
-    {
-        return $this->parent?->innerWidth() ?? self::EMAIL_WIDTH;
-    }
-
-    /**
-     * Width this component leaves for its children, in pixels.
-     */
-    public function innerWidth(): float
-    {
-        return $this->containerWidth();
-    }
-
-    /**
-     * Width left by the padding and border, in whole pixels.
-     */
-    public function boxWidth(): int
-    {
-        return (int) $this->containerWidth() - $this->spacing();
-    }
-
-    /**
-     * Width of the left and right padding and border, in pixels.
-     */
-    public function spacing(): int
-    {
-        $padding = $this->paddingSize(Side::Left) + $this->paddingSize(Side::Right);
-        $border = $this->borderSize(Side::Left) + $this->borderSize(Side::Right);
-
-        return $padding + $border;
-    }
-
-    /**
-     * Padding on one side, in pixels.
-     */
-    public function paddingSize(Side $side, string $attribute = 'padding'): int
-    {
-        $padding = $this->value("{$attribute}-{$side->value}");
-
-        if ($padding !== '') {
-            return (int) $padding;
-        }
-
-        return Shorthand::side($this->value($attribute), $side);
-    }
-
-    /**
-     * Border on one side, in pixels.
-     */
-    public function borderSize(Side $side, string $attribute = 'border'): int
-    {
-        $border = $this->value("{$attribute}-{$side->value}");
-
-        if ($border !== '') {
-            return Shorthand::border($border);
-        }
-
-        return Shorthand::border($this->value($attribute));
-    }
-
-    /**
-     * Number of components sharing the parent, this one included.
-     */
-    public function siblings(): int
-    {
-        return Collection::make($this->parent->children ?? [$this])
-            ->reject(fn (self $sibling): bool => $sibling->isRaw())
-            ->count();
-    }
-
-    /**
-     * Join CSS declarations, leaving out those without a value.
-     *
-     * @param  array<string, string|null>  $styles
-     */
-    public function styles(array $styles): string
-    {
-        $declarations = [];
-
-        foreach ($styles as $property => $value) {
-            if ($value !== null) {
-                $declarations[] = "{$property}: {$value};";
-            }
-        }
-
-        return implode(' ', $declarations);
-    }
-
-    /**
-     * CSS classes for the Outlook markup around this component.
-     */
-    public function outlookClass(): string
-    {
-        return (string) preg_replace('~\S+~', '$0-outlook', $this->value('css-class'));
-    }
-
-    /**
-     * Styles for the Outlook cell around this component.
-     *
-     * @return array<string, string|null>
-     */
-    public function outlookStyles(): array
-    {
-        return [];
-    }
-
-    /**
-     * Media queries of this component and its children, by class.
-     *
-     * @return array<string, string>
-     */
-    public function mediaQueries(): array
-    {
-        return Collection::make($this->children)
-            ->flatMap(fn (self $child): array => $child->mediaQueries())
-            ->all();
-    }
-
-    /**
-     * Styles every component with this tag adds to the head.
-     */
-    public function headStyle(string $breakpoint): ?string
-    {
-        return null;
-    }
-
-    /**
-     * Styles only this component adds to the head.
-     */
-    public function componentHeadStyle(string $breakpoint): ?string
-    {
-        return null;
-    }
-
-    /**
-     * Whether siblings ignore this component when sharing the width.
-     */
-    public function isRaw(): bool
-    {
-        return false;
-    }
-
-    /**
      * First component with a tag directly inside this one.
      */
     protected function child(string $tag): ?self
@@ -513,16 +361,6 @@ abstract class Component extends BladeComponent implements Htmlable
         }
 
         return $this->classes() ?? $this->parent->outerClasses();
-    }
-
-    /**
-     * Value of an attribute.
-     */
-    private function value(string $attribute): string
-    {
-        $value = $this->{Str::camel($attribute)} ?? '';
-
-        return is_string($value) ? $value : '';
     }
 
     /**
