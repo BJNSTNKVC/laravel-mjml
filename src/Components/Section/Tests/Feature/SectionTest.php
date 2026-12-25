@@ -41,6 +41,17 @@ class SectionTest extends TestCase
     }
 
     #[Test]
+    public function it_renders_as_if_components_of_the_head_were_not_there(): void
+    {
+        $columns = '<x-mj-column /><x-mj-column />';
+
+        $this->assertSame(
+            $this->email("<x-mj-section>{$columns}</x-mj-section>"),
+            $this->email("<x-mj-section>{$columns}<x-mj-font name=\"Lato\" href=\"https://example.com\" /></x-mj-section>"),
+        );
+    }
+
+    #[Test]
     public function it_leaves_out_attributes_mjml_does_not_have(): void
     {
         $this->assertSame(

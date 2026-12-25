@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Text\View\Components;
 
-use Bjnstnkvc\Mjml\View\Component;
+use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;
 
-class Text extends Component
+class Text extends BodyComponent
 {
     /**
      * Create a new component instance.

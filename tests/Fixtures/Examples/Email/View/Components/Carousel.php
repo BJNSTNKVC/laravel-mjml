@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
 use Bjnstnkvc\Mjml\Helpers\Breakpoint;
-use Bjnstnkvc\Mjml\View\Component;
-use Illuminate\Support\HtmlString;
+use Bjnstnkvc\Mjml\View\BodyComponent;
+use Illuminate\Contracts\View\View;
 use Override;
 
-class Carousel extends Component
+class Carousel extends BodyComponent
 {
     /**
      * Create a new component instance.
@@ -23,12 +23,12 @@ class Carousel extends Component
     }
 
     /**
-     * Get the markup that represents the component.
+     * Get the view that represents the component.
      */
     #[Override]
-    public function render(): HtmlString
+    public function render(): View
     {
-        return new HtmlString;
+        return $this->view('mjml::carousel');
     }
 
     /**

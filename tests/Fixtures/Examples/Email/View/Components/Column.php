@@ -6,11 +6,11 @@ namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
 use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Helpers\Size;
-use Bjnstnkvc\Mjml\View\Component;
+use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;
 
-class Column extends Component
+class Column extends BodyComponent
 {
     /**
      * Create a new component instance.

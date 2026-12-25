@@ -52,6 +52,15 @@ class ColumnTest extends TestCase
     }
 
     #[Test]
+    public function it_puts_no_cell_around_components_of_the_head(): void
+    {
+        $this->assertSame(
+            $this->email('<x-mj-column />'),
+            $this->email('<x-mj-column><x-mj-title>Lorem ipsum</x-mj-title></x-mj-column>'),
+        );
+    }
+
+    #[Test]
     public function it_leaves_out_attributes_mjml_does_not_have(): void
     {
         $this->assertSame(
