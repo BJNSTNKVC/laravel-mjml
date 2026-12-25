@@ -3,6 +3,12 @@
 The Spacer component adds vertical space that is the same in every email client, where margins and empty lines have a
 different height in each.
 
+| Desktop                                                                                | Phone                                                     |
+|----------------------------------------------------------------------------------------|-----------------------------------------------------------|
+| ![Text with a small and a large space, both with a color, desktop](images/desktop.png) | ![The same spaces, just as high, phone](images/phone.png) |
+
+The spaces only have a color here to show where they are.
+
 ## Usage
 
 Put it between two other components in a [Column](../../Column/docs/README.md) component:
