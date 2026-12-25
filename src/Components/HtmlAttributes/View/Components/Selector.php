@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\HtmlAttributes\View\Components;
 
-use Bjnstnkvc\Mjml\View\Component;
-use Illuminate\Contracts\View\View;
+use Bjnstnkvc\Mjml\View\HeadComponent;
 use Illuminate\Support\Collection;
-use Override;
 
-class Selector extends Component
+class Selector extends HeadComponent
 {
     /**
      * Create a new component instance.
@@ -20,15 +18,6 @@ class Selector extends Component
         public readonly ?string $path = null,
     ) {
         //
-    }
-
-    /**
-     * Get the view that represents the component.
-     */
-    #[Override]
-    public function render(): View
-    {
-        return $this->view('mjml::selector');
     }
 
     /**

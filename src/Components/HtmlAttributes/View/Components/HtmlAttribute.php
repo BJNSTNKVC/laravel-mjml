@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\HtmlAttributes\View\Components;
 
 use Bjnstnkvc\Mjml\Helpers\Attributes;
-use Bjnstnkvc\Mjml\View\Component;
-use Illuminate\Contracts\View\View;
-use Override;
+use Bjnstnkvc\Mjml\View\HeadComponent;
 
-class HtmlAttribute extends Component
+class HtmlAttribute extends HeadComponent
 {
     /**
      * Create a new component instance.
@@ -23,31 +21,13 @@ class HtmlAttribute extends Component
     }
 
     /**
-     * Get the view that represents the component.
-     */
-    #[Override]
-    public function render(): View
-    {
-        return $this->view('mjml::html-attribute');
-    }
-
-    /**
-     * Render nothing in the place the value was written.
-     */
-    #[Override]
-    public function toHtml(): string
-    {
-        return '';
-    }
-
-    /**
      * Value of the attribute, without entities.
      */
     public function text(): string
     {
-        $html = trim(parent::toHtml());
+        $content = $this->content();
 
-        return Attributes::decode($html);
+        return Attributes::decode($content);
     }
 
     /**

@@ -132,6 +132,25 @@ public function render(): View
 }
 ```
 
+Components that go in the head extend `Bjnstnkvc\Mjml\View\HeadComponent`, which renders nothing, so they need neither
+a view nor a `render()`. `<x-mjml>` and the other components read what they hold instead. `content()` returns what is
+written inside one:
+
+```php
+class Title extends HeadComponent
+{
+    public function text(): string
+    {
+        $content = $this->content();
+
+        return Attributes::decode($content);
+    }
+}
+```
+
+One that does have markup adds a view and overrides `render()` like any other component. `<x-mj-preview>` does, and also
+returns nothing from `toHtml()`, as its markup goes in the body.
+
 ### Sizes
 
 Blade renders the inside of a component before the component itself, so a column can't ask how many columns there are, or

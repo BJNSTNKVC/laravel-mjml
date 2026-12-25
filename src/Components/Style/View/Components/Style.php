@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Style\View\Components;
 
-use Bjnstnkvc\Mjml\View\Component;
-use Illuminate\Contracts\View\View;
-use Override;
+use Bjnstnkvc\Mjml\View\HeadComponent;
 
-class Style extends Component
+class Style extends HeadComponent
 {
     /**
      * Create a new component instance.
@@ -22,29 +20,11 @@ class Style extends Component
     }
 
     /**
-     * Get the view that represents the component.
-     */
-    #[Override]
-    public function render(): View
-    {
-        return $this->view('mjml::style');
-    }
-
-    /**
-     * Render nothing in the place the CSS was written.
-     */
-    #[Override]
-    public function toHtml(): string
-    {
-        return '';
-    }
-
-    /**
      * CSS of the component.
      */
     public function css(): string
     {
-        return trim(parent::toHtml());
+        return $this->content();
     }
 
     /**

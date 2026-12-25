@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Font\View\Components;
 
-use Bjnstnkvc\Mjml\View\Component;
-use Illuminate\Contracts\View\View;
-use Override;
+use Bjnstnkvc\Mjml\View\HeadComponent;
 
-class Font extends Component
+class Font extends HeadComponent
 {
     /**
      * Create a new component instance.
@@ -21,15 +19,6 @@ class Font extends Component
         public readonly ?string $href = null,
     ) {
         //
-    }
-
-    /**
-     * Get the view that represents the component.
-     */
-    #[Override]
-    public function render(): View
-    {
-        return $this->view('mjml::font');
     }
 
     /**
