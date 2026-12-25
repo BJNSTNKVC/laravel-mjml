@@ -1,11 +1,12 @@
-@php($title = $email->title())
+@php($title = $isInHead ? '' : $email->title())
+@php($preview = $isInHead ? null : $email->preview())
 
 <body
     @isset($id) id="{{ $id }}" @endisset
     @isset($cssClass) class="{{ $cssClass }}" @endisset
     style="word-spacing: normal;@isset($backgroundColor) background-color: {{ $backgroundColor }};@endisset"
 >
-    {{ $email->preview() }}
+    {{ $preview }}
     <div
         @if($title !== '') aria-label="{{ $title }}" @endif
         lang="{{ $email->lang }}"

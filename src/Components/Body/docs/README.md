@@ -85,7 +85,11 @@ switch it off.
 
 ## More than one
 
-Only the first `<x-mj-body>` of an email counts, and any other is left out. Without one, the email is empty.
+Only the first `<x-mj-body>` directly inside `<x-mjml>` counts, and any other next to it is left out. Without one, the
+email is empty.
+
+A body inside another component is a [mistake](../../../../docs/finding-mistakes.md), but the email still renders. As in
+MJML, that body stays where it was written, `<body>` tag included.
 
 ## Differences from MJML
 
