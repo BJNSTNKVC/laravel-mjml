@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Divider\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class DividerTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_renders_a_line(): void
     {
@@ -94,6 +97,13 @@ class DividerTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_leaves_out_what_is_written_inside(): void
     {
         $this->assertSame(
@@ -141,6 +151,23 @@ class DividerTest extends TestCase
             'left' => ['left', '0px'],
             'center' => ['center', '0px auto'],
             'right' => ['right', '0px 0px 0px auto'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute' => ['attributes'],
+            'columns that take up part of the email' => ['columns'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'text inside' => ['contents'],
         ];
     }
 

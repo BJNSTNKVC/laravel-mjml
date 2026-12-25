@@ -1,0 +1,25 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-divider
+                    align="left"
+                    border-color="#f00"
+                    border-style="dashed"
+                    border-width="1px"
+                    container-background-color="#0f0"
+                    css-class="line wide"
+                    padding="5px 10px 15px 20px"
+                    padding-bottom="1px"
+                    padding-left="2px"
+                    padding-right="3px"
+                    padding-top="4px"
+                    width="50%"
+                />
+                <mj-divider align="right" width="200px" />
+                <mj-divider align="center" padding="0" width="25%" />
+                <mj-divider padding="5%" width="800px" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

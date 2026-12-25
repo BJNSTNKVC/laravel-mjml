@@ -1,0 +1,15 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-divider css-class="everywhere" border-style="dotted" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-divider />
+                <mj-divider css-class="" border-style="" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
