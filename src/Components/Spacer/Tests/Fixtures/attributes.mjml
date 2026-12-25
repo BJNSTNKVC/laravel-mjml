@@ -1,0 +1,20 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-spacer
+                    container-background-color="#f00"
+                    css-class="gap wide"
+                    height="50px"
+                    padding="5px 10px 15px 20px"
+                    padding-bottom="1px"
+                    padding-left="2px"
+                    padding-right="3px"
+                    padding-top="4px"
+                />
+                <mj-spacer height="10%" padding="0" />
+                <mj-spacer height="0" padding="5%" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
