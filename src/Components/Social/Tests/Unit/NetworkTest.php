@@ -41,7 +41,7 @@ class NetworkTest extends TestCase
     #[DataProvider('links')]
     public function it_shares_an_address(Network $network, string $expected): void
     {
-        $this->assertSame($expected, $network->shareUrl('https://example.com'));
+        $this->assertSame($expected, $network->share('https://example.com'));
     }
 
     /**

@@ -14,7 +14,7 @@ class IconController
      */
     public function __invoke(string $icon): BinaryFileResponse
     {
-        return response()->file(Network::PACKAGE_FOLDER."/{$icon}.png", [
+        return new BinaryFileResponse(Network::PACKAGE_FOLDER."/{$icon}.png", headers: [
             'Cache-Control' => 'public, max-age=2592000',
         ]);
     }
