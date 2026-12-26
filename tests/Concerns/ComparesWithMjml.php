@@ -20,7 +20,7 @@ trait ComparesWithMjml
 
         $this->assertSameMarkup(
             (string) file_get_contents($official),
-            Blade::render($this->components((string) file_get_contents($fixture)), deleteCachedView: true),
+            Blade::render((string) file_get_contents($fixture), deleteCachedView: true),
         );
     }
 
@@ -30,13 +30,5 @@ trait ComparesWithMjml
     protected function assertSameMarkup(string $expected, string $actual): void
     {
         $this->assertSame(Markup::normalize($expected), Markup::normalize($actual));
-    }
-
-    /**
-     * Turn MJML tags into the package's components.
-     */
-    private function components(string $mjml): string
-    {
-        return (string) preg_replace('~<(/?)(?=mjml\b|mj-)~', '<$1x-', $mjml);
     }
 }

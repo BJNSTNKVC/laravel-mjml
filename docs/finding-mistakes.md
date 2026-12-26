@@ -5,22 +5,24 @@ someone's inbox. The package checks every email while it renders and reports wha
 
 ## What is checked
 
-| Mistake                       | Example                                            |
-|-------------------------------|----------------------------------------------------|
-| Attribute that doesn't exist  | `pading` on `<x-mj-section>`                       |
-| Component in the wrong place  | `<x-mj-text>` directly in `<x-mj-section>`         |
-| HTML tag that is left out     | `<p>`, or `<mj-text>` without `x-`, in a section   |
-| Email without a body          | `<x-mjml>` without `<x-mj-body>`                   |
-| Component outside of an email | `<x-mj-section>` sent without `<x-mjml>` around it |
+| Mistake                       | Example                                        |
+|-------------------------------|------------------------------------------------|
+| Attribute that doesn't exist  | `pading` on `<mj-section>`                     |
+| Component in the wrong place  | `<mj-text>` directly in `<mj-section>`         |
+| HTML tag that is left out     | `<p>` directly in `<mj-section>`               |
+| Email without a body          | `<mjml>` without `<mj-body>`                   |
+| Component outside of an email | `<mj-section>` sent without `<mjml>` around it |
 
 The last one is found when Laravel sends the email. The others are found whenever it renders, previews and tests
 included.
 
-`<x-mj-all>` and `<x-mj-class>` take the attributes of every component, so theirs aren't checked, as in MJML. Neither is
+`<mj-all>` and `<mj-class>` take the attributes of every component, so theirs aren't checked, as in MJML. Neither is
 a name in `mj-class` that no class has.
 
-Values aren't checked, so `width="wide"` isn't reported. A misspelled component, such as `<x-mj-txt>`, is an error in
+Values aren't checked, so `width="wide"` isn't reported. A misspelled component, such as `<mj-txt>`, is an error in
 Blade itself.
+
+With [MJML's own tags](writing-emails.md#tags) turned off, those without `x-` count as HTML tags that are left out.
 
 ## Reports
 

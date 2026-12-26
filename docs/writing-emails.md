@@ -4,18 +4,45 @@ The components are Blade components, so everything Blade offers works between th
 whole email is known, so columns made in a loop, sections behind a condition and parts kept in files of their own lay
 out exactly as if they were written by hand.
 
+## Tags
+
+The components go by the tags MJML gives them, so an email from its documentation or editor works in a view as it is.
+Only `<mj-include>` has no component, as [`@include`](#partials) takes its place. With the `x-` of other Blade components
+in front they do exactly the same, and one email can use both:
+
+```blade
+<mj-text>Hello {{ $name }},</mj-text>
+<x-mj-text>Lorem ipsum dolor sit amet.</x-mj-text>
+```
+
+These work in every view of the app. To show them as text on a page, with an example of MJML for instance, put them in
+`@verbatim`. Those in Blade comments, in PHP and between `{{ }}` or `{!! !!}` are left alone too.
+
+If another package in the app already renders MJML from views, it needs to find these tags as they were written. Turn
+them off in `.env`, and only the ones with `x-` belong to this package:
+
+```
+MJML_TAGS=false
+```
+
+Views that were compiled before keep the old setting, so clear them after changing it:
+
+```bash
+php artisan view:clear
+```
+
 ## Loops
 
 Columns made in a loop share their section like written ones:
 
 ```blade
-<x-mj-section>
+<mj-section>
     @foreach($products as $product)
-        <x-mj-column>
-            <x-mj-text>{{ $product->name }}</x-mj-text>
-        </x-mj-column>
+        <mj-column>
+            <mj-text>{{ $product->name }}</mj-text>
+        </mj-column>
     @endforeach
-</x-mj-section>
+</mj-section>
 ```
 
 With three products, each column takes a third of the width, and with four, a quarter. `$loop` and `@each` work as
@@ -26,16 +53,16 @@ anywhere else.
 A component behind a condition that isn't met is left out, and the ones around it share the width without it:
 
 ```blade
-<x-mj-section>
-    <x-mj-column>
-        <x-mj-text>Total: {{ $order->total }}</x-mj-text>
-    </x-mj-column>
+<mj-section>
+    <mj-column>
+        <mj-text>Total: {{ $order->total }}</mj-text>
+    </mj-column>
     @if($order->discount)
-        <x-mj-column>
-            <x-mj-text>You saved {{ $order->discount }}</x-mj-text>
-        </x-mj-column>
+        <mj-column>
+            <mj-text>You saved {{ $order->discount }}</mj-text>
+        </mj-column>
     @endif
-</x-mj-section>
+</mj-section>
 ```
 
 ## Partials
@@ -44,20 +71,20 @@ Put the parts several emails share, such as a footer, in a view of their own:
 
 ```blade
 {{-- resources/views/mail/partials/footer.blade.php --}}
-<x-mj-section>
-    <x-mj-column>
-        <x-mj-text align="center" font-size="11px">123 Main Street</x-mj-text>
-    </x-mj-column>
-</x-mj-section>
+<mj-section>
+    <mj-column>
+        <mj-text align="center" font-size="11px">123 Main Street</mj-text>
+    </mj-column>
+</mj-section>
 ```
 
 Then include it wherever it belongs:
 
 ```blade
-<x-mj-body>
+<mj-body>
     ...
     @include('mail.partials.footer')
-</x-mj-body>
+</mj-body>
 ```
 
 `@include` takes the place of MJML's `<mj-include>`.
@@ -71,21 +98,21 @@ with `{{ $attributes }}`, and give them defaults with `merge`:
 {{-- resources/views/components/mail/product.blade.php --}}
 @props(['product'])
 
-<x-mj-column {{ $attributes->merge(['background-color' => '#f4f4f4']) }}>
-    <x-mj-text>{{ $product->name }}</x-mj-text>
-</x-mj-column>
+<mj-column {{ $attributes->merge(['background-color' => '#f4f4f4']) }}>
+    <mj-text>{{ $product->name }}</mj-text>
+</mj-column>
 ```
 
 ```blade
-<x-mj-section>
+<mj-section>
     @foreach($products as $product)
         <x-mail.product :product="$product" padding-left="10px" />
     @endforeach
-</x-mj-section>
+</mj-section>
 ```
 
 An attribute written on a component wins over one passed on to it, and both win over the defaults in
-[`<x-mj-attributes>`](../src/Components/Attributes/docs/README.md).
+[`<mj-attributes>`](../src/Components/Attributes/docs/README.md).
 
 As it does for every class component, Laravel also gives the components inside yours the attributes left out of
 `@props`, even without `{{ $attributes }}`. A component that has one of them takes it, and the components inside that
@@ -93,23 +120,23 @@ one no longer receive it. Declare the attributes meant for your component alone 
 
 ## Layouts
 
-Every email starts with `<x-mjml>`, so what all of them share can go in a layout component:
+Every email starts with `<mjml>`, so what all of them share can go in a layout component:
 
 ```blade
 {{-- resources/views/components/mail/layout.blade.php --}}
-<x-mjml {{ $attributes->merge(['lang' => 'en']) }}>
-    <x-mj-body>
+<mjml {{ $attributes->merge(['lang' => 'en']) }}>
+    <mj-body>
         {{ $slot }}
         @include('mail.partials.footer')
-    </x-mj-body>
-</x-mjml>
+    </mj-body>
+</mjml>
 ```
 
 ```blade
 <x-mail.layout>
-    <x-mj-section>
+    <mj-section>
         ...
-    </x-mj-section>
+    </mj-section>
 </x-mail.layout>
 ```
 
@@ -117,6 +144,6 @@ A layout the email extends with `@extends`, and fills with `@section`, works the
 
 ## Rendering
 
-Components only render inside `<x-mjml>`, as their widths depend on the whole email, so a partial rendered on its own
+Components only render inside `<mjml>`, as their widths depend on the whole email, so a partial rendered on its own
 gives placeholders instead. The package [reports](finding-mistakes.md) those when the email is sent. For the same reason, their output can't be cached or reused in another email: render the
 components again for each one.

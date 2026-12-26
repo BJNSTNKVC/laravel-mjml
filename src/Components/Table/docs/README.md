@@ -12,8 +12,8 @@ spacing and width in every email client. The rows are plain HTML.
 Put it in a [Column](../../Column/docs/README.md) component, with the rows in it:
 
 ```blade
-<x-mj-column>
-    <x-mj-table cellpadding="10" color="#1d3557" font-size="16px">
+<mj-column>
+    <mj-table cellpadding="10" color="#1d3557" font-size="16px">
         <tr>
             <th align="left" scope="col" style="border-bottom: 2px solid #1d3557;">Item</th>
             <th align="right" scope="col" style="border-bottom: 2px solid #1d3557;">Price</th>
@@ -22,8 +22,8 @@ Put it in a [Column](../../Column/docs/README.md) component, with the rows in it
             <td>Lorem ipsum</td>
             <td align="right">$10.00</td>
         </tr>
-    </x-mj-table>
-</x-mj-column>
+    </mj-table>
+</mj-column>
 ```
 
 It renders, along with the row the column gives it:
@@ -78,14 +78,14 @@ Whatever is written inside the component goes into the email as it is, apart fro
 repeats a row:
 
 ```blade
-<x-mj-table cellpadding="10">
+<mj-table cellpadding="10">
     @foreach($order->items as $item)
         <tr>
             <td>{{ $item->name }}</td>
             <td align="right">{{ $item->price }}</td>
         </tr>
     @endforeach
-</x-mj-table>
+</mj-table>
 ```
 
 The HTML isn't checked or changed, so close every tag you open, and keep text inside the cells, as browsers move

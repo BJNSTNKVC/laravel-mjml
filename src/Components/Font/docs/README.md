@@ -8,18 +8,18 @@ it.
 Put it in the [Head](../../Head/docs/README.md), and use its name in a `font-family`:
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-font name="Raleway" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&display=swap" />
-    </x-mj-head>
-    <x-mj-body>
-        <x-mj-section>
-            <x-mj-column>
-                <x-mj-text font-family="Raleway, Arial, sans-serif">Hello John Doe!</x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-    </x-mj-body>
-</x-mjml>
+<mjml lang="en">
+    <mj-head>
+        <mj-font name="Raleway" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&display=swap" />
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text font-family="Raleway, Arial, sans-serif">Hello John Doe!</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
 ```
 
 This renders, in the `<head>` of the email:
@@ -50,7 +50,7 @@ Many email clients, Gmail among them, don't load web fonts. They show the next f
 device has, so always end it with common ones:
 
 ```blade
-<x-mj-text font-family="Raleway, Arial, sans-serif">Hello John Doe!</x-mj-text>
+<mj-text font-family="Raleway, Arial, sans-serif">Hello John Doe!</mj-text>
 ```
 
 Classic Outlook can show Times New Roman in place of a web font it tries to load. The font is therefore loaded in a
@@ -94,13 +94,13 @@ the [Attributes](../../Attributes/docs/README.md) component.
 To load a font of that list from somewhere else in one email, use its name with another address:
 
 ```blade
-<x-mj-font name="Ubuntu" href="https://example.com/fonts/ubuntu.css" />
+<mj-font name="Ubuntu" href="https://example.com/fonts/ubuntu.css" />
 ```
 
 With an empty `href`, it isn't loaded at all:
 
 ```blade
-<x-mj-font name="Ubuntu" href="" />
+<mj-font name="Ubuntu" href="" />
 ```
 
 ## More than one

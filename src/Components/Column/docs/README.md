@@ -12,19 +12,19 @@ they set their own, and stack on top of each other on phones.
 Put it in the [Section](../../Section/docs/README.md) component, with the content of the email in it:
 
 ```blade
-<x-mj-section gutter="20px">
-    <x-mj-column background-color="#f4f4f4" border-radius="8px" padding="20px">
-        <x-mj-text font-size="20px">Lorem ipsum</x-mj-text>
-        <x-mj-text line-height="1.5">Dolor sit amet, consectetur adipiscing elit...</x-mj-text>
-    </x-mj-column>
-    <x-mj-column background-color="#f4f4f4" border-radius="8px" padding="20px">
-        <x-mj-text font-size="20px">Ut enim</x-mj-text>
-        <x-mj-text line-height="1.5">Ad minim veniam, quis nostrud exercitation...</x-mj-text>
-    </x-mj-column>
-</x-mj-section>
+<mj-section gutter="20px">
+    <mj-column background-color="#f4f4f4" border-radius="8px" padding="20px">
+        <mj-text font-size="20px">Lorem ipsum</mj-text>
+        <mj-text line-height="1.5">Dolor sit amet, consectetur adipiscing elit...</mj-text>
+    </mj-column>
+    <mj-column background-color="#f4f4f4" border-radius="8px" padding="20px">
+        <mj-text font-size="20px">Ut enim</mj-text>
+        <mj-text line-height="1.5">Ad minim veniam, quis nostrud exercitation...</mj-text>
+    </mj-column>
+</mj-section>
 ```
 
-Without its markup for classic Outlook, `<x-mj-column background-color="#f4f4f4">` next to another column renders:
+Without its markup for classic Outlook, `<mj-column background-color="#f4f4f4">` next to another column renders:
 
 ```html
 <div
@@ -99,11 +99,11 @@ The padding and border of a column, and its inner border, are taken from its wid
 The `gutter` of the section puts space between its columns, without adding any before the first or after the last:
 
 ```blade
-<x-mj-section gutter="20px">
-    <x-mj-column>...</x-mj-column>
-    <x-mj-column>...</x-mj-column>
-    <x-mj-column>...</x-mj-column>
-</x-mj-section>
+<mj-section gutter="20px">
+    <mj-column>...</mj-column>
+    <mj-column>...</mj-column>
+    <mj-column>...</mj-column>
+</mj-section>
 ```
 
 Each column gives up its share of the gutters, so the row stays as wide as the section. Once the columns are stacked,
@@ -115,7 +115,7 @@ A column with a `padding` gets a table of its own around the content. The `backg
 `border-radius` then go on that table, and the `inner-` attributes style the content inside the padding:
 
 ```blade
-<x-mj-column
+<mj-column
     background-color="#f4f4f4"
     border-radius="8px"
     inner-background-color="#ffffff"
@@ -123,7 +123,7 @@ A column with a `padding` gets a table of its own around the content. The `backg
     padding="10px"
 >
     ...
-</x-mj-column>
+</mj-column>
 ```
 
 Without a padding, the `inner-` attributes aren't shown, though `inner-border` still takes from the width.

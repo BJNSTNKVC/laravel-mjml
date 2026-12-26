@@ -12,13 +12,13 @@ client, and leaves the HTML written inside it as it is.
 Put it in a [Column](../../Column/docs/README.md) component, with text or HTML in it:
 
 ```blade
-<x-mj-column>
-    <x-mj-text color="#1d3557" font-size="28px" font-weight="700">Hello John Doe!</x-mj-text>
-    <x-mj-text font-size="16px" line-height="1.6">
+<mj-column>
+    <mj-text color="#1d3557" font-size="28px" font-weight="700">Hello John Doe!</mj-text>
+    <mj-text font-size="16px" line-height="1.6">
         <p>Lorem ipsum dolor sit amet, <b>consectetur adipiscing</b> elit.</p>
         <p>Ut enim ad minim veniam, <a href="https://example.com">quis nostrud</a> exercitation.</p>
-    </x-mj-text>
-</x-mj-column>
+    </mj-text>
+</mj-column>
 ```
 
 The first text renders, along with the row the column gives it:
@@ -66,12 +66,12 @@ Whatever is written inside the component goes into the email as it is, apart fro
 `{{ $name }}` is escaped and `@foreach` repeats what it holds:
 
 ```blade
-<x-mj-text>
+<mj-text>
     <p>Hello {{ $user->name }},</p>
     @foreach($orders as $order)
         <p>{{ $order->number }}: {{ $order->total }}</p>
     @endforeach
-</x-mj-text>
+</mj-text>
 ```
 
 The HTML isn't checked or changed, so close every tag you open. Paragraphs keep the margins email clients give them,

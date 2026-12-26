@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml;
 
+use Bjnstnkvc\Mjml\Helpers\Tags;
 use Bjnstnkvc\Mjml\Validation\Validator;
 use Bjnstnkvc\Mjml\View\ComponentFinder;
 use Bjnstnkvc\Mjml\View\Placeholders;
@@ -34,6 +35,7 @@ class MjmlServiceProvider extends ServiceProvider
         $this->loadViewsFrom($components->views(), 'mjml');
 
         Blade::components($components->classes());
+        Blade::prepareStringsForCompilationUsing(fn (string $blade): string => Tags::prefix($blade));
 
         $this->publishes([__DIR__.'/../config/mjml.php' => $this->app->configPath('mjml.php')], 'mjml-config');
 

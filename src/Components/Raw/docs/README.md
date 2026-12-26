@@ -8,21 +8,21 @@ or a snippet from another service. It works in the head, in the body and before 
 Put it where the HTML should end up:
 
 ```blade
-<x-mjml>
-    <x-mj-head>
-        <x-mj-raw>
+<mjml>
+    <mj-head>
+        <mj-raw>
             <meta name="color-scheme" content="light dark">
-        </x-mj-raw>
-    </x-mj-head>
-    <x-mj-body>
-        <x-mj-section>
+        </mj-raw>
+    </mj-head>
+    <mj-body>
+        <mj-section>
             ...
-        </x-mj-section>
-        <x-mj-raw>
+        </mj-section>
+        <mj-raw>
             <img src="https://example.com/open.gif?id={{ $id }}" alt="" width="1" height="1">
-        </x-mj-raw>
-    </x-mj-body>
-</x-mjml>
+        </mj-raw>
+    </mj-body>
+</mjml>
 ```
 
 This renders, shortened to its structure:
@@ -65,34 +65,34 @@ Nothing is added around the contents, so they have to fit the place they are in:
 In a column, that looks like this:
 
 ```blade
-<x-mj-column>
-    <x-mj-text>Hello John Doe!</x-mj-text>
-    <x-mj-raw>
+<mj-column>
+    <mj-text>Hello John Doe!</mj-text>
+    <mj-raw>
         <tr>
             <td align="center">
                 <progress value="70" max="100"></progress>
             </td>
         </tr>
-    </x-mj-raw>
-</x-mj-column>
+    </mj-raw>
+</mj-column>
 ```
 
 To add HTML to the words of the email, write it in a [Text](../../Text/docs/README.md) component instead.
 
 ## Before the document
 
-Some services read instructions from the top of the file. Put those directly inside `<x-mjml>`, with `position` set to
+Some services read instructions from the top of the file. Put those directly inside `<mjml>`, with `position` set to
 `file-start`:
 
 ```blade
-<x-mjml>
-    <x-mj-raw position="file-start">
+<mjml>
+    <mj-raw position="file-start">
         <!-- campaign: welcome -->
-    </x-mj-raw>
-    <x-mj-body>
+    </mj-raw>
+    <mj-body>
         ...
-    </x-mj-body>
-</x-mjml>
+    </mj-body>
+</mjml>
 ```
 
 ```html
@@ -104,7 +104,7 @@ Some services read instructions from the top of the file. Put those directly ins
 ```
 
 With more than one, each starts on a line of its own, in the order they are written. In the head and the body,
-`position` changes nothing. Without it, a Raw component directly inside `<x-mjml>` is left out, as it is by MJML.
+`position` changes nothing. Without it, a Raw component directly inside `<mjml>` is left out, as it is by MJML.
 
 ## Contents
 
@@ -118,9 +118,9 @@ Services with placeholders of their own often write them in the same braces. Put
 them in `@verbatim`, to leave them for the service:
 
 ```blade
-<x-mj-raw>
+<mj-raw>
     <a href="@{{ unsubscribe_url }}">Unsubscribe</a>
-</x-mj-raw>
+</mj-raw>
 ```
 
 ## Differences from MJML
@@ -128,6 +128,6 @@ them in `@verbatim`, to leave them for the service:
 The contents are the ones MJML 5.4 renders, apart from their whitespace. Three things differ:
 
 - A component written inside is rendered, while MJML leaves its tag as text.
-- A `position` set in `<x-mj-attributes>` counts, while MJML only reads the one on the tag itself.
+- A `position` set in `<mj-attributes>` counts, while MJML only reads the one on the tag itself.
 - The `<!-- htmlmin:ignore -->` comments of MJML don't keep the spaces between them. Use `<pre>` or a `white-space`
   style for text that shows its spaces.

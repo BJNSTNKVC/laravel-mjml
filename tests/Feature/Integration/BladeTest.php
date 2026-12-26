@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Feature\Integration;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
+use Bjnstnkvc\Mjml\Tests\Fixtures\Blade\Wrap;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
+use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -37,14 +39,33 @@ class BladeTest extends TestCase
     #[DataProvider('emails')]
     public function it_lays_out_an_email_as_if_it_was_written_by_hand(string $email): void
     {
-        $this->assertSameMarkup(
-            (string) file_get_contents(self::FIXTURES.'/email.html'),
-            $this->html($email, [
-                'name' => 'John Doe',
-                'products' => ['Lorem', 'Ipsum', 'Dolor'],
-                'discount' => false,
-            ]),
-        );
+        $this->assertEmail($email);
+    }
+
+    #[Test]
+    #[DataProvider('emails')]
+    public function it_lays_out_an_email_with_the_tags_of_mjml(string $email): void
+    {
+        $this->assertEmail(str_replace('x-mj', 'mj', $email));
+    }
+
+    #[Test]
+    public function it_renders_mjml_tags_in_a_component_that_returns_a_string(): void
+    {
+        Blade::component('wrap', Wrap::class);
+
+        $html = $this->html('<mjml><mj-body><x-wrap><mj-raw><p>Lorem</p></mj-raw></x-wrap></mj-body></mjml>');
+
+        $this->assertStringContainsString('<!-- wrap --><p>Lorem</p>', $html);
+    }
+
+    #[Test]
+    public function it_fails_on_a_misspelled_mjml_tag(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unable to locate a class or view for component [mj-txt].');
+
+        $this->html('<mj-txt>Lorem</mj-txt>');
     }
 
     /**
@@ -90,6 +111,21 @@ class BladeTest extends TestCase
                 "@extends('layout') @section('content') ".self::header().'<x-mj-section>'.$columns.'</x-mj-section> @endsection',
             ],
         ];
+    }
+
+    /**
+     * Assert that an email matches the one written by hand.
+     */
+    private function assertEmail(string $email): void
+    {
+        $this->assertSameMarkup(
+            (string) file_get_contents(self::FIXTURES.'/email.html'),
+            $this->html($email, [
+                'name' => 'John Doe',
+                'products' => ['Lorem', 'Ipsum', 'Dolor'],
+                'discount' => false,
+            ]),
+        );
     }
 
     /**

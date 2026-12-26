@@ -26,6 +26,7 @@ class MjmlServiceProviderTest extends TestCase
     {
         $paths = MjmlServiceProvider::pathsToPublish(MjmlServiceProvider::class, 'mjml-config');
 
+        $this->assertTrue(Config::get('mjml.tags'));
         $this->assertSame('soft', Config::get('mjml.validation'));
         $this->assertSame([config_path('mjml.php')], array_values($paths));
         $this->assertFileExists((string) array_key_first($paths));

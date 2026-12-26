@@ -12,11 +12,11 @@ as the space around its text opens the link too.
 Put it in a [Column](../../Column/docs/README.md) component, with the address it opens in `href`:
 
 ```blade
-<x-mj-column>
-    <x-mj-button background-color="#1d3557" border-radius="8px" href="https://example.com/account">
+<mj-column>
+    <mj-button background-color="#1d3557" border-radius="8px" href="https://example.com/account">
         Open your account
-    </x-mj-button>
-</x-mj-column>
+    </mj-button>
+</mj-column>
 ```
 
 It renders, along with the row the column gives it:

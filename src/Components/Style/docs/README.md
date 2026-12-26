@@ -8,23 +8,23 @@ goes in the head of the email, or on the elements it is for.
 Put it in the [Head](../../Head/docs/README.md), and give the elements to style a class:
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-style inline="inline">
+<mjml lang="en">
+    <mj-head>
+        <mj-style inline="inline">
             .price { color: #e63946; font-weight: bold; }
-        </x-mj-style>
-        <x-mj-style>
+        </mj-style>
+        <mj-style>
             a:hover { text-decoration: none; }
-        </x-mj-style>
-    </x-mj-head>
-    <x-mj-body>
-        <x-mj-section>
-            <x-mj-column>
-                <x-mj-text>Total: <span class="price">$20</span></x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-    </x-mj-body>
-</x-mjml>
+        </mj-style>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Total: <span class="price">$20</span></mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
 ```
 
 The first one ends up on the element itself:
@@ -71,13 +71,13 @@ Components put their `css-class` on their outermost tag, or on the cell around t
 [Text](../../Text/docs/README.md) component is in a `<div>` in that cell:
 
 ```blade
-<x-mj-style inline="inline">
+<mj-style inline="inline">
     .quiet div { color: #999999 !important; }
-</x-mj-style>
+</mj-style>
 ```
 
 ```blade
-<x-mj-text css-class="quiet">Lorem ipsum</x-mj-text>
+<mj-text css-class="quiet">Lorem ipsum</mj-text>
 ```
 
 Components write their attributes and the defaults of those on the elements too, and these count more than CSS. That is
@@ -110,14 +110,14 @@ CSS in the head comes after all of these, so it needs `!important` to change a p
 is how styles for phones replace the ones for wider screens:
 
 ```blade
-<x-mj-style inline="inline">
+<mj-style inline="inline">
     .button { width: 200px; }
-</x-mj-style>
-<x-mj-style>
+</mj-style>
+<mj-style>
     @media only screen and (max-width: 480px) {
         .button { width: 100% !important; }
     }
-</x-mj-style>
+</mj-style>
 ```
 
 ## Tables and images
@@ -136,10 +136,10 @@ attributes for the styles it has:
 Few email clients know CSS variables. With `inline`, they are replaced by their values:
 
 ```blade
-<x-mj-style inline="inline">
+<mj-style inline="inline">
     :root { --brand: #e63946; }
     .price { color: var(--brand); }
-</x-mj-style>
+</mj-style>
 ```
 
 ```html
@@ -154,9 +154,9 @@ in the head.
 CSS can use Blade like any other part of the email:
 
 ```blade
-<x-mj-style inline="inline">
+<mj-style inline="inline">
     .price { color: {{ config('mail.colors.brand') }}; }
-</x-mj-style>
+</mj-style>
 ```
 
 `{{ }}` turns quotes into entities, which CSS doesn't read. Print a value with quotes, such as a font name, with

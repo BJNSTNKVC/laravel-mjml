@@ -9,23 +9,23 @@ those with a name in common.
 Put it in the [Head](../../Head/docs/README.md), with the components to set defaults for in it:
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-attributes>
-            <x-mj-all font-family="Arial, sans-serif" />
-            <x-mj-text color="#333333" font-size="16px" line-height="1.5" />
-            <x-mj-class name="quiet" color="#999999" font-size="12px" />
-        </x-mj-attributes>
-    </x-mj-head>
-    <x-mj-body>
-        <x-mj-section>
-            <x-mj-column>
-                <x-mj-text>Hello John Doe!</x-mj-text>
-                <x-mj-text mj-class="quiet">Lorem ipsum</x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-    </x-mj-body>
-</x-mjml>
+<mjml lang="en">
+    <mj-head>
+        <mj-attributes>
+            <mj-all font-family="Arial, sans-serif" />
+            <mj-text color="#333333" font-size="16px" line-height="1.5" />
+            <mj-class name="quiet" color="#999999" font-size="12px" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Hello John Doe!</mj-text>
+                <mj-text mj-class="quiet">Lorem ipsum</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
 ```
 
 The two texts render as if every attribute was written on them:
@@ -40,15 +40,15 @@ The component itself leaves nothing in the email.
 
 ## Contents
 
-| Component      | Sets defaults for                                       |
-|----------------|---------------------------------------------------------|
-| `<x-mj-all>`   | Every component in the body, and the body itself.       |
-| `<x-mj-text>`  | Every component with that tag. Any other tag works too. |
-| `<x-mj-class>` | Every component with its `name` in their `mj-class`.    |
+| Component    | Sets defaults for                                       |
+|--------------|---------------------------------------------------------|
+| `<mj-all>`   | Every component in the body, and the body itself.       |
+| `<mj-text>`  | Every component with that tag. Any other tag works too. |
+| `<mj-class>` | Every component with its `name` in their `mj-class`.    |
 
 They take any attribute, and components leave out the ones they don't have. Text and HTML in them are left out too.
 
-`<x-mj-attributes>` itself has no attributes, and only `<x-mj-class>` has one of its own:
+`<mj-attributes>` itself has no attributes, and only `<mj-class>` has one of its own:
 
 | Attribute | Default | Description                                  |
 |-----------|---------|----------------------------------------------|
@@ -58,7 +58,7 @@ A class without a name does nothing.
 
 ## Every component
 
-`<x-mj-all>` also reaches the [Body](../../Body/docs/README.md), [Sections](../../Section/docs/README.md) and
+`<mj-all>` also reaches the [Body](../../Body/docs/README.md), [Sections](../../Section/docs/README.md) and
 [Columns](../../Column/docs/README.md). That is what you want for a `font-family`, but a `padding` adds up, as each of
 them takes it, and a `background-color` colors them all. Set those on a tag or a class instead.
 
@@ -68,14 +68,14 @@ A component can have several classes, separated by spaces. When two set the same
 `mj-class` counts, whichever comes first in the head:
 
 ```blade
-<x-mj-attributes>
-    <x-mj-class name="quiet" color="#999999" font-size="12px" />
-    <x-mj-class name="large" font-size="24px" />
-</x-mj-attributes>
+<mj-attributes>
+    <mj-class name="quiet" color="#999999" font-size="12px" />
+    <mj-class name="large" font-size="24px" />
+</mj-attributes>
 ```
 
 ```blade
-<x-mj-text mj-class="quiet large">Gray, at 24 pixels</x-mj-text>
+<mj-text mj-class="quiet large">Gray, at 24 pixels</mj-text>
 ```
 
 Only a `css-class` is different: those of all the classes are added together.
@@ -87,31 +87,31 @@ Only a `css-class` is different: those of all the classes are added together.
 A class can also hold defaults for the components inside the one that has it, by their tag:
 
 ```blade
-<x-mj-attributes>
-    <x-mj-class name="dark" background-color="#1d3557">
-        <x-mj-text color="#ffffff" />
-    </x-mj-class>
-</x-mj-attributes>
+<mj-attributes>
+    <mj-class name="dark" background-color="#1d3557">
+        <mj-text color="#ffffff" />
+    </mj-class>
+</mj-attributes>
 ```
 
 ```blade
-<x-mj-section mj-class="dark">
-    <x-mj-column>
-        <x-mj-text>White on dark blue</x-mj-text>
-    </x-mj-column>
-</x-mj-section>
+<mj-section mj-class="dark">
+    <mj-column>
+        <mj-text>White on dark blue</mj-text>
+    </mj-column>
+</mj-section>
 ```
 
 They reach components at any depth, up to the next one with an `mj-class` of its own, whose class takes over for what
-is inside it. `<x-mj-all>` does nothing in a class.
+is inside it. `<mj-all>` does nothing in a class.
 
 ## Which one counts
 
 When the same attribute is set in several places, the last of these counts:
 
 1. The default of the component.
-2. `<x-mj-all>`.
-3. The tag of the component, such as `<x-mj-text>`.
+2. `<mj-all>`.
+3. The tag of the component, such as `<mj-text>`.
 4. The classes in its `mj-class`.
 5. Its tag inside a class of a component around it.
 6. The attribute written on the component.
@@ -128,29 +128,29 @@ every email:
 
 ```blade
 {{-- resources/views/components/mail/layout.blade.php --}}
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-attributes>
-            <x-mj-all font-family="Arial, sans-serif" />
-            <x-mj-text :color="config('mail.colors.text')" />
-        </x-mj-attributes>
+<mjml lang="en">
+    <mj-head>
+        <mj-attributes>
+            <mj-all font-family="Arial, sans-serif" />
+            <mj-text :color="config('mail.colors.text')" />
+        </mj-attributes>
         {{ $head ?? '' }}
-    </x-mj-head>
-    <x-mj-body>
+    </mj-head>
+    <mj-body>
         {{ $slot }}
-    </x-mj-body>
-</x-mjml>
+    </mj-body>
+</mjml>
 ```
 
-An email then adds its own in a second `<x-mj-attributes>`. The two are put together, and where both set the same
+An email then adds its own in a second `<mj-attributes>`. The two are put together, and where both set the same
 attribute for the same tag or class, the later one counts:
 
 ```blade
 <x-mail.layout>
     <x-slot:head>
-        <x-mj-attributes>
-            <x-mj-text font-size="18px" />
-        </x-mj-attributes>
+        <mj-attributes>
+            <mj-text font-size="18px" />
+        </mj-attributes>
     </x-slot:head>
     ...
 </x-mail.layout>

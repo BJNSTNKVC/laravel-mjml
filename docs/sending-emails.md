@@ -5,20 +5,20 @@ in PHP alone, with no Node, binary or outside service, and there is nothing to i
 
 ## Mailables
 
-Write the email in a view that starts with `<x-mjml>`:
+Write the email in a view that starts with `<mjml>`:
 
 ```blade
 {{-- resources/views/mail/welcome.blade.php --}}
-<x-mjml lang="en">
-    <x-mj-body>
-        <x-mj-section>
-            <x-mj-column>
-                <x-mj-text font-size="20px">Hello {{ $name }},</x-mj-text>
-                <x-mj-text>Lorem ipsum dolor sit amet.</x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-    </x-mj-body>
-</x-mjml>
+<mjml lang="en">
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text font-size="20px">Hello {{ $name }},</mj-text>
+                <mj-text>Lorem ipsum dolor sit amet.</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
 ```
 
 Then name it as the view of the mailable:
@@ -75,7 +75,7 @@ Embed images with `$message->embed()`, as in any Laravel email. Its result goes 
 [Image](../src/Components/Image/docs/README.md) component:
 
 ```blade
-<x-mj-image alt="Logo" src="{{ $message->embed(public_path('images/logo.png')) }}" width="120px" />
+<mj-image alt="Logo" src="{{ $message->embed(public_path('images/logo.png')) }}" width="120px" />
 ```
 
 The image is sent along with the email, and previews show it in place.
@@ -97,9 +97,9 @@ To show the line breaks of a text someone typed, set `white-space` on the tag it
 and blank lines are lost:
 
 ```blade
-<x-mj-text>
+<mj-text>
     <div style="white-space: pre-line">{{ $comment }}</div>
-</x-mj-text>
+</mj-text>
 ```
 
 Long emails can still reach the limit. Check the size of one with a lot of content in a test:

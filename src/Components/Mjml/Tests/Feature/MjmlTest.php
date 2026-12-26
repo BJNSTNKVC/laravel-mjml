@@ -77,7 +77,7 @@ class MjmlTest extends TestCase
     public function it_is_smaller_than_the_official_output(string $fixture): void
     {
         $path = __DIR__."/../Fixtures/{$fixture}";
-        $html = $this->html($this->components((string) file_get_contents("{$path}.mjml")));
+        $html = $this->html((string) file_get_contents("{$path}.mjml"));
 
         $this->assertLessThan(filesize("{$path}.html"), strlen($html));
     }

@@ -8,14 +8,14 @@ with, which is often the description of a logo or a link to the web version.
 Put it in the [Head](../../Head/docs/README.md):
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-preview>Your order is on its way, {{ $name }}.</x-mj-preview>
-    </x-mj-head>
-    <x-mj-body>
+<mjml lang="en">
+    <mj-head>
+        <mj-preview>Your order is on its way, {{ $name }}.</mj-preview>
+    </mj-head>
+    <mj-body>
         ...
-    </x-mj-body>
-</x-mjml>
+    </mj-body>
+</mjml>
 ```
 
 This renders, shortened to its structure:
@@ -54,26 +54,26 @@ left after a short one, many inboxes go on with the first words of the email. To
 characters that don't show:
 
 ```blade
-<x-mj-preview>
+<mj-preview>
     Your order is on its way.{!! str_repeat('&#847;&zwnj;&nbsp;', 80) !!}
-</x-mj-preview>
+</mj-preview>
 ```
 
 ## More than one
 
-The last `<x-mj-preview>` in the head counts, even when it is empty. A layout can start with a preview for every email,
+The last `<mj-preview>` in the head counts, even when it is empty. A layout can start with a preview for every email,
 and let an email replace it with one of its own:
 
 ```blade
-<x-mj-head>
-    <x-mj-preview>News from {{ config('app.name') }}</x-mj-preview>
+<mj-head>
+    <mj-preview>News from {{ config('app.name') }}</mj-preview>
     @yield('head')
-</x-mj-head>
+</mj-head>
 ```
 
 ```blade
 @section('head')
-    <x-mj-preview>Your order is on its way.</x-mj-preview>
+    <mj-preview>Your order is on its way.</mj-preview>
 @endsection
 ```
 

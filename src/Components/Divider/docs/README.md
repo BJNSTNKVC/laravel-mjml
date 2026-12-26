@@ -12,13 +12,13 @@ classic Outlook included.
 Put it between two other components in a [Column](../../Column/docs/README.md) component:
 
 ```blade
-<x-mj-column>
-    <x-mj-text font-size="28px" font-weight="700">Hello John Doe!</x-mj-text>
-    <x-mj-divider align="left" border-color="#e63946" width="100px" />
-    <x-mj-text font-size="16px" line-height="1.6">Lorem ipsum dolor sit amet...</x-mj-text>
-    <x-mj-divider border-color="#cccccc" border-width="1px" />
-    <x-mj-text>Ut enim ad minim veniam</x-mj-text>
-</x-mj-column>
+<mj-column>
+    <mj-text font-size="28px" font-weight="700">Hello John Doe!</mj-text>
+    <mj-divider align="left" border-color="#e63946" width="100px" />
+    <mj-text font-size="16px" line-height="1.6">Lorem ipsum dolor sit amet...</mj-text>
+    <mj-divider border-color="#cccccc" border-width="1px" />
+    <mj-text>Ut enim ad minim veniam</mj-text>
+</mj-column>
 ```
 
 The second divider renders, along with the row the column gives it:

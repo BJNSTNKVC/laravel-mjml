@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
 use Bjnstnkvc\Mjml\Enums\Side;
-use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RendersExamples;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Column;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Section;
@@ -15,7 +14,6 @@ use PHPUnit\Framework\Attributes\Test;
 
 class BodyComponentTest extends TestCase
 {
-    use ComparesWithMjml;
     use RendersExamples;
 
     #[Test]
@@ -24,7 +22,7 @@ class BodyComponentTest extends TestCase
         $official = $this->widths($this->fixture('widths.html'));
 
         $this->assertCount(12, $official);
-        $this->assertSame($official, $this->widths($this->html($this->components($this->fixture('widths.mjml')))));
+        $this->assertSame($official, $this->widths($this->html($this->fixture('widths.mjml'))));
     }
 
     /**

@@ -12,14 +12,14 @@ phones.
 Put it in a [Column](../../Column/docs/README.md) component, with the full address of the image in `src`:
 
 ```blade
-<x-mj-column>
-    <x-mj-image
+<mj-column>
+    <mj-image
         alt="Mountains at sunrise"
         href="https://example.com/trips"
         src="https://example.com/images/mountains.jpg"
         width="300px"
     />
-</x-mj-column>
+</mj-column>
 ```
 
 It renders, along with the row the column gives it:
@@ -112,7 +112,7 @@ one that filled half of the email doesn't grow when its column takes up the whol
 it as wide as the column there:
 
 ```blade
-<x-mj-image
+<mj-image
     alt="A red bicycle"
     fluid-on-mobile="true"
     src="https://example.com/images/bicycle.jpg"
