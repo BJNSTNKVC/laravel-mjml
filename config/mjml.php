@@ -38,4 +38,17 @@ return [
         'Ubuntu' => 'https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Breakpoint
+    |--------------------------------------------------------------------------
+    |
+    | Columns stack on screens that are narrower than this width in pixels, and
+    | sit side by side on all others. It applies to every email that has not
+    | been given a breakpoint of its own by the component in its head.
+    |
+    */
+
+    'breakpoint' => '480px',
+
 ];

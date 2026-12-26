@@ -28,7 +28,7 @@ use Override;
 class Mjml extends Component
 {
     /**
-     * Breakpoint of an email that doesn't set one.
+     * Breakpoint when neither the email nor the app sets one.
      */
     private const string BREAKPOINT = '480px';
 
@@ -236,8 +236,9 @@ class Mjml extends Component
     private function breakpoint(): string
     {
         $width = $this->last(Breakpoint::class)?->screen();
+        $default = Breakpoint::resolve(['width' => Config::get('mjml.breakpoint')])->screen();
 
-        return $width ?? self::BREAKPOINT;
+        return $width ?? $default ?? self::BREAKPOINT;
     }
 
     /**
