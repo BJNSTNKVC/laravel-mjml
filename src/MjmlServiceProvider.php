@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml;
 
-use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
 use Bjnstnkvc\Mjml\Validation\Validator;
+use Bjnstnkvc\Mjml\View\ComponentFinder;
 use Bjnstnkvc\Mjml\View\Placeholders;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Blade;
