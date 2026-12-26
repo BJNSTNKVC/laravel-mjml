@@ -20,6 +20,7 @@ use Bjnstnkvc\Mjml\View\BodyComponent;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Override;
@@ -30,17 +31,6 @@ class Mjml extends Component
      * Breakpoint of an email that doesn't set one.
      */
     private const string BREAKPOINT = '480px';
-
-    /**
-     * Addresses of the fonts MJML loads when used, by name.
-     */
-    private const array FONTS = [
-        'Open Sans' => 'https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,700',
-        'Droid Sans' => 'https://fonts.googleapis.com/css?family=Droid+Sans:300,400,500,700',
-        'Lato' => 'https://fonts.googleapis.com/css?family=Lato:300,400,500,700',
-        'Roboto' => 'https://fonts.googleapis.com/css?family=Roboto:300,400,500,700',
-        'Ubuntu' => 'https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700',
-    ];
 
     /**
      * Create a new component instance.
@@ -212,12 +202,16 @@ class Mjml extends Component
     {
         $families = self::families($body, $this->inlineCss());
 
-        $added = Collection::make($this->child('mj-head')?->children)
-            ->whereInstanceOf(Font::class)
-            ->mapWithKeys(fn (Font $font): array => [(string) $font->name => $font->url()]);
+        $defaults = Collection::make(Config::array('mjml.fonts'))
+            ->map(fn (mixed $href, string $name): Font => Font::resolve(['name' => $name, 'href' => $href]))
+            ->values();
 
-        return Collection::make(self::FONTS)
-            ->replace($added)
+        $added = Collection::make($this->child('mj-head')?->children)
+            ->whereInstanceOf(Font::class);
+
+        return $defaults
+            ->concat($added)
+            ->mapWithKeys(fn (Font $font): array => [(string) $font->name => $font->url()])
             ->filter(fn (string $url, string $name): bool => $url !== '' && Str::contains($families, $name, ignoreCase: true))
             ->values()
             ->all();

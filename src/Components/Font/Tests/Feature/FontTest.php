@@ -78,9 +78,7 @@ class FontTest extends TestCase
     {
         $html = $this->email($head, 'Raleway, Arial, sans-serif');
 
-        preg_match_all('~<link href="([^"]*)"~', $html, $matches);
-
-        $this->assertSame([$expected], $matches[1]);
+        $this->assertSame([$expected], $this->addresses($html));
     }
 
     #[Test]
@@ -90,6 +88,64 @@ class FontTest extends TestCase
             'fonts.googleapis.com',
             $this->email('<x-mj-font name="Ubuntu" href="" />', 'Ubuntu, Arial, sans-serif'),
         );
+    }
+
+    #[Test]
+    public function it_loads_a_font_of_the_app_when_the_body_uses_it(): void
+    {
+        Config::set('mjml.fonts', ['Raleway' => 'https://example.com/raleway.css']);
+
+        $this->assertSame(['https://example.com/raleway.css'], $this->addresses($this->email('', 'Raleway, Arial, sans-serif')));
+        $this->assertSame([], $this->addresses($this->email('')));
+    }
+
+    /**
+     * @param  array<string, string|null>  $fonts
+     */
+    #[Test]
+    #[DataProvider('lists')]
+    public function it_replaces_the_built_in_fonts_with_those_of_the_app(array $fonts): void
+    {
+        Config::set('mjml.fonts', $fonts);
+
+        $this->assertSame([], $this->addresses($this->email('', 'Ubuntu, Arial, sans-serif')));
+    }
+
+    #[Test]
+    public function it_adds_to_the_fonts_of_the_app(): void
+    {
+        Config::set('mjml.fonts', ['Lora' => 'https://example.com/lora.css']);
+
+        $this->assertSame(
+            ['https://example.com/lora.css', 'https://example.com/raleway.css'],
+            $this->addresses($this->email(self::FONT, 'Raleway, Lora, serif')),
+        );
+    }
+
+    /**
+     * @param  list<string>  $expected
+     */
+    #[Test]
+    #[DataProvider('replacements')]
+    public function it_replaces_a_font_of_the_app(string $href, array $expected): void
+    {
+        Config::set('mjml.fonts', ['Raleway' => 'https://example.com/app.css']);
+
+        $html = $this->email("<x-mj-font name=\"Raleway\" href=\"{$href}\" />", 'Raleway, Arial, sans-serif');
+
+        $this->assertSame($expected, $this->addresses($html));
+    }
+
+    #[Test]
+    public function it_keeps_the_address_of_a_font_of_the_app_inside_the_markup(): void
+    {
+        Config::set('mjml.fonts', ['Raleway' => 'https://example.com/?a=1&b=2"></style><script>']);
+
+        $html = $this->email('', 'Raleway, Arial, sans-serif');
+
+        $this->assertStringContainsString('<link href="https://example.com/?a=1&amp;b=2%22%3E%3C/style%3E%3Cscript%3E" ', $html);
+        $this->assertStringContainsString('@import url(https://example.com/?a=1&b=2%22%3E%3C/style%3E%3Cscript%3E);', $html);
+        $this->assertStringNotContainsString('<script>', $html);
     }
 
     #[Test]
@@ -185,6 +241,34 @@ class FontTest extends TestCase
     }
 
     /**
+     * Fonts of an app without Ubuntu.
+     *
+     * @return array<string, array{array<string, string|null>}>
+     */
+    public static function lists(): array
+    {
+        return [
+            'none' => [[]],
+            'others' => [['Raleway' => 'https://example.com/raleway.css']],
+            'without an address' => [['Ubuntu' => null]],
+            'with an empty address' => [['Ubuntu' => '']],
+        ];
+    }
+
+    /**
+     * Addresses an email gives a font of the app and the ones it loads.
+     *
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function replacements(): array
+    {
+        return [
+            'another address' => ['https://example.com/raleway.css', ['https://example.com/raleway.css']],
+            'empty address' => ['', []],
+        ];
+    }
+
+    /**
      * Fixtures compared with the output of MJML.
      *
      * @return array<string, array{string}>
@@ -213,5 +297,17 @@ class FontTest extends TestCase
                 <x-mj-body><x-mj-section><x-mj-column><x-mj-text font-family="{$family}">Hello John Doe</x-mj-text></x-mj-column></x-mj-section></x-mj-body>
             </x-mjml>
             BLADE);
+    }
+
+    /**
+     * Addresses of the fonts an email links to.
+     *
+     * @return list<string>
+     */
+    private function addresses(string $html): array
+    {
+        preg_match_all('~<link href="([^"]*)"~', $html, $matches);
+
+        return $matches[1];
     }
 }
