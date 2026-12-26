@@ -93,6 +93,22 @@ class Image extends BodyComponent
     }
 
     /**
+     * Styles every component with this tag adds to the head.
+     */
+    #[Override]
+    public function headStyle(string $breakpoint): string
+    {
+        $lower = Breakpoint::lower($breakpoint);
+
+        return <<<CSS
+            @media only screen and (max-width:{$lower}) {
+                table.mj-full-width-mobile { width: 100% !important; }
+                td.mj-full-width-mobile { width: auto !important; }
+            }
+            CSS;
+    }
+
+    /**
      * Width of the image, in whole pixels.
      */
     public function contentWidth(): int
@@ -119,21 +135,5 @@ class Image extends BodyComponent
         $height = Number::parse($this->height);
 
         return $height === null ? null : (string) $height;
-    }
-
-    /**
-     * Styles every component with this tag adds to the head.
-     */
-    #[Override]
-    public function headStyle(string $breakpoint): string
-    {
-        $lower = Breakpoint::lower($breakpoint);
-
-        return <<<CSS
-            @media only screen and (max-width:{$lower}) {
-                table.mj-full-width-mobile { width: 100% !important; }
-                td.mj-full-width-mobile { width: auto !important; }
-            }
-            CSS;
     }
 }

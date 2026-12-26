@@ -38,6 +38,16 @@ class ImageTest extends TestCase
         $this->assertSame($expected, $this->attributes(Image::resolve([$attribute => $value]))[$attribute]);
     }
 
+    #[Test]
+    public function it_styles_fluid_images_below_the_breakpoint(): void
+    {
+        $style = Image::resolve([])->headStyle('320px');
+
+        $this->assertStringStartsWith('@media only screen and (max-width:319px) {', $style);
+        $this->assertStringContainsString('table.mj-full-width-mobile { width: 100% !important; }', $style);
+        $this->assertStringContainsString('td.mj-full-width-mobile { width: auto !important; }', $style);
+    }
+
     /**
      * @param  array<string, string>  $attributes
      */
@@ -53,16 +63,6 @@ class ImageTest extends TestCase
     public function it_measures_the_height_for_outlook(string $height, ?string $expected): void
     {
         $this->assertSame($expected, Image::resolve(['height' => $height])->outlookHeight());
-    }
-
-    #[Test]
-    public function it_styles_fluid_images_below_the_breakpoint(): void
-    {
-        $style = Image::resolve([])->headStyle('320px');
-
-        $this->assertStringStartsWith('@media only screen and (max-width:319px) {', $style);
-        $this->assertStringContainsString('table.mj-full-width-mobile { width: 100% !important; }', $style);
-        $this->assertStringContainsString('td.mj-full-width-mobile { width: auto !important; }', $style);
     }
 
     /**
