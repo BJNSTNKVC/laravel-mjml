@@ -23,6 +23,17 @@ class Slot extends ComponentSlot
     }
 
     /**
+     * Render the components along with the markup around them.
+     */
+    #[Override]
+    public function toHtml(): string
+    {
+        return Collection::make($this->parts())
+            ->map(fn (HtmlString|Component $part): string => $part->toHtml())
+            ->implode('');
+    }
+
+    /**
      * Contents in order, each of them printable on its own.
      *
      * @return list<HtmlString|Component>
@@ -33,16 +44,5 @@ class Slot extends ComponentSlot
             fn (string|Component $part): HtmlString|Component => is_string($part) ? new HtmlString($part) : $part,
             $this->parts,
         );
-    }
-
-    /**
-     * Render the components along with the markup around them.
-     */
-    #[Override]
-    public function toHtml(): string
-    {
-        return Collection::make($this->parts())
-            ->map(fn (HtmlString|Component $part): string => $part->toHtml())
-            ->implode('');
     }
 }
