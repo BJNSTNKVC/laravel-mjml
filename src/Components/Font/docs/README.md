@@ -64,10 +64,34 @@ font that is only used in CSS in the head isn't loaded, so name it in the body a
 
 As in MJML, the name can also be part of a longer one. An email that uses Roboto Condensed therefore loads Roboto too.
 
-## Built-in fonts
+## Fonts for every email
 
-Open Sans, Droid Sans, Lato, Roboto and Ubuntu are loaded from Google Fonts without this component. To load one of them
-from somewhere else, use its name with another address:
+Open Sans, Droid Sans, Lato, Roboto and Ubuntu are loaded from Google Fonts without this component. To change that list
+for the whole app, publish the configuration file:
+
+```bash
+php artisan vendor:publish --tag=mjml-config
+```
+
+Then add, change or remove fonts under `fonts` in `config/mjml.php`, each with its name and the address of its
+stylesheet:
+
+```php
+'fonts' => [
+    'Raleway' => 'https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&display=swap',
+],
+```
+
+Only the fonts listed there are left, so this app no longer loads any of the five above. With an empty list, emails load
+nothing but the fonts in their own head. As with this component, an email only loads the ones it uses.
+
+The list doesn't change which font components ask for. [Text](../../Text/docs/README.md), for example, still names
+Ubuntu first, which only shows on devices that have it once it is off the list. Set a `font-family` for all of them with
+the [Attributes](../../Attributes/docs/README.md) component.
+
+## Replacing a font
+
+To load a font of that list from somewhere else in one email, use its name with another address:
 
 ```blade
 <x-mj-font name="Ubuntu" href="https://example.com/fonts/ubuntu.css" />
@@ -85,6 +109,8 @@ An email can have any number of fonts. When two have the same name, the last one
 replace the font of its layout.
 
 ## Differences from MJML
+
+The list in `config/mjml.php` does what the `fonts` option does in MJML, and has the same fonts in it at first.
 
 The fonts are loaded as by MJML 5.4, apart from whitespace, with two exceptions:
 

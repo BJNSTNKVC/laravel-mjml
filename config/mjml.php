@@ -19,4 +19,36 @@ return [
 
     'validation' => env('MJML_VALIDATION', 'soft'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Fonts
+    |--------------------------------------------------------------------------
+    |
+    | These are the web fonts every email can use, by the name they have in a
+    | font family and the address of their stylesheet. An email only loads
+    | the ones that its body uses, and it may add others in its head.
+    |
+    */
+
+    'fonts' => [
+        'Open Sans' => 'https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,700',
+        'Droid Sans' => 'https://fonts.googleapis.com/css?family=Droid+Sans:300,400,500,700',
+        'Lato' => 'https://fonts.googleapis.com/css?family=Lato:300,400,500,700',
+        'Roboto' => 'https://fonts.googleapis.com/css?family=Roboto:300,400,500,700',
+        'Ubuntu' => 'https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Breakpoint
+    |--------------------------------------------------------------------------
+    |
+    | Columns stack on screens that are narrower than this width in pixels, and
+    | sit side by side on all others. It applies to every email that has not
+    | been given a breakpoint of its own by the component in its head.
+    |
+    */
+
+    'breakpoint' => '480px',
+
 ];

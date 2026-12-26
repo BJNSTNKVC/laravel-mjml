@@ -53,6 +53,35 @@ class BreakpointTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('defaults')]
+    public function it_starts_from_the_breakpoint_of_the_app(string|int|null $width, string $expected, string $lower): void
+    {
+        Config::set('mjml.breakpoint', $width);
+
+        $html = $this->email('', '<x-mj-image />');
+
+        $this->assertStringContainsString("@media only screen and (min-width:{$expected}) {", $html);
+        $this->assertStringContainsString("<style media=\"screen and (min-width:{$expected})\">", $html);
+        $this->assertStringContainsString("@media only screen and (max-width:{$lower})", $html);
+    }
+
+    #[Test]
+    public function it_wins_over_the_breakpoint_of_the_app(): void
+    {
+        Config::set('mjml.breakpoint', '600px');
+
+        $this->assertStringContainsString('(min-width:320px)', $this->email('<x-mj-breakpoint width="320px" />'));
+    }
+
+    #[Test]
+    public function it_goes_back_to_the_breakpoint_of_the_app_without_a_width(): void
+    {
+        Config::set('mjml.breakpoint', '600px');
+
+        $this->assertStringContainsString('(min-width:600px)', $this->email('<x-mj-breakpoint width="320px" /><x-mj-breakpoint />'));
+    }
+
+    #[Test]
     #[DataProvider('fixtures')]
     public function it_matches_the_official_output(string $fixture): void
     {
@@ -115,6 +144,24 @@ class BreakpointTest extends TestCase
             'behind a condition' => ['@if(false)<x-mj-breakpoint width="600px" />@else<x-mj-breakpoint width="320px" />@endif', '320px'],
             'after the one of a layout' => ['<x-mj-breakpoint width="600px" /><x-mj-breakpoint width="320px" />', '320px'],
             'number' => ['<x-mj-breakpoint :width="320" />', '320px'],
+        ];
+    }
+
+    /**
+     * Breakpoints of an app, with those of the email and its phone styles.
+     *
+     * @return array<string, array{string|int|null, string, string}>
+     */
+    public static function defaults(): array
+    {
+        return [
+            'pixels' => ['600px', '600px', '599px'],
+            'no unit' => ['600', '600px', '599px'],
+            'number' => [600, '600px', '599px'],
+            'none' => [null, '480px', '479px'],
+            'empty' => ['', '480px', '479px'],
+            'another unit' => ['30em', '480px', '479px'],
+            'end of the style tag' => ['</style><script>', '480px', '479px'],
         ];
     }
 
