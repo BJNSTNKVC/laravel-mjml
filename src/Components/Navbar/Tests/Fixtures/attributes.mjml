@@ -1,0 +1,58 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-navbar
+                    align="right"
+                    base-url="https://example.com"
+                    css-class="menu top"
+                    hamburger="hamburger"
+                    ico-align="left"
+                    ico-close="&#10005;"
+                    ico-color="#f00"
+                    ico-font-family="Helvetica, Arial, sans-serif"
+                    ico-font-size="40px"
+                    ico-line-height="50px"
+                    ico-open="Menu &amp; more"
+                    ico-padding="1px 2px 3px 4px"
+                    ico-padding-bottom="5px"
+                    ico-padding-left="6px"
+                    ico-padding-right="7px"
+                    ico-padding-top="8px"
+                    ico-text-decoration="underline"
+                    ico-text-transform="none"
+                    padding="5px 10px 15px 20px"
+                    padding-bottom="1px"
+                    padding-left="2px"
+                    padding-right="3px"
+                    padding-top="4px"
+                >
+                    <mj-navbar-link href="/shop">Shop</mj-navbar-link>
+                    <mj-navbar-link
+                        color="#0f0"
+                        css-class="link last"
+                        font-family="Arial, sans-serif"
+                        font-size="16px"
+                        font-style="italic"
+                        font-weight="700"
+                        href="/contact?a=1&amp;b=2"
+                        letter-spacing="-0.5px"
+                        line-height="1.5"
+                        name="contact"
+                        padding="1px 2px 3px 4px"
+                        padding-bottom="5px"
+                        padding-left="6px"
+                        padding-right="7px"
+                        padding-top="8px"
+                        rel="noopener"
+                        target="_self"
+                        text-decoration="underline"
+                        text-transform="none"
+                    >
+                        Contact
+                    </mj-navbar-link>
+                </mj-navbar>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

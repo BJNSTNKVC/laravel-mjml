@@ -1,0 +1,14 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-navbar>
+                    <mj-navbar-link href="https://example.com">Home</mj-navbar-link>
+                    <mj-navbar-link href="https://example.com/shop">Shop</mj-navbar-link>
+                    <mj-navbar-link>Contact</mj-navbar-link>
+                </mj-navbar>
+                <mj-navbar></mj-navbar>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

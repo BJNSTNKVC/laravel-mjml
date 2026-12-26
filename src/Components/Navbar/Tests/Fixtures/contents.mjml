@@ -1,0 +1,18 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-navbar base-url="https://example.com">
+                    <!-- Lorem ipsum -->
+                    <mj-navbar-link href="/shop">
+                        Hello <b>John</b> &amp; <i>Jane</i>&nbsp;Doe &copy;
+                        <!-- Lorem ipsum -->
+                    </mj-navbar-link>
+                    <mj-raw><!--[if mso | IE]><td>Hello Outlook</td><![endif]--></mj-raw>
+                    <mj-navbar-link href="/contact"><b>Lorem</b> <i>ipsum</i></mj-navbar-link>
+                    <mj-navbar-link href="/account"></mj-navbar-link>
+                </mj-navbar>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
