@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Accordion\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,16 @@ use PHPUnit\Framework\Attributes\Test;
 
 class AccordionTest extends TestCase
 {
+    use ComparesWithMjml;
+
+    /**
+     * Addresses of MJML's icons, with those of the package.
+     */
+    private const array ICONS = [
+        'https://i.imgur.com/bIXv1bk.png' => 'http://localhost/vendor/mjml/accordion/plus.png',
+        'https://i.imgur.com/w4uTygT.png' => 'http://localhost/vendor/mjml/accordion/minus.png',
+    ];
+
     #[Test]
     public function it_puts_its_elements_in_a_table(): void
     {
@@ -73,6 +84,19 @@ class AccordionTest extends TestCase
 
         $this->assertSame(1, substr_count($html, '@goodbye { @gmail }'));
         $this->assertStringNotContainsString('@goodbye', $this->email('<x-mj-text>Lorem ipsum</x-mj-text>'));
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $path = __DIR__."/../Fixtures/{$fixture}";
+        $official = (string) file_get_contents("{$path}.html");
+
+        $this->assertSameMarkup(
+            strtr($official, self::ICONS),
+            $this->html((string) file_get_contents("{$path}.mjml")),
+        );
     }
 
     #[Test]
@@ -141,6 +165,23 @@ class AccordionTest extends TestCase
             'icon width' => ['icon-width', '20px', 'style="display:none;width:20px;height:32px;"'],
             'opening icon text' => ['icon-wrapped-alt', 'Open', '<img alt="Open" class="mj-accordion-more" '],
             'opening icon' => ['icon-wrapped-url', '/open.png', 'class="mj-accordion-more" src="/open.png"'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute' => ['attributes'],
+            'elements without a title or text' => ['missing'],
+            'attributes set in the head and passed on' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'tags, entities, comments and raw contents' => ['contents'],
         ];
     }
 
