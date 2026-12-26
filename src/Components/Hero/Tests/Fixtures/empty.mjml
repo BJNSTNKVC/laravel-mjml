@@ -1,0 +1,11 @@
+<mjml>
+    <mj-body>
+        <mj-hero
+            background-position=""
+            background-url=""
+            border-radius=""
+            css-class=""
+            mode=""
+        ></mj-hero>
+    </mj-body>
+</mjml>

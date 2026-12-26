@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Hero\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class HeroTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_renders_its_contents(): void
     {
@@ -54,6 +57,13 @@ class HeroTest extends TestCase
 
         $this->assertSame($count, substr_count($html, "<td style=\"width:0.01%;{$padding}mso-padding-bottom-alt:0;\"></td>"));
         $this->assertStringNotContainsString('NAN', strtoupper($html));
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -166,6 +176,25 @@ class HeroTest extends TestCase
             'fixed height' => [$image, 0, 'padding-bottom:50%;'],
             'fluid height' => ["{$image} mode=\"fluid-height\"", 2, 'padding-bottom:50%;'],
             'fluid height without the size of the image' => ['mode="fluid-height"', 2, ''],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute with a fixed height' => ['fixed-height'],
+            'every attribute with a fluid height' => ['fluid-height'],
+            'sizes that do not come out even' => ['sizes'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'components, comments and text' => ['contents'],
+            'in a wrapper and an email with a width of its own' => ['wrapped'],
         ];
     }
 

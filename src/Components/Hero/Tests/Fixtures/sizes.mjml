@@ -1,0 +1,12 @@
+<mjml>
+    <mj-body>
+        <mj-hero height="400.9px" padding="10.9px 20.9px"></mj-hero>
+        <mj-hero height="50%" padding="10% 5%"></mj-hero>
+        <mj-hero height="20px" padding="30px"></mj-hero>
+        <mj-hero height="100px" background-url="https://example.com/image.png"></mj-hero>
+        <mj-hero mode="fluid-height" background-width="300px" background-height="100px"></mj-hero>
+        <mj-hero mode="fluid-height" background-width="200px" background-height="101px"></mj-hero>
+        <mj-hero mode="fluid-height" background-width="50%" background-height="25%"></mj-hero>
+        <mj-hero mode="full-height" height="100px"></mj-hero>
+    </mj-body>
+</mjml>

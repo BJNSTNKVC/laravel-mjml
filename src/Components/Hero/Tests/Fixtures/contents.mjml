@@ -1,0 +1,15 @@
+<mjml>
+    <mj-body>
+        <mj-hero padding="10px 50px" inner-padding="20px">
+            Lorem ipsum
+            <!-- Dolor sit amet -->
+            <mj-image src="https://example.com/image.png" container-background-color="#abc" css-class="logo" align="left"></mj-image>
+            <mj-text padding="1px 2px 3px 4px" padding-bottom="5px" padding-left="6px" padding-right="7px" padding-top="8px">Hello John Doe</mj-text>
+            <mj-raw><tr><td>Lorem ipsum</td></tr></mj-raw>
+            <mj-button href="https://example.com" width="50%">Read more</mj-button>
+            <mj-divider width="50%"></mj-divider>
+            <mj-spacer height="10px"></mj-spacer>
+            <mj-table><tr><td>John</td><td>Doe</td></tr></mj-table>
+        </mj-hero>
+    </mj-body>
+</mjml>

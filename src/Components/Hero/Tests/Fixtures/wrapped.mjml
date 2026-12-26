@@ -1,0 +1,13 @@
+<mjml>
+    <mj-body width="500px">
+        <mj-wrapper gap="10px" padding="0 20px">
+            <mj-section></mj-section>
+            <mj-hero css-class="card" height="100px" padding="10px 30px">
+                <mj-image src="https://example.com/image.png"></mj-image>
+            </mj-hero>
+        </mj-wrapper>
+        <mj-hero height="100px" padding="10px 30px">
+            <mj-image src="https://example.com/image.png"></mj-image>
+        </mj-hero>
+    </mj-body>
+</mjml>

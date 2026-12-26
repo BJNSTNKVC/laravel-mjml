@@ -73,6 +73,7 @@ class MarkupTest extends TestCase
             'attribute quotes' => ['<td align="left">', "<td align='left'>"],
             'attribute line breaks' => ['<td align="left" width="300">', "<td\n    align=\"left\"\n    width=\"300\"\n>"],
             'closing slashes' => ['<img src="a.png">', '<img src="a.png" />'],
+            'closing slashes of cells' => ['<td width="1"></td><td>John</td>', '<td width="1" /><td>John</td>'],
             'empty classes' => ['<td>', '<td class="">'],
             'spaces between classes' => ['<td class="one two">', '<td class=" one  two ">'],
             'spaces in inline styles' => ['<td style="color:red;margin:0 auto;">', '<td style="color: red; margin: 0 auto">'],
