@@ -31,6 +31,13 @@ class SizeTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('units')]
+    public function it_knows_the_units_of_mjml(string $size, bool $known): void
+    {
+        $this->assertSame($known, Size::parse($size)->isKnown());
+    }
+
+    #[Test]
     public function it_copies_a_size_with_another_number(): void
     {
         $this->assertSame('20%', Size::percent(10)->with(20)->toString());
@@ -78,6 +85,22 @@ class SizeTest extends TestCase
             'spaces in front' => [' 20px', 20.0, Unit::Pixel, '20px'],
             'no number' => ['auto', 0.0, Unit::Pixel, '0auto'],
             'nothing' => ['', 0.0, Unit::Pixel, '0px'],
+        ];
+    }
+
+    /**
+     * Sizes, and whether MJML allows their unit.
+     *
+     * @return array<string, array{string, bool}>
+     */
+    public static function units(): array
+    {
+        return [
+            'pixels' => ['600px', true],
+            'percent' => ['50%', true],
+            'no unit' => ['600', true],
+            'another unit' => ['10em', false],
+            'no number' => ['auto', false],
         ];
     }
 
