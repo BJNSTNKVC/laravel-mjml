@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Text component that gives text the same font, size and line height in every email client.
 - A Spacer component that adds vertical space of the same height in every email client.
 - A Divider component that draws a line of the same length, color and alignment in every email client.
+- An Image component that fits its column, keeps its size in classic Outlook and can fill the screen on phones.
 - A Raw component that lets other HTML through as it is, in the head, in the body or before the document starts.
 - A Title component that names an email in browser tabs and for screen readers.
 - A Preview component that sets the text inboxes show next to the subject.

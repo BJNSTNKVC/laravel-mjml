@@ -71,12 +71,11 @@ Route::get('/mail/welcome', fn () => new WelcomeMail(User::first()));
 
 ## Images
 
-Embed images with `$message->embed()`, as in any Laravel email:
+Embed images with `$message->embed()`, as in any Laravel email. Its result goes in the `src` of an
+[Image](../src/Components/Image/docs/README.md) component:
 
 ```blade
-<x-mj-text>
-    <img src="{{ $message->embed(public_path('images/logo.png')) }}" alt="Logo">
-</x-mj-text>
+<x-mj-image alt="Logo" src="{{ $message->embed(public_path('images/logo.png')) }}" width="120px" />
 ```
 
 The image is sent along with the email, and previews show it in place.

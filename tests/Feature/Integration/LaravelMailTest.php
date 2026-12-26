@@ -132,7 +132,7 @@ class LaravelMailTest extends TestCase
         $image = $email->getAttachments()[0];
 
         $this->assertSame(self::LOGO, base64_encode($image->getBody()));
-        $this->assertStringContainsString("<img src=\"cid:{$image->getContentId()}\" alt=\"Logo\">", (string) $email->getHtmlBody());
+        $this->assertStringContainsString("src=\"cid:{$image->getContentId()}\"", (string) $email->getHtmlBody());
     }
 
     #[Test]
@@ -140,7 +140,7 @@ class LaravelMailTest extends TestCase
     {
         $html = (string) $this->get('/logo')->assertOk()->getContent();
 
-        preg_match('~<img src="data:image/png;base64,([^"]+)" alt="Logo">~', $html, $image);
+        preg_match('~<img [^>]*src="data:image/png;base64,([^"]+)"~', $html, $image);
 
         $this->assertSame(self::LOGO, preg_replace('~\s~', '', $image[1] ?? ''));
     }
