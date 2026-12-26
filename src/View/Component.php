@@ -100,28 +100,42 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Names of the attributes Blade no longer passes on.
-     *
-     * @return array<int, string>
-     */
-    #[Override]
-    public static function ignoredParameterNames(): array
-    {
-        /** @var list<string> $names */
-        $names = parent::ignoredParameterNames();
-
-        return Collection::make($names)
-            ->concat(Collection::make($names)->map(fn (string $name): string => Str::kebab($name)))
-            ->unique()
-            ->values()
-            ->all();
-    }
-
-    /**
      * Get the view or markup that represents the component.
      */
     #[Override]
     abstract public function render(): View|Htmlable;
+
+    /**
+     * Render the view, now that the surroundings are known.
+     */
+    public function toHtml(): string
+    {
+        $view = $this->render();
+
+        if (! $view instanceof View) {
+            return $view->toHtml();
+        }
+
+        return $view
+            ->with([...$this->viewData, ...$this->data(), 'children' => $this->children])
+            ->render();
+    }
+
+    /**
+     * Wait for the whole email before rendering the view.
+     */
+    #[Override]
+    public function resolveView(): Closure
+    {
+        return function (array $data): Htmlable {
+            /** @var array<string, mixed> $data */
+            $this->viewData = $data;
+
+            $this->placeholders = app(Placeholders::class);
+
+            return $this->isRoot() ? $this->placeholders->fill($this) : $this->placeholders->hold($this);
+        };
+    }
 
     /**
      * Take the attributes Blade passes on in an attribute bag.
@@ -155,19 +169,21 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Wait for the whole email before rendering the view.
+     * Names of the attributes Blade no longer passes on.
+     *
+     * @return array<int, string>
      */
     #[Override]
-    public function resolveView(): Closure
+    public static function ignoredParameterNames(): array
     {
-        return function (array $data): Htmlable {
-            /** @var array<string, mixed> $data */
-            $this->viewData = $data;
+        /** @var list<string> $names */
+        $names = parent::ignoredParameterNames();
 
-            $this->placeholders = app(Placeholders::class);
-
-            return $this->isRoot() ? $this->placeholders->fill($this) : $this->placeholders->hold($this);
-        };
+        return Collection::make($names)
+            ->concat(Collection::make($names)->map(fn (string $name): string => Str::kebab($name)))
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**
@@ -269,22 +285,6 @@ abstract class Component extends BladeComponent implements Htmlable
     public function location(): ?Location
     {
         return $this->location;
-    }
-
-    /**
-     * Render the view, now that the surroundings are known.
-     */
-    public function toHtml(): string
-    {
-        $view = $this->render();
-
-        if (! $view instanceof View) {
-            return $view->toHtml();
-        }
-
-        return $view
-            ->with([...$this->viewData, ...$this->data(), 'children' => $this->children])
-            ->render();
     }
 
     /**
