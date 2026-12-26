@@ -223,7 +223,7 @@ The rules several components share are in `Bjnstnkvc\Mjml\Helpers`:
 | `Sides`              | Four sides of a padding in one unit, written as MJML does.                    |
 | `Gutter`             | Width, padding and class a column gets from the gutter of its section.        |
 | `BackgroundPosition` | Horizontal and vertical position of a background image, also in percent.      |
-| `Number`             | Rounds and writes numbers as JavaScript does.                                 |
+| `Number`             | Reads, rounds and writes numbers as JavaScript does.                          |
 
 Use these in `render()`, in the view or in methods called from it. They aren't known in the constructor yet.
 

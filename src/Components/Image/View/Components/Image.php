@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Image\View\Components;
 
 use Bjnstnkvc\Mjml\Helpers\Breakpoint;
+use Bjnstnkvc\Mjml\Helpers\Number;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;
@@ -97,7 +98,7 @@ class Image extends BodyComponent
     public function contentWidth(): int
     {
         $available = $this->boxWidth();
-        $width = self::number($this->width);
+        $width = Number::parse($this->width);
 
         if ($width === null) {
             return $available;
@@ -115,7 +116,7 @@ class Image extends BodyComponent
             return $this->height;
         }
 
-        $height = self::number($this->height);
+        $height = Number::parse($this->height);
 
         return $height === null ? null : (string) $height;
     }
@@ -134,15 +135,5 @@ class Image extends BodyComponent
                 td.mj-full-width-mobile { width: auto !important; }
             }
             CSS;
-    }
-
-    /**
-     * Whole number a size starts with.
-     */
-    private static function number(?string $size): ?int
-    {
-        $isNumber = preg_match('~^\s*[+-]?\d~', (string) $size) === 1;
-
-        return $isNumber ? (int) $size : null;
     }
 }
