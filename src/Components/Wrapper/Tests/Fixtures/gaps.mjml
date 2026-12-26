@@ -1,0 +1,35 @@
+<mjml>
+    <mj-body>
+        <mj-wrapper gap="10px">
+            <mj-section background-color="#ffffff"></mj-section>
+            <mj-section background-color="#ffffff"></mj-section>
+            <mj-section background-color="#ffffff"></mj-section>
+        </mj-wrapper>
+        <mj-wrapper gap="0">
+            <mj-section background-color="#ffffff"></mj-section>
+            <mj-section background-color="#ffffff"></mj-section>
+        </mj-wrapper>
+        <mj-wrapper gap="5.5px">
+            <mj-section background-color="#ffffff"></mj-section>
+        </mj-wrapper>
+        <mj-wrapper gap="10px">
+            <!-- Lorem ipsum -->
+            <mj-section background-color="#ffffff"></mj-section>
+            <mj-section background-color="#ffffff"></mj-section>
+        </mj-wrapper>
+        <mj-wrapper gap="10px">
+            <mj-raw><p>Hello John Doe</p></mj-raw>
+            <mj-section background-color="#ffffff"></mj-section>
+            <mj-raw><p>Hello Jane Doe</p></mj-raw>
+            <mj-section background-color="#ffffff"></mj-section>
+        </mj-wrapper>
+        <mj-wrapper gap="10px">
+            <mj-section background-color="#ffffff"></mj-section>
+            <mj-section background-color="#ffffff" border-radius="4px" full-width="full-width"></mj-section>
+            <mj-section background-color="#ffffff" background-size="cover" background-url="https://example.com/image.png"></mj-section>
+            <mj-section background-color="#ffffff" background-url="https://example.com/image.png" full-width="full-width"></mj-section>
+        </mj-wrapper>
+            <mj-section background-color="#ffffff"></mj-section>
+            <mj-section background-color="#ffffff"></mj-section>
+    </mj-body>
+</mjml>

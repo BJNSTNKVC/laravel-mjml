@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Wrapper\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class WrapperTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_renders_its_sections(): void
     {
@@ -54,6 +57,13 @@ class WrapperTest extends TestCase
         $html = $this->email("<x-mj-wrapper {$attributes}>{$section}{$section}</x-mj-wrapper>");
 
         $this->assertSame($count, substr_count($html, 'bgcolor="#f4f4f4"'));
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -172,6 +182,28 @@ class WrapperTest extends TestCase
             'empty gap' => ['gap=""', 2],
             'gap' => ['gap="10px"', 0],
             'gap of zero' => ['gap="0"', 0],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute but those of an image' => ['attributes'],
+            'every attribute' => ['image'],
+            'as wide as the screen' => ['full-width'],
+            'as wide as the screen with an image' => ['full-width-image'],
+            'gaps' => ['gaps'],
+            'sections with columns' => ['sections'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'sections, comments and text' => ['contents'],
+            'in an email with a width of its own' => ['width'],
         ];
     }
 

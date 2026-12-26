@@ -1,0 +1,13 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-wrapper border-radius="4px" css-class="everywhere" full-width="full-width" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-wrapper background-position-x="" background-position-y="" background-url="" border="" border-radius="" border-top="" css-class="" full-width="">
+            <mj-section css-class=""></mj-section>
+            <mj-section css-class=""></mj-section>
+        </mj-wrapper>
+    </mj-body>
+</mjml>
