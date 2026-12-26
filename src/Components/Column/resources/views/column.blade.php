@@ -31,8 +31,8 @@
         'direction' => $direction,
         'display' => 'inline-block',
         'vertical-align' => $verticalAlign,
-        'width' => '100%',
-        'padding' => $stacked,
+        'width' => $phoneWidth,
+        'padding' => $phonePadding,
     ]) }}"
 >
     @if($padded)

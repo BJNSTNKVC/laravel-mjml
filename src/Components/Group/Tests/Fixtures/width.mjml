@@ -1,0 +1,11 @@
+<mjml>
+    <mj-body width="400px">
+        <mj-section padding="0 10px" gutter="10px">
+            <mj-group width="75%">
+                <mj-column></mj-column>
+                <mj-column width="100px"></mj-column>
+            </mj-group>
+            <mj-column width="25%"></mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

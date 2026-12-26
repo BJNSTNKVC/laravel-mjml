@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Column\View\Components;
 
+use Bjnstnkvc\Mjml\Components\Group\View\Components\Group;
 use Bjnstnkvc\Mjml\Components\Section\View\Components\Section;
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
 use Bjnstnkvc\Mjml\Enums\Direction;
@@ -90,9 +91,12 @@ class Column extends BodyComponent
             ->filter()
             ->implode(' ');
 
+        $padding = $this->isGrouped() ? $gutter?->padding($this->size()->unit) : $gutter?->stacked();
+
         return $this->view('mjml::column', [
             'class' => $class,
-            'stacked' => $gutter?->stacked()->toString(),
+            'phoneWidth' => $this->phoneWidth(),
+            'phonePadding' => $padding?->toString(),
         ]);
     }
 
@@ -144,7 +148,7 @@ class Column extends BodyComponent
 
         $gutter = $this->gutter();
 
-        if ($gutter instanceof Gutter) {
+        if ($gutter instanceof Gutter && ! $this->isGrouped()) {
             $padding = $gutter->padding($size->unit)->toString();
 
             $queries[$gutter->class($size->unit)] = "{ padding: {$padding} !important; }";
@@ -186,6 +190,33 @@ class Column extends BodyComponent
     }
 
     /**
+     * Width on screens too narrow for columns side by side.
+     */
+    private function phoneWidth(): string
+    {
+        if (! $this->isGrouped()) {
+            return '100%';
+        }
+
+        $hasGutter = $this->gutter() instanceof Gutter;
+        $size = $hasGutter ? $this->desktopSize() : $this->writtenSize();
+
+        if (! $size instanceof Size) {
+            $share = (int) (100 / $this->siblings());
+
+            return Size::percent($share)->toString();
+        }
+
+        if ($size->unit->isPercent()) {
+            return $size->toString();
+        }
+
+        $containerWidth = (int) $this->containerWidth();
+
+        return $size->toPercent($containerWidth)->normalized()->toString();
+    }
+
+    /**
      * Class that sets the width on wide screens.
      */
     private function widthClass(): string
@@ -200,15 +231,25 @@ class Column extends BodyComponent
      */
     private function gutter(): ?Gutter
     {
-        $section = $this->parent;
+        $section = $this->isGrouped() ? $this->closest(Section::class) : $this->parent;
 
         if (! $section instanceof Section || blank($section->gutter)) {
             return null;
         }
 
+        $row = $this->parent instanceof Group ? $this->parent : $section;
+
         $size = Size::parse($section->gutter, decimals: true);
-        $direction = Direction::tryFrom($section->direction) ?? Direction::LeftToRight;
+        $direction = Direction::tryFrom($row->direction) ?? Direction::LeftToRight;
 
         return new Gutter($size, $this->containerWidth(), $direction, $this->index, $this->total);
+    }
+
+    /**
+     * Whether the column stays next to its neighbours on phones.
+     */
+    private function isGrouped(): bool
+    {
+        return $this->parent instanceof Group;
     }
 }

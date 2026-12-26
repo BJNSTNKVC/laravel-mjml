@@ -91,7 +91,11 @@ readonly class Size
      */
     public function toPercent(float $width): self
     {
-        $value = $this->unit->isPixel() ? $this->value / $width * 100 : $this->value;
+        if ($this->unit->isPercent()) {
+            return self::percent($this->value);
+        }
+
+        $value = $width === 0.0 ? 0 : $this->value / $width * 100;
 
         return self::percent($value);
     }
