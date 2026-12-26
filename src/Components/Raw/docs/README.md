@@ -63,6 +63,7 @@ Nothing is added around the contents, so they have to fit the place they are in:
 | [Column](../../Column/docs/README.md)   | Rows of the column's table, so start them with `<tr>` and `<td>`. |
 | [Hero](../../Hero/docs/README.md)       | Rows of the hero's table, so start them with `<tr>` and `<td>`.   |
 | [Social](../../Social/docs/README.md)   | Contents between the networks, or rows of the table in a list.    |
+| [Navbar](../../Navbar/docs/README.md)   | Contents between the links, or a cell in classic Outlook only.    |
 
 In a column, that looks like this:
 
