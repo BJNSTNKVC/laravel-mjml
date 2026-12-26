@@ -53,6 +53,12 @@ class SizeTest extends TestCase
     }
 
     #[Test]
+    public function it_takes_no_part_of_an_empty_width(): void
+    {
+        $this->assertSame('0%', Size::pixels(100)->toPercent(0)->toString());
+    }
+
+    #[Test]
     #[DataProvider('roundings')]
     public function it_rounds_a_size(Size $size, string $rounded, string $normalized): void
     {
