@@ -52,11 +52,12 @@ class Defaults
      *
      * @param  string  $classes  Classes of the component.
      * @param  string  $outer  Classes of the closest component around it that has any.
+     * @param  array<string, string>  $inherited  Attributes the component it is in passes on.
      * @return array<string, mixed>
      */
-    public function for(string $tag, string $classes = '', string $outer = ''): array
+    public function for(string $tag, string $classes = '', string $outer = '', array $inherited = []): array
     {
-        $attributes = [...$this->tags['mj-all'] ?? [], ...$this->tags[$tag] ?? []];
+        $attributes = [...$this->tags['mj-all'] ?? [], ...$inherited, ...$this->tags[$tag] ?? []];
 
         return [...$attributes, ...$this->named($classes), ...$this->nested($outer, $tag)];
     }

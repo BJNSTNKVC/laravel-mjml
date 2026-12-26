@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml;
 
+use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\Helpers\Tags;
 use Bjnstnkvc\Mjml\Validation\Validator;
 use Bjnstnkvc\Mjml\View\ComponentFinder;
@@ -33,11 +34,13 @@ class MjmlServiceProvider extends ServiceProvider
     public function boot(ComponentFinder $components): void
     {
         $this->loadViewsFrom($components->views(), 'mjml');
+        $this->loadRoutesFrom(__DIR__.'/../routes/mjml.php');
 
         Blade::components($components->classes());
         Blade::prepareStringsForCompilationUsing(fn (string $blade): string => Tags::prefix($blade));
 
         $this->publishes([__DIR__.'/../config/mjml.php' => $this->app->configPath('mjml.php')], 'mjml-config');
+        $this->publishes([Network::PACKAGE_FOLDER => public_path(Network::PUBLIC_FOLDER)], ['mjml-assets', 'laravel-assets']);
 
         Event::listen(function (MessageSending $event): void {
             $html = $event->message->getHtmlBody();
