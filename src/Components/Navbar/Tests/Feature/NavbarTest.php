@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Navbar\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class NavbarTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_puts_the_links_in_a_row(): void
     {
@@ -135,6 +138,13 @@ class NavbarTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_leaves_out_text_and_tags(): void
     {
         $this->assertSame(
@@ -250,6 +260,23 @@ class NavbarTest extends TestCase
             'top padding' => ['ico-padding-top', '5px', ';padding:10px;padding-top:5px;'],
             'text decoration' => ['ico-text-decoration', 'underline', ';text-decoration:underline;'],
             'text transform' => ['ico-text-transform', 'none', ';text-transform:none;'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute' => ['attributes'],
+            'with and without an icon' => ['hamburger'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'tags, entities, comments and raw contents' => ['contents'],
         ];
     }
 
