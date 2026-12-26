@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\View\ComponentFinder;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use SplFileInfo;
 
 class MjmlServiceProviderTest extends TestCase
 {
@@ -33,6 +40,25 @@ class MjmlServiceProviderTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('tags')]
+    public function it_publishes_the_icons_of_social_networks(string $tag): void
+    {
+        $folder = sys_get_temp_dir().'/mjml-'.Str::random();
+
+        $this->app?->usePublicPath($folder);
+        $this->app?->register(MjmlServiceProvider::class, true);
+
+        Artisan::call('vendor:publish', ['--tag' => $tag]);
+
+        $icons = Arr::map(Network::cases(), fn (Network $network): string => "{$network->icon()}.png");
+        $published = Arr::map(File::files("{$folder}/vendor/mjml/social"), fn (SplFileInfo $file): string => $file->getFilename());
+
+        File::deleteDirectory($folder);
+
+        $this->assertEqualsCanonicalizing($icons, $published);
+    }
+
+    #[Test]
     public function it_renders_components_from_their_own_folders(): void
     {
         $this->app?->instance(ComponentFinder::class, new ComponentFinder(
@@ -52,5 +78,18 @@ class MjmlServiceProviderTest extends TestCase
                 deleteCachedView: true,
             )),
         );
+    }
+
+    /**
+     * Tags that publish the assets.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function tags(): array
+    {
+        return [
+            'of the package' => ['mjml-assets'],
+            'of every package' => ['laravel-assets'],
+        ];
     }
 }
