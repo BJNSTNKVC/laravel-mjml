@@ -61,6 +61,7 @@ Nothing is added around the contents, so they have to fit the place they are in:
 | [Body](../../Body/docs/README.md)       | A part of the email between the sections, as wide as the screen.  |
 | [Section](../../Section/docs/README.md) | A part between the columns, which share the width without it.     |
 | [Column](../../Column/docs/README.md)   | Rows of the column's table, so start them with `<tr>` and `<td>`. |
+| [Hero](../../Hero/docs/README.md)       | Rows of the hero's table, so start them with `<tr>` and `<td>`.   |
 
 In a column, that looks like this:
 
