@@ -1,0 +1,11 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-image href="https://example.com" src="https://example.com/link.jpg" />
+                <mj-image href="https://example.com" src="https://example.com/title.jpg" title="John Doe" />
+                <mj-image name="photo" rel="noopener" src="https://example.com/no-link.jpg" title="John Doe" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

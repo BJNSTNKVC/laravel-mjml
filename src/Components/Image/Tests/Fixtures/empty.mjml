@@ -1,0 +1,16 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-image alt="Everywhere" css-class="everywhere" href="https://example.com" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-image />
+                <mj-image alt="" border="" css-class="" href="" src="" title="" />
+                <mj-image href="https://example.com" name="" rel="" sizes="" srcset="" target="" title="" usemap="" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

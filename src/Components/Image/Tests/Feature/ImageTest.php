@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Image\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class ImageTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_renders_an_image(): void
     {
@@ -177,6 +180,13 @@ class ImageTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_leaves_out_what_is_written_inside(): void
     {
         $this->assertSame(
@@ -245,6 +255,26 @@ class ImageTest extends TestCase
             'pixels' => ['100px', ' height="100"', 'height:100px;'],
             'zero' => ['0', ' height="0"', 'height:0;'],
             'no number' => ['tall', '', 'height:tall;'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute' => ['attributes'],
+            'widths and heights' => ['sizes'],
+            'columns that take up part of the email' => ['columns'],
+            'links' => ['link'],
+            'as wide as the column on phones' => ['fluid'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'text inside' => ['contents'],
         ];
     }
 

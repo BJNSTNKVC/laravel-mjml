@@ -1,0 +1,23 @@
+<mjml>
+    <mj-body width="700px">
+        <mj-section padding="0 15px">
+            <mj-column width="25%">
+                <mj-image padding="0" src="https://example.com/narrow.jpg" />
+            </mj-column>
+            <mj-column width="75%" padding="0 10px" border="1px solid #000000">
+                <mj-image src="https://example.com/wide.jpg" />
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-column>
+                <mj-image src="https://example.com/one.jpg" />
+            </mj-column>
+            <mj-column>
+                <mj-image src="https://example.com/two.jpg" width="300px" />
+            </mj-column>
+            <mj-column>
+                <mj-image src="https://example.com/three.jpg" width="100px" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

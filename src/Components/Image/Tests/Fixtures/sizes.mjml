@@ -1,0 +1,16 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-image src="https://example.com/narrow.jpg" width="200px" />
+                <mj-image src="https://example.com/decimals.jpg" width="200.7px" height="100.5px" />
+                <mj-image src="https://example.com/too-wide.jpg" width="800px" />
+                <mj-image src="https://example.com/zero.jpg" width="0" height="0" />
+                <mj-image src="https://example.com/automatic.jpg" height="auto" />
+                <mj-image src="https://example.com/percent-padding.jpg" padding="5%" />
+                <mj-image src="https://example.com/percent-height.jpg" max-height="50%" />
+                <mj-image src="https://example.com/no-room.jpg" padding="0 400px" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

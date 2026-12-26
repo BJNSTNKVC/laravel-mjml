@@ -1,0 +1,13 @@
+<mjml>
+    <mj-head>
+        <mj-breakpoint width="320px" />
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-image fluid-on-mobile="true" src="https://example.com/fluid.jpg" width="200px" />
+                <mj-image fluid-on-mobile="false" src="https://example.com/fixed.jpg" width="200px" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
