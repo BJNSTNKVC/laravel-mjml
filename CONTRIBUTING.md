@@ -186,8 +186,8 @@ Nothing has to be registered by hand. The package finds the classes and names ea
 becomes `<mjml>`, and `MjClass` becomes `<mj-class>`, as PHP reserves the name `Class`. Views are loaded as
 `mjml::social-element`, and the test suites pick up the tests.
 
-Images that emails load go in `resources/images`. The service provider publishes the icons of `<mj-social>` to the
-public folder of the app, and `routes/mjml.php` serves them until then.
+Images that emails load go in `resources/images`. The service provider publishes the icons of `<mj-social>` and
+`<mj-accordion>` to the public folder of the app, and `routes/mjml.php` serves them until then.
 
 Blade only knows components that start with `x-`, so `Bjnstnkvc\Mjml\Helpers\Tags` adds it to MJML's own tags before a
 view is compiled. Both kinds are the same component from there on, and tests can use either.

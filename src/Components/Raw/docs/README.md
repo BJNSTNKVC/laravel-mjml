@@ -55,15 +55,16 @@ As in MJML, every other attribute is left out of the email.
 
 Nothing is added around the contents, so they have to fit the place they are in:
 
-| Inside                                  | What the contents become                                          |
-|-----------------------------------------|-------------------------------------------------------------------|
-| [Head](../../Head/docs/README.md)       | The last part of the `<head>`, after the styles of the email.     |
-| [Body](../../Body/docs/README.md)       | A part of the email between the sections, as wide as the screen.  |
-| [Section](../../Section/docs/README.md) | A part between the columns, which share the width without it.     |
-| [Column](../../Column/docs/README.md)   | Rows of the column's table, so start them with `<tr>` and `<td>`. |
-| [Hero](../../Hero/docs/README.md)       | Rows of the hero's table, so start them with `<tr>` and `<td>`.   |
-| [Social](../../Social/docs/README.md)   | Contents between the networks, or rows of the table in a list.    |
-| [Navbar](../../Navbar/docs/README.md)   | Contents between the links, or a cell in classic Outlook only.    |
+| Inside                                      | What the contents become                                          |
+|---------------------------------------------|-------------------------------------------------------------------|
+| [Head](../../Head/docs/README.md)           | The last part of the `<head>`, after the styles of the email.     |
+| [Body](../../Body/docs/README.md)           | A part of the email between the sections, as wide as the screen.  |
+| [Section](../../Section/docs/README.md)     | A part between the columns, which share the width without it.     |
+| [Column](../../Column/docs/README.md)       | Rows of the column's table, so start them with `<tr>` and `<td>`. |
+| [Hero](../../Hero/docs/README.md)           | Rows of the hero's table, so start them with `<tr>` and `<td>`.   |
+| [Social](../../Social/docs/README.md)       | Contents between the networks, or rows of the table in a list.    |
+| [Navbar](../../Navbar/docs/README.md)       | Contents between the links, or a cell in classic Outlook only.    |
+| [Accordion](../../Accordion/docs/README.md) | Rows of its table, or contents next to the title of an element.   |
 
 In a column, that looks like this:
 
