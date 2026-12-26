@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Column\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,7 +13,6 @@ use PHPUnit\Framework\Attributes\Test;
 class ColumnTest extends TestCase
 {
     use ComparesWithMjml;
-    use RegistersStandIns;
 
     #[Test]
     public function it_renders_its_components(): void
@@ -112,7 +110,7 @@ class ColumnTest extends TestCase
     {
         $html = $this->html("<x-mjml><x-mj-body width=\"500px\"><x-mj-section>{$columns}</x-mj-section></x-mj-body></x-mjml>");
 
-        preg_match_all('~<img width="(\d+)">~', $html, $matches);
+        preg_match_all('~<img [^>]*width="(\d+)">~', $html, $matches);
 
         $this->assertSame($expected, implode(', ', $matches[1]));
     }
@@ -165,7 +163,7 @@ class ColumnTest extends TestCase
      */
     public static function widths(): array
     {
-        $image = '<x-mj-image />';
+        $image = '<x-mj-image padding="0" />';
 
         return [
             'shared' => ["<x-mj-column>{$image}</x-mj-column><x-mj-column>{$image}</x-mj-column>", '250, 250'],

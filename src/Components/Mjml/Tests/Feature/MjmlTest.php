@@ -139,7 +139,7 @@ class MjmlTest extends TestCase
 
         $this->assertStringContainsString('.mj-column-per-100 { width:100% !important;', $html);
         $this->assertStringContainsString('table.mj-full-width-mobile', $html);
-        $this->assertStringContainsString('<img width="600">', $html);
+        $this->assertStringContainsString('width="550">', $html);
     }
 
     #[Test]

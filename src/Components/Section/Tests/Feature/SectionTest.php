@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Section\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,7 +13,6 @@ use PHPUnit\Framework\Attributes\Test;
 class SectionTest extends TestCase
 {
     use ComparesWithMjml;
-    use RegistersStandIns;
 
     #[Test]
     public function it_renders_its_components(): void
@@ -101,10 +99,10 @@ class SectionTest extends TestCase
     public function it_sets_the_width_of_the_components_inside(string $attributes, int $expected): void
     {
         $html = $this->html(
-            "<x-mjml><x-mj-body width=\"500px\"><x-mj-section {$attributes}><x-mj-image /></x-mj-section></x-mj-body></x-mjml>",
+            "<x-mjml><x-mj-body width=\"500px\"><x-mj-section {$attributes}><x-mj-image padding=\"0\" /></x-mj-section></x-mj-body></x-mjml>",
         );
 
-        $this->assertStringContainsString("<img width=\"{$expected}\">", $html);
+        $this->assertMatchesRegularExpression("~<img [^>]*width=\"{$expected}\">~", $html);
     }
 
     /**

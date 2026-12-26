@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Validation;
 
 use Bjnstnkvc\Mjml\Exceptions\InvalidMarkup;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\Validation\Problem;
 use Closure;
@@ -28,7 +27,6 @@ use PHPUnit\Framework\Attributes\Test;
 class ValidatorTest extends TestCase
 {
     use ComparesWithMjml;
-    use RegistersStandIns;
 
     /**
      * Folder of the fixtures.

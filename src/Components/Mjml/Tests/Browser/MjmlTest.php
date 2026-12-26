@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Mjml\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,19 +12,6 @@ use PHPUnit\Framework\Attributes\Test;
 
 class MjmlTest extends TestCase
 {
-    use RegistersStandIns;
-
-    /**
-     * Serve the email with the stand-ins it contains.
-     */
-    #[Override]
-    protected function defineWebRoutes($router): void
-    {
-        $this->setUpRegistersStandIns();
-
-        parent::defineWebRoutes($router);
-    }
-
     #[Override]
     protected function mail(): string
     {
@@ -43,7 +29,7 @@ class MjmlTest extends TestCase
                     </x-mj-section>
                     <x-mj-section padding="0">
                         <x-mj-column>
-                            <x-mj-image width="100px" />
+                            <x-mj-image height="0" padding="0" />
                             <x-mj-raw>
                                 <tr><td><table id="fluid" class="mj-full-width-mobile" style="width: 300px;"></table></td></tr>
                             </x-mj-raw>
