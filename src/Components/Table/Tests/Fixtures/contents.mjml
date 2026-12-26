@@ -1,0 +1,33 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-table>
+                    <caption>Order <b>1234</b></caption>
+                    <colgroup><col width="60%" /><col width="40%" /></colgroup>
+                    <thead>
+                        <tr style="border-bottom: 1px solid #cccccc; text-align: left;">
+                            <th scope="col" style="padding: 0 15px 0 0;">Item</th>
+                            <th scope="col" align="right">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Lorem ipsum -->
+                        <tr>
+                            <td><a href="https://example.com?a=1&amp;b=2">Lorem &amp; ipsum</a>&nbsp;&copy;</td>
+                            <td align="right">$10.00</td>
+                        </tr>
+                        <!--[if mso]><tr><td colspan="2">Hello Outlook</td></tr><![endif]-->
+                        <tr>
+                            <td><img src="https://example.com/image.png" alt="" width="50" /></td>
+                            <td align="right"><table><tr><td>$20.00</td></tr></table></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="2">Total: <b>$30.00</b></td></tr>
+                    </tfoot>
+                </mj-table>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Table\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class TableTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_renders_a_table(): void
     {
@@ -129,6 +132,13 @@ class TableTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_leaves_out_attributes_mjml_does_not_use(): void
     {
         $this->assertSame(
@@ -183,6 +193,23 @@ class TableTest extends TestCase
             'percent' => ['50%', 'width:50%', 'width="50%"'],
             'pixels' => ['300px', 'width:300px', 'width="300"'],
             'automatic' => ['auto', 'width:auto', 'width="auto"'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute' => ['attributes'],
+            'widths' => ['widths'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'every part of a table' => ['contents'],
         ];
     }
 
