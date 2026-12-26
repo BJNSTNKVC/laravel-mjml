@@ -1,0 +1,18 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all padding="10px" />
+            <mj-image border-radius="8px" fluid-on-mobile="true" />
+            <mj-class name="small" align="left" width="100px" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-image src="https://example.com/default.jpg" />
+                <mj-image mj-class="small" src="https://example.com/small.jpg" />
+                <mj-image mj-class="small" align="right" fluid-on-mobile="false" padding-top="0" src="https://example.com/own.jpg" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
