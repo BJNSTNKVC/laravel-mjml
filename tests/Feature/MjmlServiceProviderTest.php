@@ -9,6 +9,7 @@ use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\View\ComponentFinder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
@@ -35,7 +36,7 @@ class MjmlServiceProviderTest extends TestCase
 
         $this->assertTrue(Config::get('mjml.tags'));
         $this->assertSame('soft', Config::get('mjml.validation'));
-        $this->assertSame([config_path('mjml.php')], array_values($paths));
+        $this->assertSame([App::configPath('mjml.php')], array_values($paths));
         $this->assertFileExists((string) array_key_first($paths));
     }
 

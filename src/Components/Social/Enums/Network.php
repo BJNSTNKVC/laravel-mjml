@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Social\Enums;
 
+use Illuminate\Support\Facades\URL;
+
 enum Network: string
 {
     case Facebook = 'facebook';
@@ -51,7 +53,7 @@ enum Network: string
      */
     public function iconUrl(): string
     {
-        return asset(self::PUBLIC_FOLDER."/{$this->icon()}.png");
+        return URL::asset(self::PUBLIC_FOLDER."/{$this->icon()}.png");
     }
 
     /**

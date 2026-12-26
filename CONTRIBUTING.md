@@ -139,6 +139,18 @@ The blank lines only show the steps and subjects here. Classes have no comments 
 
 Tests of methods follow the same order, after those of the attributes.
 
+## Global helpers
+
+Code and tests do without Laravel's global helpers, such as `app()`, `asset()` and `response()`. Many of them only exist
+in the full framework, and they hide what a class depends on. Use the first of these that fits:
+
+1. Create the object, as `IconController` does with `new BinaryFileResponse()`.
+2. Inject it, or use `$this->app` while the service provider boots.
+3. Call the facade: `App::make()`, `App::basePath()` or `URL::asset()`.
+
+Components can't have anything injected, as the parameters of their constructor are their attributes. `env()` in the
+config, and `blank()` and `filled()`, which only look at the value they are given, are fine.
+
 ## Components
 
 Everything about a component lives in its own folder in `src/Components`, named after its tag without `mj-`. Child tags

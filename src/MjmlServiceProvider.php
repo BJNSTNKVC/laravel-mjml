@@ -10,6 +10,7 @@ use Bjnstnkvc\Mjml\Validation\Validator;
 use Bjnstnkvc\Mjml\View\ComponentFinder;
 use Bjnstnkvc\Mjml\View\Placeholders;
 use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -40,12 +41,12 @@ class MjmlServiceProvider extends ServiceProvider
         Blade::prepareStringsForCompilationUsing(fn (string $blade): string => Tags::prefix($blade));
 
         $this->publishes([__DIR__.'/../config/mjml.php' => $this->app->configPath('mjml.php')], 'mjml-config');
-        $this->publishes([Network::PACKAGE_FOLDER => public_path(Network::PUBLIC_FOLDER)], ['mjml-assets', 'laravel-assets']);
+        $this->publishes([Network::PACKAGE_FOLDER => $this->app->publicPath(Network::PUBLIC_FOLDER)], ['mjml-assets', 'laravel-assets']);
 
         Event::listen(function (MessageSending $event): void {
             $html = $event->message->getHtmlBody();
 
-            Validator::sent(is_string($html) ? $html : '', app(Placeholders::class));
+            Validator::sent(is_string($html) ? $html : '', App::make(Placeholders::class));
         });
     }
 }

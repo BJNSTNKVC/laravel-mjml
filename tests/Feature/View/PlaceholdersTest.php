@@ -92,7 +92,7 @@ class PlaceholdersTest extends TestCase
      */
     private function render(Component $component, string $slot = ''): string
     {
-        $component->withName(Str::kebab(class_basename($component)));
+        $component->withName(Str::kebab(Str::afterLast($component::class, '\\')));
 
         $html = $component->resolveView()([...$component->data(), 'slot' => new ComponentSlot($slot)]);
 

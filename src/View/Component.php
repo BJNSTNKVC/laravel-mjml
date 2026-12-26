@@ -11,6 +11,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
 use Illuminate\View\Component as BladeComponent;
 use Illuminate\View\ComponentSlot;
@@ -131,7 +132,7 @@ abstract class Component extends BladeComponent implements Htmlable
             /** @var array<string, mixed> $data */
             $this->viewData = $data;
 
-            $this->placeholders = app(Placeholders::class);
+            $this->placeholders = App::make(Placeholders::class);
 
             return $this->isRoot() ? $this->placeholders->fill($this) : $this->placeholders->hold($this);
         };
