@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Css\Selectors;
 
+use Bjnstnkvc\Mjml\Css\Selectors\Enums\Combinator;
 use Bjnstnkvc\Mjml\Exceptions\InvalidSelector;
 use DOMElement;
 use WeakMap;

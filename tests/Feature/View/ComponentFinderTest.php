@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Feature\Helpers;
+namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
-use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Modules\Mjml\View\Components\Mjml;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Modules\Panel\View\Components\MjList;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Modules\Panel\View\Components\Panel;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Modules\Panel\View\Components\PanelItem;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Bjnstnkvc\Mjml\View\ComponentFinder;
 use PHPUnit\Framework\Attributes\Test;
 
 class ComponentFinderTest extends TestCase

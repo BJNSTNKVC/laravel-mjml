@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Helpers;
+namespace Bjnstnkvc\Mjml\View;
 
 use Illuminate\Support\Str;
 

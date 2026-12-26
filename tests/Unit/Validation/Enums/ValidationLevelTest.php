@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Unit\Enums;
+namespace Bjnstnkvc\Mjml\Tests\Unit\Validation\Enums;
 
-use Bjnstnkvc\Mjml\Enums\ValidationLevel;
+use Bjnstnkvc\Mjml\Validation\Enums\ValidationLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

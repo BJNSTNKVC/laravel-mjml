@@ -80,6 +80,26 @@ see what is missing.
 
 Browser tests need the browser container running.
 
+## Folders
+
+The folder of a class in `src` tells what kind of class it is:
+
+| Folder       | Classes                                                                                |
+|--------------|----------------------------------------------------------------------------------------|
+| `Components` | The components, each in a [folder of its own](#components).                            |
+| `Concerns`   | Traits that components share.                                                          |
+| `Css`        | Everything that reads CSS, finds elements by selector and changes them.                |
+| `Enums`      | Enums used all over the package.                                                       |
+| `Exceptions` | Exceptions the package throws.                                                         |
+| `Helpers`    | Classes with only static methods, which hold no value.                                 |
+| `Validation` | Everything that finds mistakes in an email.                                            |
+| `Values`     | Value objects, which hold a value and return a new one instead of changing it.         |
+| `View`       | The classes components extend, and those that find them, fill them in and render them. |
+
+Enums that belong to one part of the package go in an `Enums` folder in there, such as `Css/Selectors/Enums` and
+`Validation/Enums`. Outside of components, tests go in the same folder as the class, under `tests/Unit` or
+`tests/Feature`.
+
 ## Components
 
 Everything about a component lives in its own folder in `src/Components`, named after its tag without `mj-`. Child tags
@@ -215,7 +235,7 @@ attributes the way MJML reads them, so `padding-left` wins over `padding`:
 | `paddingSize(Side::Left)` | Padding on one side. Pass `'inner-padding'` second to read another one. |
 | `borderSize(Side::Left)`  | Border on one side. Pass `'inner-border'` second to read another one.   |
 
-The rules several components share are in `Bjnstnkvc\Mjml\Helpers`:
+The sizes and positions components calculate with are value objects in `Bjnstnkvc\Mjml\Values`:
 
 | Class                | Description                                                                   |
 |----------------------|-------------------------------------------------------------------------------|
@@ -223,7 +243,8 @@ The rules several components share are in `Bjnstnkvc\Mjml\Helpers`:
 | `Sides`              | Four sides of a padding in one unit, written as MJML does.                    |
 | `Gutter`             | Width, padding and class a column gets from the gutter of its section.        |
 | `BackgroundPosition` | Horizontal and vertical position of a background image, also in percent.      |
-| `Number`             | Reads, rounds and writes numbers as JavaScript does.                          |
+
+`Bjnstnkvc\Mjml\Helpers\Number` reads, rounds and writes numbers as JavaScript does.
 
 Use these in `render()`, in the view or in methods called from it. They aren't known in the constructor yet.
 

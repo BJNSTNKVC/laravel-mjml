@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Enums;
+namespace Bjnstnkvc\Mjml\Validation\Enums;
 
 enum ValidationLevel: string
 {

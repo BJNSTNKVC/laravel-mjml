@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Validation;
 
-use Bjnstnkvc\Mjml\Enums\ValidationLevel;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMarkup;
+use Bjnstnkvc\Mjml\Validation\Enums\ValidationLevel;
 use Bjnstnkvc\Mjml\View\Component;
 use Bjnstnkvc\Mjml\View\Placeholders;
 use Illuminate\Support\Collection;

@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Css\Selectors;
+namespace Bjnstnkvc\Mjml\Css\Selectors\Enums;
 
+use Bjnstnkvc\Mjml\Css\Selectors\Conditions\Condition;
+use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
 use DOMElement;
 
 enum PseudoClass: string implements Condition

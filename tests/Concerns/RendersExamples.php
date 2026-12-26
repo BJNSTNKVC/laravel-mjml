@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Concerns;
 
-use Bjnstnkvc\Mjml\Helpers\ComponentFinder;
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\Support\Markup;
+use Bjnstnkvc\Mjml\View\ComponentFinder;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 

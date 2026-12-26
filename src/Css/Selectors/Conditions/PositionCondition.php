@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Css\Selectors\Conditions;
 
-use Bjnstnkvc\Mjml\Css\Selectors\Condition;
 use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
 use Bjnstnkvc\Mjml\Css\Selectors\Selector;
 use Bjnstnkvc\Mjml\Css\Selectors\Series;
