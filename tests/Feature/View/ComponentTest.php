@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
 use Bjnstnkvc\Mjml\Enums\Side;
-use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RendersExamples;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Section;
 use Bjnstnkvc\Mjml\Tests\TestCase;
@@ -14,7 +13,6 @@ use PHPUnit\Framework\Attributes\Test;
 
 class ComponentTest extends TestCase
 {
-    use ComparesWithMjml;
     use RendersExamples;
 
     #[Test]
@@ -54,7 +52,7 @@ class ComponentTest extends TestCase
     public function it_reads_attributes_as_mjml_does(): void
     {
         $official = $this->fixture('attributes.html');
-        $html = $this->html($this->components($this->fixture('attributes.mjml')));
+        $html = $this->html($this->fixture('attributes.mjml'));
 
         $this->assertCount(8, $this->widths($official));
         $this->assertSame($this->widths($official), $this->widths($html));

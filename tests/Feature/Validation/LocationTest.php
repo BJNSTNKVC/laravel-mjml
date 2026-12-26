@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\Validation\Location;
 use Illuminate\Support\Facades\File;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class LocationTest extends TestCase
@@ -50,6 +51,15 @@ class LocationTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('views')]
+    public function it_finds_the_line_of_a_tag_without_the_prefix(string $view): void
+    {
+        $location = $this->location($view, "<?php \$component->withName('mj-text'); ?>\n\n\n<?php \$component->withName('mj-text'); ?>");
+
+        $this->assertSame("Line 3 of {$this->folder}/email.blade.php", $location->toString('mj-text'));
+    }
+
+    #[Test]
     public function it_shortens_paths_inside_the_app(): void
     {
         $this->app?->setBasePath($this->folder);
@@ -72,6 +82,21 @@ class LocationTest extends TestCase
     {
         $this->assertSame('', (new Location(__FILE__, 1))->toString('mj-text'));
         $this->assertSame('', (new Location('', 0))->toString('mj-text'));
+    }
+
+    /**
+     * Views with their second text on the third line.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function views(): array
+    {
+        return [
+            'only tags without it' => ["<mj-text>\n\n<mj-text>"],
+            'both kinds of tags' => ["<mj-text>\n\n<x-mj-text>"],
+            'tags in a comment' => ["<mj-text>\n{{-- <mj-text> --}}\n<mj-text>"],
+            'tags in an echo' => ["<mj-text>{{ '<mj-text>' }}\n\n<mj-text>"],
+        ];
     }
 
     /**

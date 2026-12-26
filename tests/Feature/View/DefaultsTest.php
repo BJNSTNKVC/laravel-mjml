@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
-use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\RendersExamples;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
 
 class DefaultsTest extends TestCase
 {
-    use ComparesWithMjml;
     use RendersExamples;
 
     #[Test]
     public function it_picks_the_attributes_that_win_as_mjml_does(): void
     {
         $official = $this->fixture('defaults.html');
-        $html = $this->html($this->components($this->fixture('defaults.mjml')));
+        $html = $this->html($this->fixture('defaults.mjml'));
 
         $this->assertCount(2, $this->widths($official));
         $this->assertSame($this->widths($official), $this->widths($html));

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Feature\Validation;
 
 use Bjnstnkvc\Mjml\Exceptions\InvalidMarkup;
-use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\Validation\Problem;
 use Closure;
@@ -26,8 +25,6 @@ use PHPUnit\Framework\Attributes\Test;
 #[WithConfig('mjml.validation', 'strict')]
 class ValidatorTest extends TestCase
 {
-    use ComparesWithMjml;
-
     /**
      * Folder of the fixtures.
      */
@@ -56,7 +53,7 @@ class ValidatorTest extends TestCase
     {
         $path = sys_get_temp_dir().'/mjml-'.bin2hex(random_bytes(8)).'.blade.php';
 
-        file_put_contents($path, $this->components((string) file_get_contents(self::FIXTURES.'/email.invalid.mjml')));
+        copy(self::FIXTURES.'/email.invalid.mjml', $path);
 
         try {
             $problems = $this->problems(fn (): string => View::file($path)->render());

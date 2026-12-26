@@ -31,12 +31,4 @@ trait ComparesWithMjml
     {
         $this->assertSame(Markup::normalize($expected), Markup::normalize($actual));
     }
-
-    /**
-     * Turn MJML tags into the package's components.
-     */
-    private function components(string $mjml): string
-    {
-        return (string) preg_replace('~<(/?)(?=mjml\b|mj-)~', '<$1x-', $mjml);
-    }
 }

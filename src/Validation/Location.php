@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Validation;
 
+use Bjnstnkvc\Mjml\Helpers\Tags;
 use Illuminate\Support\Str;
 
 class Location
@@ -62,11 +63,12 @@ class Location
         $name = "->withName('{$tag}')";
         $lines = explode("\n", $compiled);
         $before = implode("\n", array_slice($lines, 0, $this->line));
+        $blade = $this->withoutUncompiled(Tags::prefix($source));
 
         // Compiled views have more lines than the ones they are made from, although
         // their tags stay in the same order. We will count how many of this tag
         // come first, and then look up the tag with that number in the view.
-        preg_match_all("~<\s*x[-:]{$tag}(?=[\s/>])~", $this->withoutUncompiled($source), $tags, PREG_OFFSET_CAPTURE);
+        preg_match_all("~<\s*x[-:]{$tag}(?=[\s/>])~", $blade, $tags, PREG_OFFSET_CAPTURE);
 
         $offset = $tags[0][substr_count($before, $name) - 1][1] ?? null;
 
@@ -74,7 +76,7 @@ class Location
             return null;
         }
 
-        return substr_count($source, "\n", 0, $offset) + 1;
+        return substr_count($blade, "\n", 0, $offset) + 1;
     }
 
     /**
