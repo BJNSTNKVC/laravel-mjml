@@ -1,0 +1,23 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-social icon-size="50%">
+                    <mj-social-element name="x">Percent</mj-social-element>
+                    <mj-social-element name="x" icon-size="24.7px">Decimals</mj-social-element>
+                    <mj-social-element name="x" icon-size="0">Zero</mj-social-element>
+                    <mj-social-element name="x" icon-height="40px">Height</mj-social-element>
+                    <mj-social-element name="x" icon-height="50%">Height in percent</mj-social-element>
+                </mj-social>
+                <mj-social icon-height="30px" align="left">
+                    <mj-social-element name="x">Height of the parent</mj-social-element>
+                    <mj-social-element name="x" icon-size="40px">Width</mj-social-element>
+                </mj-social>
+                <mj-social icon-padding="0" inner-padding="0" text-padding="0">
+                    <mj-social-element name="x">No padding</mj-social-element>
+                    <mj-social-element name="x" padding="5%">Padding in percent</mj-social-element>
+                </mj-social>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

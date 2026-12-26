@@ -1,0 +1,28 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all color="#111111" font-family="Arial, sans-serif" font-style="italic" border="1px solid #cccccc" />
+            <mj-social icon-size="30px" line-height="30px" font-weight="700" />
+            <mj-social-element font-size="15px" text-padding="1px" href="https://example.com" />
+            <mj-class name="large" icon-size="48px" text-decoration="underline" color="#222222" />
+            <mj-class name="dark" border-radius="10px" icon-padding="3px">
+                <mj-social-element border-radius="20px" background-color="#1d3557" />
+            </mj-class>
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-social>
+                    <mj-social-element name="facebook">Hello John Doe</mj-social-element>
+                    <mj-social-element name="facebook" mj-class="large">Hello Jane Doe</mj-social-element>
+                    <mj-social-element name="facebook" mj-class="large" color="#e63946" icon-size="60px">Lorem ipsum</mj-social-element>
+                </mj-social>
+                <mj-social mj-class="dark" color="#0000ff" font-size="20px" inner-padding="7px">
+                    <mj-social-element name="facebook">Hello John Doe</mj-social-element>
+                    <mj-social-element name="facebook" color="#e63946" padding="2px">Hello Jane Doe</mj-social-element>
+                </mj-social>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

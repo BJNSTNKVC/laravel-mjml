@@ -1,0 +1,32 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-social border="" border-radius="" css-class="" font-family="" font-style="" font-weight="" text-decoration="">
+                    <mj-social-element name="facebook" href="https://example.com">Hello John Doe</mj-social-element>
+                    <mj-social-element
+                        alt=""
+                        border=""
+                        border-radius=""
+                        css-class=""
+                        font-family=""
+                        font-style=""
+                        font-weight=""
+                        href=""
+                        name=""
+                        rel=""
+                        sizes=""
+                        src=""
+                        srcset=""
+                        target=""
+                        text-decoration=""
+                        title=""
+                    >
+                        Hello Jane Doe
+                    </mj-social-element>
+                    <mj-social-element name="facebook" href="https://example.com" rel="" src="" target="">Lorem ipsum</mj-social-element>
+                </mj-social>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

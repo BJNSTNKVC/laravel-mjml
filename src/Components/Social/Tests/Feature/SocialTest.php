@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Social\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,13 @@ use PHPUnit\Framework\Attributes\Test;
 
 class SocialTest extends TestCase
 {
+    use ComparesWithMjml;
+
+    /**
+     * Address MJML loads its icons from.
+     */
+    private const string OFFICIAL_ICONS = 'https://www.mailjet.com/images/theme/v1/icons/ico-social/';
+
     #[Test]
     public function it_puts_the_networks_in_a_row(): void
     {
@@ -66,6 +74,19 @@ class SocialTest extends TestCase
         $this->assertStringContainsString(
             'https://fonts.googleapis.com/css?family=Lato',
             $this->email('<x-mj-social font-family="Lato, Arial"><x-mj-social-element>Lorem ipsum</x-mj-social-element></x-mj-social>'),
+        );
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $path = __DIR__."/../Fixtures/{$fixture}";
+        $official = (string) file_get_contents("{$path}.html");
+
+        $this->assertSameMarkup(
+            str_replace(self::OFFICIAL_ICONS, 'http://localhost/vendor/mjml/social/', $official),
+            $this->html((string) file_get_contents("{$path}.mjml")),
         );
     }
 
@@ -167,6 +188,25 @@ class SocialTest extends TestCase
             'line height' => ['line-height', '30px', 'line-height:30px;'],
             'text decoration' => ['text-decoration', 'underline', 'text-decoration:underline;'],
             'text padding' => ['text-padding', '9px', 'vertical-align:middle;padding:9px;'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every network' => ['networks'],
+            'every attribute in a row' => ['horizontal'],
+            'every attribute in a list' => ['vertical'],
+            'sizes of the icons' => ['sizes'],
+            'attributes set in the head and passed on' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'tags, entities, comments and raw contents' => ['contents'],
         ];
     }
 
