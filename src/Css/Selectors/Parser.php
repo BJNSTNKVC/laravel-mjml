@@ -132,26 +132,6 @@ class Parser
     }
 
     /**
-     * Read the selectors of a list without a mistake.
-     *
-     * @return array<int, Selector>
-     */
-    private static function parseForgiving(string $selectors): array
-    {
-        $parsed = [];
-
-        foreach (Syntax::pieces($selectors, ',') as $selector) {
-            try {
-                $parsed = [...$parsed, ...self::parse($selector, true)];
-            } catch (InvalidSelector) {
-                continue;
-            }
-        }
-
-        return $parsed;
-    }
-
-    /**
      * Read a selector up to its end.
      */
     private function selector(bool $relative): Selector
@@ -315,6 +295,26 @@ class Parser
             'dir' => $this->direction($arguments),
             default => $this->fail(),
         };
+    }
+
+    /**
+     * Read the selectors of a list without a mistake.
+     *
+     * @return array<int, Selector>
+     */
+    private static function parseForgiving(string $selectors): array
+    {
+        $parsed = [];
+
+        foreach (Syntax::pieces($selectors, ',') as $selector) {
+            try {
+                $parsed = [...$parsed, ...self::parse($selector, true)];
+            } catch (InvalidSelector) {
+                continue;
+            }
+        }
+
+        return $parsed;
     }
 
     /**

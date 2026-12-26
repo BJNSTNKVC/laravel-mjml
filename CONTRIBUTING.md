@@ -100,6 +100,45 @@ Enums that belong to one part of the package go in an `Enums` folder in there, s
 `Validation/Enums`. Outside of components, tests go in the same folder as the class, under `tests/Unit` or
 `tests/Feature`.
 
+## Methods
+
+The members of a class always come in the same order, components and all other classes alike. Leave out the steps that a
+class has nothing for:
+
+1. Traits, enum cases, constants and properties.
+2. The constructor, then the static methods that create the class, such as `parse()`.
+3. In components, `render()` and then `toHtml()`.
+4. Public methods that override one of the class it extends, in the order that class has them.
+5. Its own public methods.
+6. Protected methods, again with those that override one first.
+7. Private methods.
+
+Within each step, methods about the same thing sit together. A private method goes below the one that calls it, or below
+the others on its subject when several do. A new method therefore goes next to those it belongs with, not at the end:
+
+```php
+class Example extends BodyComponent
+{
+    public function __construct(...)
+
+    public function render(): View
+
+    public function innerWidth(): float
+    public function headStyle(string $breakpoint): string
+
+    public function contentWidth(): int
+
+    private function background(): array
+    private function position(): BackgroundPosition
+
+    private function linkClass(): ?string
+}
+```
+
+The blank lines only show the steps and subjects here. Classes have no comments that name them.
+
+Tests of methods follow the same order, after those of the attributes.
+
 ## Components
 
 Everything about a component lives in its own folder in `src/Components`, named after its tag without `mj-`. Child tags
@@ -129,7 +168,7 @@ becomes `<x-mjml>`, and `MjClass` becomes `<x-mj-class>`, as PHP reserves the na
 
 ### Classes
 
-Component classes are all written the same way:
+Component classes are all written the same way, with their methods in [the usual order](#methods):
 
 - A constructor with nothing but promoted parameters has a body with only `//` in it.
 - `render()` returns `$this->view()`, with one line for each value passed to the view.

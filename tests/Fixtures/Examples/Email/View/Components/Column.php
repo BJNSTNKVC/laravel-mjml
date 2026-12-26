@@ -47,17 +47,15 @@ class Column extends BodyComponent
     }
 
     /**
-     * Width of the column, in pixels.
+     * Width this component leaves for its children, in pixels.
      */
-    public function outerWidth(): float
+    #[Override]
+    public function innerWidth(): float
     {
-        if ($this->width === null || $this->width === '') {
-            return $this->containerWidth() / $this->siblings();
-        }
-
-        $size = Size::parse($this->width, decimals: true);
-
-        return $size->toPixels($this->containerWidth())->value;
+        return $this->outerWidth()
+            - $this->spacing()
+            - $this->borderSize(Side::Left, 'inner-border')
+            - $this->borderSize(Side::Right, 'inner-border');
     }
 
     /**
@@ -72,14 +70,16 @@ class Column extends BodyComponent
     }
 
     /**
-     * Width this component leaves for its children, in pixels.
+     * Width of the column, in pixels.
      */
-    #[Override]
-    public function innerWidth(): float
+    public function outerWidth(): float
     {
-        return $this->outerWidth()
-            - $this->spacing()
-            - $this->borderSize(Side::Left, 'inner-border')
-            - $this->borderSize(Side::Right, 'inner-border');
+        if ($this->width === null || $this->width === '') {
+            return $this->containerWidth() / $this->siblings();
+        }
+
+        $size = Size::parse($this->width, decimals: true);
+
+        return $size->toPixels($this->containerWidth())->value;
     }
 }

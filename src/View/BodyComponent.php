@@ -103,6 +103,14 @@ abstract class BodyComponent extends Component
     }
 
     /**
+     * Whether siblings ignore this component when sharing the width.
+     */
+    public function isRaw(): bool
+    {
+        return false;
+    }
+
+    /**
      * Join CSS declarations, leaving out those without a value.
      *
      * @param  array<string, string|null>  $styles
@@ -165,14 +173,6 @@ abstract class BodyComponent extends Component
     public function componentHeadStyle(string $breakpoint): ?string
     {
         return null;
-    }
-
-    /**
-     * Whether siblings ignore this component when sharing the width.
-     */
-    public function isRaw(): bool
-    {
-        return false;
     }
 
     /**
