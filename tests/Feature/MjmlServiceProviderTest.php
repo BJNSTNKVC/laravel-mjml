@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Components\Accordion\Enums\Icon;
 use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\TestCase;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use SplFileInfo;
+use Symfony\Component\Finder\SplFileInfo;
 
 class MjmlServiceProviderTest extends TestCase
 {
@@ -42,7 +43,7 @@ class MjmlServiceProviderTest extends TestCase
 
     #[Test]
     #[DataProvider('tags')]
-    public function it_publishes_the_icons_of_social_networks(string $tag): void
+    public function it_publishes_the_icons_of_its_components(string $tag): void
     {
         $folder = sys_get_temp_dir().'/mjml-'.Str::random();
 
@@ -51,10 +52,14 @@ class MjmlServiceProviderTest extends TestCase
 
         Artisan::call('vendor:publish', ['--tag' => $tag]);
 
-        $icons = Arr::map(Network::cases(), fn (Network $network): string => "{$network->icon()}.png");
-        $published = Arr::map(File::files("{$folder}/vendor/mjml/social"), fn (SplFileInfo $file): string => $file->getFilename());
+        $published = Arr::map(File::allFiles("{$folder}/vendor/mjml"), fn (SplFileInfo $file): string => $file->getRelativePathname());
 
         File::deleteDirectory($folder);
+
+        $icons = [
+            ...Arr::map(Icon::cases(), fn (Icon $icon): string => "accordion/{$icon->value}.png"),
+            ...Arr::map(Network::cases(), fn (Network $network): string => "social/{$network->icon()}.png"),
+        ];
 
         $this->assertEqualsCanonicalizing($icons, $published);
     }
