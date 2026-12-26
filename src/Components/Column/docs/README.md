@@ -134,6 +134,8 @@ Below 480 pixels, or the width set with the [Breakpoint](../../Breakpoint/docs/R
 whole width of the section and stack in the order they are written. To show them the other way around on wider screens,
 set `direction="rtl"` on the section.
 
+To keep columns side by side on phones too, put them in a [Group](../../Group/docs/README.md) component.
+
 Email clients that ignore media queries show the stacked version on every screen, apart from classic Outlook, which
 gets markup of its own. Setting `owa="desktop"` on the [MJML](../../Mjml/docs/README.md) component shows the desktop
 version in older, self-hosted Outlook.com inboxes too.
