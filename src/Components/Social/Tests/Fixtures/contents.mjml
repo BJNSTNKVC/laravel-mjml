@@ -1,0 +1,24 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-social>
+                    <!-- Lorem ipsum -->
+                    <mj-social-element name="facebook" href="https://example.com">
+                        Hello <b>John</b> &amp; <i>Jane</i>&nbsp;Doe &copy;
+                        <!-- Lorem ipsum -->
+                    </mj-social-element>
+                    <mj-raw><!--[if mso]><td>Hello Outlook</td><![endif]--></mj-raw>
+                    <mj-social-element name="x"><b>Lorem</b> <i>ipsum</i></mj-social-element>
+                    <mj-social-element name="web"> </mj-social-element>
+                </mj-social>
+                <mj-social mode="vertical">
+                    <mj-social-element name="facebook" icon-position="right">Hello John Doe</mj-social-element>
+                    <!-- Lorem ipsum -->
+                    <mj-raw><tr><td>Lorem ipsum</td></tr></mj-raw>
+                    <mj-social-element name="web" icon-position="right"></mj-social-element>
+                </mj-social>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

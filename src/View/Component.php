@@ -331,6 +331,16 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * Attributes the components directly inside this one take over.
+     *
+     * @return array<string, string>
+     */
+    protected function childAttributes(): array
+    {
+        return [];
+    }
+
+    /**
      * Whether the email starts with this component.
      */
     protected function isRoot(): bool
@@ -344,7 +354,7 @@ abstract class Component extends BladeComponent implements Htmlable
     private function withDefaults(Defaults $defaults, ?self $parent): static
     {
         $attributes = $parent instanceof self
-            ? $defaults->for($this->componentName, $this->classes() ?? '', $parent->outerClasses())
+            ? $defaults->for($this->componentName, $this->classes() ?? '', $parent->outerClasses(), $parent->childAttributes())
             : [];
 
         if ($attributes === [] && $this->passed === []) {

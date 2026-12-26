@@ -1,0 +1,71 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-social
+                    align="right"
+                    border="1px solid #ff0000"
+                    border-radius="8px"
+                    color="#f00"
+                    container-background-color="#0f0"
+                    css-class="networks footer"
+                    font-family="Helvetica, Arial, sans-serif"
+                    font-size="16px"
+                    font-style="italic"
+                    font-weight="700"
+                    icon-height="40px"
+                    icon-padding="1px 2px 3px 4px"
+                    icon-size="30px"
+                    inner-padding="5px 10px"
+                    line-height="20px"
+                    mode="vertical"
+                    padding="5px 10px 15px 20px"
+                    padding-bottom="1px"
+                    padding-left="2px"
+                    padding-right="3px"
+                    padding-top="4px"
+                    text-decoration="underline"
+                    text-padding="6px 7px"
+                >
+                    <mj-social-element name="github" href="https://example.com">Hello John Doe</mj-social-element>
+                    <mj-social-element
+                        align="right"
+                        alt="John &amp; Jane Doe"
+                        background-color="#00f"
+                        border="2px solid #00ff00"
+                        border-radius="50%"
+                        color="#0f0"
+                        css-class="network last"
+                        font-family="Arial, sans-serif"
+                        font-size="20px"
+                        font-style="normal"
+                        font-weight="400"
+                        href="https://example.com?a=1&amp;b=2"
+                        icon-height="60px"
+                        icon-padding="5px"
+                        icon-position="right"
+                        icon-size="50px"
+                        line-height="1.5"
+                        name="facebook"
+                        padding="1px 2px 3px 4px"
+                        padding-bottom="5px"
+                        padding-left="6px"
+                        padding-right="7px"
+                        padding-top="8px"
+                        rel="noopener"
+                        sizes="(max-width: 480px) 20px, 50px"
+                        src="https://example.com/icon.png"
+                        srcset="https://example.com/icon.png 1x, https://example.com/large.png 2x"
+                        target="_self"
+                        text-decoration="none"
+                        text-padding="9px"
+                        title="John Doe"
+                        vertical-align="top"
+                    >
+                        Hello Jane Doe
+                    </mj-social-element>
+                </mj-social>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

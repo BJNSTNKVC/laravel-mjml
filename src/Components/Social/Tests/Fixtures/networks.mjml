@@ -1,0 +1,48 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-social>
+                    <mj-social-element name="facebook" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="twitter" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="x" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="google" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="pinterest" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="linkedin" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="instagram" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="web" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="snapchat" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="youtube" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="tumblr" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="github" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="xing" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="vimeo" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="medium" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="soundcloud" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="dribbble" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                </mj-social>
+                <mj-social mode="vertical">
+                    <mj-social-element name="facebook-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="twitter-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="x-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="google-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="pinterest-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="linkedin-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="instagram-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="web-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="snapchat-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="youtube-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="tumblr-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="github-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="xing-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="vimeo-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="medium-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="soundcloud-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="dribbble-noshare" href="https://example.com?a=1&amp;b=2">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="freddie" href="https://example.com">Lorem ipsum</mj-social-element>
+                    <mj-social-element name="freddie-noshare" href="https://example.com">Lorem ipsum</mj-social-element>
+                </mj-social>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

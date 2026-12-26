@@ -148,9 +148,17 @@ share the folder of their parent, so `<mj-social>` and `<mj-social-element>` loo
 src/Components/Social
 ├── docs
 │   └── README.md
-├── resources/views
-│   ├── social.blade.php
-│   └── social-element.blade.php
+├── Enums
+│   └── Network.php
+├── Http
+│   └── IconController.php
+├── resources
+│   ├── images
+│   └── views
+│       ├── social.blade.php
+│       ├── social-element.blade.php
+│       ├── social-icon.blade.php
+│       └── social-text.blade.php
 ├── Tests
 │   ├── Browser
 │   ├── Feature
@@ -165,6 +173,9 @@ Nothing has to be registered by hand. The package finds the classes and names ea
 `SocialElement` becomes `<mj-social-element>`. Names that already start with `Mj` don't get `mj-` again: `Mjml`
 becomes `<mjml>`, and `MjClass` becomes `<mj-class>`, as PHP reserves the name `Class`. Views are loaded as
 `mjml::social-element`, and the test suites pick up the tests.
+
+Images that emails load go in `resources/images`. The service provider publishes the icons of `<mj-social>` to the
+public folder of the app, and `routes/mjml.php` serves them until then.
 
 Blade only knows components that start with `x-`, so `Bjnstnkvc\Mjml\Helpers\Tags` adds it to MJML's own tags before a
 view is compiled. Both kinds are the same component from there on, and tests can use either.
@@ -355,11 +366,12 @@ nothing to do for it. When several set the same attribute, the last of these win
 
 1. The default of the parameter.
 2. `<mj-all>`.
-3. The component's tag, such as `<mj-text>`.
-4. `<mj-class>` for each name in its `mj-class`, in the order they are listed there.
-5. Its tag inside the `<mj-class>` of the closest component around it that has an `mj-class`.
-6. The attribute a component of the app passes on to it.
-7. The attribute written on the component itself.
+3. `childAttributes()` of the component it is directly in, by parameter. `<mj-social>` passes on its colors this way.
+4. The component's tag, such as `<mj-text>`.
+5. `<mj-class>` for each name in its `mj-class`, in the order they are listed there.
+6. Its tag inside the `<mj-class>` of the closest component around it that has an `mj-class`.
+7. The attribute a component of the app passes on to it.
+8. The attribute written on the component itself.
 
 To fill them in, the component is created again with `resolve()`. Do the same in code and tests, as attributes passed to
 `new` would be lost.
