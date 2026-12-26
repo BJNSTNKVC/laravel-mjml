@@ -142,7 +142,7 @@ Tests of methods follow the same order, after those of the attributes.
 ## Components
 
 Everything about a component lives in its own folder in `src/Components`, named after its tag without `mj-`. Child tags
-share the folder of their parent, so `<x-mj-social>` and `<x-mj-social-element>` look like this:
+share the folder of their parent, so `<mj-social>` and `<mj-social-element>` look like this:
 
 ```
 src/Components/Social
@@ -162,9 +162,12 @@ src/Components/Social
 ```
 
 Nothing has to be registered by hand. The package finds the classes and names each tag after its class, so
-`SocialElement` becomes `<x-mj-social-element>`. Names that already start with `Mj` don't get the prefix again: `Mjml`
-becomes `<x-mjml>`, and `MjClass` becomes `<x-mj-class>`, as PHP reserves the name `Class`. Views are loaded as
+`SocialElement` becomes `<mj-social-element>`. Names that already start with `Mj` don't get `mj-` again: `Mjml`
+becomes `<mjml>`, and `MjClass` becomes `<mj-class>`, as PHP reserves the name `Class`. Views are loaded as
 `mjml::social-element`, and the test suites pick up the tests.
+
+Blade only knows components that start with `x-`, so `Bjnstnkvc\Mjml\Helpers\Tags` adds it to MJML's own tags before a
+view is compiled. Both kinds are the same component from there on, and tests can use either.
 
 ### Classes
 
@@ -199,10 +202,10 @@ Which class a component extends, both in `Bjnstnkvc\Mjml\View`, depends on where
 | `HeadComponent` | Those that only hold data | They render nothing and have no width, padding or styles for Outlook. |
 
 Both extend `Component`, which has what every component needs: its attributes, its contents and its place in the email.
-Only `<x-mjml>` and `<x-mj-head>` extend that one directly. `<x-mj-raw>` is a `BodyComponent`, though it can go in the
+Only `<mjml>` and `<mj-head>` extend that one directly. `<mj-raw>` is a `BodyComponent`, though it can go in the
 head too.
 
-A `HeadComponent` needs neither a view nor a `render()`. `<x-mjml>` and the other components read what it holds instead.
+A `HeadComponent` needs neither a view nor a `render()`. `<mjml>` and the other components read what it holds instead.
 `content()` returns what is written inside one:
 
 ```php
@@ -217,14 +220,14 @@ class Title extends HeadComponent
 }
 ```
 
-One that does have markup adds a view and overrides `render()` like any other component. `<x-mj-preview>` does, and also
+One that does have markup adds a view and overrides `render()` like any other component. `<mj-preview>` does, and also
 returns nothing from `toHtml()`, as its markup goes in the body.
 
 ### Sizes
 
 Blade renders the inside of a component before the component itself, so a column can't ask how many columns there are, or
 an image how wide its column is. Every component therefore puts a placeholder in the email instead. Once all of
-`<x-mjml>` is known, the views are rendered from the outside in, and each `BodyComponent` can use:
+`<mjml>` is known, the views are rendered from the outside in, and each `BodyComponent` can use:
 
 | Member             | Description                                                                              |
 |--------------------|------------------------------------------------------------------------------------------|
@@ -247,9 +250,9 @@ public function innerWidth(): float
 ```
 
 Components that change on wider screens override `mediaQueries()`, which returns the rules by class, along with
-`parent::mediaQueries()` for those of the children. `<x-mjml>` collects them from the body and puts them in the head.
+`parent::mediaQueries()` for those of the children. `<mjml>` collects them from the body and puts them in the head.
 
-Components with styles of their own for the head, such as those for phones, override `headStyle()`, which `<x-mjml>`
+Components with styles of their own for the head, such as those for phones, override `headStyle()`, which `<mjml>`
 adds once for each tag, or `componentHeadStyle()`, which it adds for each component. Both receive the breakpoint, from
 which columns sit side by side, and return `null` when there is nothing to add. As in MJML, the styles of components
 come before those of tags. `Bjnstnkvc\Mjml\Helpers\Breakpoint::lower()` turns the breakpoint into the widest phone
@@ -301,22 +304,22 @@ Two kinds of components override one more method. `isRoot()` returns `true` for 
 A section puts each child in a table cell for classic Outlook. Override `outlookStyles()` in components that go directly
 in one to style that cell. `outlookClass()` returns the component's `css-class` with `-outlook` after each class.
 
-Write the markup for classic Outlook in `<!--[if mso | IE]>` comments, formatted like the rest of the view. `<x-mjml>`
+Write the markup for classic Outlook in `<!--[if mso | IE]>` comments, formatted like the rest of the view. `<mjml>`
 removes the spaces between their tags and joins neighbouring ones, as MJML does, so closing one comment and opening the
 next leaves nothing behind.
 
-Format views for reading, as their indentation never reaches an inbox. `<x-mjml>` passes the finished email through
+Format views for reading, as their indentation never reaches an inbox. `<mjml>` passes the finished email through
 `Bjnstnkvc\Mjml\Helpers\Html::minify()`, which reduces the spaces in the markup and in inline styles and leaves out an
 empty `class` or `style`. Tests that look for an inline style therefore expect `font-size:0px;padding:5px;`.
 
-CSS from `<x-mj-style inline="inline">` is put on the elements it matches by `Bjnstnkvc\Mjml\Css\Inliner`, once the
+CSS from `<mj-style inline="inline">` is put on the elements it matches by `Bjnstnkvc\Mjml\Css\Inliner`, once the
 whole email has rendered, so components have nothing to do for it. It follows the rules of the inliner MJML uses and
 leaves every tag that no selector matches as it was.
 
-Attributes from `<x-mj-html-attributes>` are added to the finished body through `Bjnstnkvc\Mjml\Css\Document`, before
+Attributes from `<mj-html-attributes>` are added to the finished body through `Bjnstnkvc\Mjml\Css\Document`, before
 its fonts are collected and any CSS is put on elements. Components have nothing to do for these either.
 
-Without `<x-mjml>` around them, components render only their placeholder, so tests always render a whole email.
+Without `<mjml>` around them, components render only their placeholder, so tests always render a whole email.
 
 ### Attributes
 
@@ -347,14 +350,14 @@ Make every parameter a string, and `null` by default when MJML has no default. T
 
 In views, `{{ $styles(['color' => $color]) }}` writes inline styles and leaves out those that are `null`.
 
-An email can set defaults in `<x-mj-attributes>`. They are filled in before the views are rendered, so components have
+An email can set defaults in `<mj-attributes>`. They are filled in before the views are rendered, so components have
 nothing to do for it. When several set the same attribute, the last of these wins:
 
 1. The default of the parameter.
-2. `<x-mj-all>`.
-3. The component's tag, such as `<x-mj-text>`.
-4. `<x-mj-class>` for each name in its `mj-class`, in the order they are listed there.
-5. Its tag inside the `<x-mj-class>` of the closest component around it that has an `mj-class`.
+2. `<mj-all>`.
+3. The component's tag, such as `<mj-text>`.
+4. `<mj-class>` for each name in its `mj-class`, in the order they are listed there.
+5. Its tag inside the `<mj-class>` of the closest component around it that has an `mj-class`.
 6. The attribute a component of the app passes on to it.
 7. The attribute written on the component itself.
 
@@ -363,7 +366,7 @@ To fill them in, the component is created again with `resolve()`. Do the same in
 
 ### Validation
 
-`<x-mjml>` checks the whole email before it renders, so components have nothing to do for it. An attribute is known when
+`<mjml>` checks the whole email before it renders, so components have nothing to do for it. An attribute is known when
 it is a parameter of the constructor. Which components go where is in `Bjnstnkvc\Mjml\Validation\Nesting`, which already
 lists every component of MJML.
 
@@ -371,8 +374,8 @@ lists every component of MJML.
 
 Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with
 MJML's output next to it in an `.html` file of the same name. A test passes its path to `assertMatchesMjml()`, from the
-`ComparesWithMjml` trait, which renders the same markup with the package's components and reports every difference
-except formatting.
+`ComparesWithMjml` trait, which renders the same file with the package's components and reports every difference except
+formatting.
 
 Node.js is only needed to generate the `.html` files, never to run the tests. Start its container and install MJML with:
 

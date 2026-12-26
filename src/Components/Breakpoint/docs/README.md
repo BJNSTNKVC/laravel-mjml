@@ -8,21 +8,21 @@ Columns stack below that width, and sit side by side from it up.
 Put it in the [Head](../../Head/docs/README.md):
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-breakpoint width="320px" />
-    </x-mj-head>
-    <x-mj-body>
-        <x-mj-section>
-            <x-mj-column>
-                <x-mj-text>Hello John Doe!</x-mj-text>
-            </x-mj-column>
-            <x-mj-column>
-                <x-mj-text>Lorem ipsum</x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-    </x-mj-body>
-</x-mjml>
+<mjml lang="en">
+    <mj-head>
+        <mj-breakpoint width="320px" />
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Hello John Doe!</mj-text>
+            </mj-column>
+            <mj-column>
+                <mj-text>Lorem ipsum</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
 ```
 
 This renders, in the `<head>` of the email:

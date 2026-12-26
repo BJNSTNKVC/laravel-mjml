@@ -8,22 +8,22 @@ no setting for, such as those an email editor, analytics or a test looks for.
 Put it in the [Head](../../Head/docs/README.md), with a selector for the elements and the attributes to add to them:
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-html-attributes>
-            <x-mj-selector path=".greeting div">
-                <x-mj-html-attribute name="data-id">42</x-mj-html-attribute>
-            </x-mj-selector>
-        </x-mj-html-attributes>
-    </x-mj-head>
-    <x-mj-body>
-        <x-mj-section>
-            <x-mj-column>
-                <x-mj-text css-class="greeting">Hello John Doe!</x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-    </x-mj-body>
-</x-mjml>
+<mjml lang="en">
+    <mj-head>
+        <mj-html-attributes>
+            <mj-selector path=".greeting div">
+                <mj-html-attribute name="data-id">42</mj-html-attribute>
+            </mj-selector>
+        </mj-html-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text css-class="greeting">Hello John Doe!</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
 ```
 
 The text renders with the attribute, here without its styles:
@@ -38,21 +38,21 @@ The component itself leaves nothing in the email.
 
 ## Contents
 
-| Component               | Description                                                 |
-|-------------------------|-------------------------------------------------------------|
-| `<x-mj-selector>`       | Elements to add attributes to.                              |
-| `<x-mj-html-attribute>` | Attribute to add, with its value in it. Goes in a selector. |
+| Component             | Description                                                 |
+|-----------------------|-------------------------------------------------------------|
+| `<mj-selector>`       | Elements to add attributes to.                              |
+| `<mj-html-attribute>` | Attribute to add, with its value in it. Goes in a selector. |
 
-There can be any number of both. Anything else in `<x-mj-html-attributes>` or `<x-mj-selector>` is left out.
+There can be any number of both. Anything else in `<mj-html-attributes>` or `<mj-selector>` is left out.
 
 ## Attributes
 
-`<x-mj-html-attributes>` has none. The other two have one each:
+`<mj-html-attributes>` has none. The other two have one each:
 
-| Component               | Attribute | Default | Description                   |
-|-------------------------|-----------|---------|-------------------------------|
-| `<x-mj-selector>`       | `path`    | None    | CSS selector of the elements. |
-| `<x-mj-html-attribute>` | `name`    | None    | Name of the attribute to add. |
+| Component             | Attribute | Default | Description                   |
+|-----------------------|-----------|---------|-------------------------------|
+| `<mj-selector>`       | `path`    | None    | CSS selector of the elements. |
+| `<mj-html-attribute>` | `name`    | None    | Name of the attribute to add. |
 
 A selector without a `path` does nothing, and neither does an attribute without a `name` or with one HTML doesn't allow,
 such as a name with a space in it.
@@ -71,18 +71,18 @@ Nearly every CSS selector works, `:has()` included. These don't match anything:
 - `:dir()` for text whose direction depends on its contents, as with `dir="auto"`.
 - Selectors with a mistake in them, such as an unknown namespace.
 
-In a list with commas, one of these can keep the others from matching too, so give it an `<x-mj-selector>` of its own.
+In a list with commas, one of these can keep the others from matching too, so give it an `<mj-selector>` of its own.
 Nothing warns about a selector that matches no element.
 
 ## Values
 
-The value is the text in `<x-mj-html-attribute>`, without the spaces around it. An empty one adds the attribute with an
+The value is the text in `<mj-html-attribute>`, without the spaces around it. An empty one adds the attribute with an
 empty value. Values are escaped, so they can hold anything Blade can print, JSON included:
 
 ```blade
-<x-mj-selector path=".order">
-    <x-mj-html-attribute name="data-order">{{ json_encode(['id' => $order->id]) }}</x-mj-html-attribute>
-</x-mj-selector>
+<mj-selector path=".order">
+    <mj-html-attribute name="data-order">{{ json_encode(['id' => $order->id]) }}</mj-html-attribute>
+</mj-selector>
 ```
 
 ```html

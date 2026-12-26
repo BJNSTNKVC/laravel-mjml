@@ -8,23 +8,23 @@ The Head component holds everything that applies to the whole email rather than 
 
 ## Usage
 
-Put it directly inside `<x-mjml>`, usually before the body:
+Put it directly inside `<mjml>`, usually before the body:
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-title>Welcome, John Doe</x-mj-title>
-        <x-mj-attributes>
-            <x-mj-text color="#333333" />
-        </x-mj-attributes>
-        <x-mj-raw>
+<mjml lang="en">
+    <mj-head>
+        <mj-title>Welcome, John Doe</mj-title>
+        <mj-attributes>
+            <mj-text color="#333333" />
+        </mj-attributes>
+        <mj-raw>
             <meta name="color-scheme" content="light dark">
-        </x-mj-raw>
-    </x-mj-head>
-    <x-mj-body>
+        </mj-raw>
+    </mj-head>
+    <mj-body>
         ...
-    </x-mj-body>
-</x-mjml>
+    </mj-body>
+</mjml>
 ```
 
 This renders, shortened to its structure:
@@ -47,30 +47,30 @@ An email doesn't need one. Without it, the document still has the settings and s
 
 The components that go in it are:
 
-| Component                | Description                                          |
-|--------------------------|------------------------------------------------------|
-| `<x-mj-attributes>`      | Defaults for the attributes of other components.     |
-| `<x-mj-breakpoint>`      | Screen width below which columns stack.              |
-| `<x-mj-font>`            | Font to load from a URL.                             |
-| `<x-mj-html-attributes>` | Attributes to add to elements of the finished email. |
-| `<x-mj-preview>`         | Text inboxes show next to the subject.               |
-| `<x-mj-raw>`             | HTML to add as it is, at the end of the `<head>`.    |
-| `<x-mj-style>`           | CSS for the whole email.                             |
-| `<x-mj-title>`           | Title of the email, read out by screen readers.      |
+| Component              | Description                                          |
+|------------------------|------------------------------------------------------|
+| `<mj-attributes>`      | Defaults for the attributes of other components.     |
+| `<mj-breakpoint>`      | Screen width below which columns stack.              |
+| `<mj-font>`            | Font to load from a URL.                             |
+| `<mj-html-attributes>` | Attributes to add to elements of the finished email. |
+| `<mj-preview>`         | Text inboxes show next to the subject.               |
+| `<mj-raw>`             | HTML to add as it is, at the end of the `<head>`.    |
+| `<mj-style>`           | CSS for the whole email.                             |
+| `<mj-title>`           | Title of the email, read out by screen readers.      |
 
-Text and HTML tags written directly inside `<x-mj-head>` are left out, as they are by MJML. Wrap them in a
+Text and HTML tags written directly inside `<mj-head>` are left out, as they are by MJML. Wrap them in a
 [Raw](../../Raw/docs/README.md) component to keep them.
 
 HTML comments stay in the email, including the conditional ones only Outlook reads:
 
 ```blade
-<x-mj-head>
+<mj-head>
     <!--[if mso]>
         <style type="text/css">
             p { margin: 0; }
         </style>
     <![endif]-->
-</x-mj-head>
+</mj-head>
 ```
 
 A component inside an HTML comment still takes effect. To switch one off, use a Blade comment (`{{-- --}}`) instead.
@@ -81,14 +81,14 @@ It has none. As in MJML, every attribute is left out of the email.
 
 ## More than one
 
-Only the first `<x-mj-head>` of an email counts, and any other is left out. When a layout already has one, let each
+Only the first `<mj-head>` of an email counts, and any other is left out. When a layout already has one, let each
 email add to it through a section or a slot:
 
 ```blade
-<x-mj-head>
-    <x-mj-title>{{ $title }}</x-mj-title>
+<mj-head>
+    <mj-title>{{ $title }}</mj-title>
     @yield('head')
-</x-mj-head>
+</mj-head>
 ```
 
 ## Differences from MJML

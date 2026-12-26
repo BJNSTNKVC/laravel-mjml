@@ -14,13 +14,13 @@ The spaces only have a color here to show where they are.
 Put it between two other components in a [Column](../../Column/docs/README.md) component:
 
 ```blade
-<x-mj-column>
-    <x-mj-text font-size="28px" font-weight="700">Hello John Doe!</x-mj-text>
-    <x-mj-spacer />
-    <x-mj-text font-size="16px" line-height="1.6">Lorem ipsum dolor sit amet...</x-mj-text>
-    <x-mj-spacer height="60px" />
-    <x-mj-text>Ut enim ad minim veniam</x-mj-text>
-</x-mj-column>
+<mj-column>
+    <mj-text font-size="28px" font-weight="700">Hello John Doe!</mj-text>
+    <mj-spacer />
+    <mj-text font-size="16px" line-height="1.6">Lorem ipsum dolor sit amet...</mj-text>
+    <mj-spacer height="60px" />
+    <mj-text>Ut enim ad minim veniam</mj-text>
+</mj-column>
 ```
 
 The second spacer renders, along with the row the column gives it:

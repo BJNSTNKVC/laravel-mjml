@@ -8,14 +8,14 @@ opened on its own, and screen readers announce it. Without one, people see a bla
 Put it in the [Head](../../Head/docs/README.md):
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-head>
-        <x-mj-title>Welcome, {{ $name }}</x-mj-title>
-    </x-mj-head>
-    <x-mj-body>
+<mjml lang="en">
+    <mj-head>
+        <mj-title>Welcome, {{ $name }}</mj-title>
+    </mj-head>
+    <mj-body>
         ...
-    </x-mj-body>
-</x-mjml>
+    </mj-body>
+</mjml>
 ```
 
 This renders, shortened to its structure:
@@ -51,19 +51,19 @@ well, even when both say the same.
 
 ## More than one
 
-The last `<x-mj-title>` in the head counts, even when it is empty. A layout can start with a title for every email, and
+The last `<mj-title>` in the head counts, even when it is empty. A layout can start with a title for every email, and
 let an email replace it with one of its own:
 
 ```blade
-<x-mj-head>
-    <x-mj-title>{{ config('app.name') }}</x-mj-title>
+<mj-head>
+    <mj-title>{{ config('app.name') }}</mj-title>
     @yield('head')
-</x-mj-head>
+</mj-head>
 ```
 
 ```blade
 @section('head')
-    <x-mj-title>Your order has shipped</x-mj-title>
+    <mj-title>Your order has shipped</mj-title>
 @endsection
 ```
 

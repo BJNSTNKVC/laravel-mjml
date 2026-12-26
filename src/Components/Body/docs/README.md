@@ -9,24 +9,24 @@ section inside takes its available width from here.
 
 ## Usage
 
-Put it directly inside `<x-mjml>`, with the sections of the email in it:
+Put it directly inside `<mjml>`, with the sections of the email in it:
 
 ```blade
-<x-mjml lang="en">
-    <x-mj-body background-color="#f4f4f4">
-        <x-mj-section background-color="#ffffff">
-            <x-mj-column>
-                <x-mj-text font-size="20px">Hello John Doe!</x-mj-text>
-                <x-mj-text line-height="1.5">Lorem ipsum dolor sit amet, consectetur adipiscing elit...</x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-        <x-mj-section>
-            <x-mj-column>
-                <x-mj-text align="center">Sent to john@example.com</x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-    </x-mj-body>
-</x-mjml>
+<mjml lang="en">
+    <mj-body background-color="#f4f4f4">
+        <mj-section background-color="#ffffff">
+            <mj-column>
+                <mj-text font-size="20px">Hello John Doe!</mj-text>
+                <mj-text line-height="1.5">Lorem ipsum dolor sit amet, consectetur adipiscing elit...</mj-text>
+            </mj-column>
+        </mj-section>
+        <mj-section>
+            <mj-column>
+                <mj-text align="center">Sent to john@example.com</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
 ```
 
 The body itself renders:
@@ -67,9 +67,9 @@ The width isn't set on the body itself. Each section inside takes it as its larg
 background color fills the rest of the screen:
 
 ```blade
-<x-mj-body width="700px">
+<mj-body width="700px">
     ...
-</x-mj-body>
+</mj-body>
 ```
 
 Most emails are 600 pixels wide, as that fits the reading pane of nearly every email client. Percentages aren't
@@ -85,7 +85,7 @@ switch it off.
 
 ## More than one
 
-Only the first `<x-mj-body>` directly inside `<x-mjml>` counts, and any other next to it is left out. Without one, the
+Only the first `<mj-body>` directly inside `<mjml>` counts, and any other next to it is left out. Without one, the
 email is empty.
 
 A body inside another component is a [mistake](../../../../docs/finding-mistakes.md), but the email still renders. As in

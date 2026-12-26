@@ -8,15 +8,15 @@ language and reading direction of the email, and the styles and settings email c
 Start the email with it, and put everything else inside:
 
 ```blade
-<x-mjml lang="en" dir="ltr">
-    <x-mj-body>
-        <x-mj-section>
-            <x-mj-column>
-                <x-mj-text>Hello John Doe!</x-mj-text>
-            </x-mj-column>
-        </x-mj-section>
-    </x-mj-body>
-</x-mjml>
+<mjml lang="en" dir="ltr">
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Hello John Doe!</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
 ```
 
 This renders, shortened to its structure:
@@ -58,9 +58,9 @@ Screen readers pick their voice by the language, so set it in every email. To fo
 a Mailable is sent in, pass it along:
 
 ```blade
-<x-mjml :lang="str_replace('_', '-', app()->getLocale())">
+<mjml :lang="str_replace('_', '-', app()->getLocale())">
     ...
-</x-mjml>
+</mjml>
 ```
 
 With `auto`, the email client works out the direction from the text. Set `dir="rtl"` for Arabic, Hebrew and other
@@ -71,7 +71,7 @@ Both are set on the `<html>` tag and once more around the content, since webmail
 ## Contents
 
 Everything readers see goes in the [Body](../../Body/docs/README.md) component. Next to the head and the body, only a
-[Raw](../../Raw/docs/README.md#before-the-document) component belongs directly inside `<x-mjml>`, for what has to come
+[Raw](../../Raw/docs/README.md#before-the-document) component belongs directly inside `<mjml>`, for what has to come
 before the document. Anything else written there is left out, as it is by MJML.
 
 ## Title, preview, fonts and styles

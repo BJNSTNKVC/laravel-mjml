@@ -12,8 +12,8 @@ within the email or across the whole screen.
 Put it in the [Body](../../Body/docs/README.md) component, with at least one column in it:
 
 ```blade
-<x-mj-body background-color="#f4f4f4">
-    <x-mj-section
+<mj-body background-color="#f4f4f4">
+    <mj-section
         background-color="#1d3557"
         background-repeat="no-repeat"
         background-size="cover"
@@ -21,21 +21,21 @@ Put it in the [Body](../../Body/docs/README.md) component, with at least one col
         full-width="full-width"
         padding="50px 0"
     >
-        <x-mj-column>
-            <x-mj-text align="center" color="#ffffff" font-size="28px">Hello John Doe!</x-mj-text>
-        </x-mj-column>
-    </x-mj-section>
-    <x-mj-section background-color="#ffffff">
-        <x-mj-column>
-            <x-mj-text font-size="20px">Lorem ipsum</x-mj-text>
-            <x-mj-text line-height="1.5">Dolor sit amet, consectetur adipiscing elit...</x-mj-text>
-        </x-mj-column>
-        <x-mj-column>
-            <x-mj-text font-size="20px">Ut enim</x-mj-text>
-            <x-mj-text line-height="1.5">Ad minim veniam, quis nostrud exercitation...</x-mj-text>
-        </x-mj-column>
-    </x-mj-section>
-</x-mj-body>
+        <mj-column>
+            <mj-text align="center" color="#ffffff" font-size="28px">Hello John Doe!</mj-text>
+        </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff">
+        <mj-column>
+            <mj-text font-size="20px">Lorem ipsum</mj-text>
+            <mj-text line-height="1.5">Dolor sit amet, consectetur adipiscing elit...</mj-text>
+        </mj-column>
+        <mj-column>
+            <mj-text font-size="20px">Ut enim</mj-text>
+            <mj-text line-height="1.5">Ad minim veniam, quis nostrud exercitation...</mj-text>
+        </mj-column>
+    </mj-section>
+</mj-body>
 ```
 
 Without its markup for classic Outlook, the second section renders:
@@ -114,10 +114,10 @@ On phones, columns stack in the order they are written. To show them the other w
 `direction="rtl"`:
 
 ```blade
-<x-mj-section direction="rtl">
-    <x-mj-column>On the right, or first on a phone</x-mj-column>
-    <x-mj-column>On the left, or second on a phone</x-mj-column>
-</x-mj-section>
+<mj-section direction="rtl">
+    <mj-column>On the right, or first on a phone</mj-column>
+    <mj-column>On the left, or second on a phone</mj-column>
+</mj-section>
 ```
 
 ## Classic Outlook
