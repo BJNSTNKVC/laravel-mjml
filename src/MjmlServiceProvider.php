@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml;
 
+use Bjnstnkvc\Mjml\Components\Accordion\Enums\Icon;
 use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\Helpers\Tags;
 use Bjnstnkvc\Mjml\Validation\Validator;
@@ -41,7 +42,10 @@ class MjmlServiceProvider extends ServiceProvider
         Blade::prepareStringsForCompilationUsing(fn (string $blade): string => Tags::prefix($blade));
 
         $this->publishes([__DIR__.'/../config/mjml.php' => $this->app->configPath('mjml.php')], 'mjml-config');
-        $this->publishes([Network::PACKAGE_FOLDER => $this->app->publicPath(Network::PUBLIC_FOLDER)], ['mjml-assets', 'laravel-assets']);
+        $this->publishes([
+            Icon::PACKAGE_FOLDER => $this->app->publicPath(Icon::PUBLIC_FOLDER),
+            Network::PACKAGE_FOLDER => $this->app->publicPath(Network::PUBLIC_FOLDER),
+        ], ['mjml-assets', 'laravel-assets']);
 
         Event::listen(function (MessageSending $event): void {
             $html = $event->message->getHtmlBody();
