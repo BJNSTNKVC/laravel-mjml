@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Button\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class ButtonTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_renders_a_button(): void
     {
@@ -173,6 +176,13 @@ class ButtonTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
+    }
+
+    #[Test]
     public function it_leaves_out_attributes_mjml_does_not_have(): void
     {
         $this->assertSame(
@@ -234,6 +244,24 @@ class ButtonTest extends TestCase
             'not written' => [''],
             'empty' => ['href=""'],
             'with a target' => ['target="_self"'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute' => ['attributes'],
+            'links' => ['link'],
+            'widths' => ['widths'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'tags, entities and comments' => ['contents'],
         ];
     }
 

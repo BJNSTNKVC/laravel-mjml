@@ -1,0 +1,33 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-button css-class="everywhere" font-style="italic" href="https://example.com" name="everywhere" title="Everywhere" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-button>Hello John Doe</mj-button>
+                <mj-button
+                    border=""
+                    border-left=""
+                    border-radius=""
+                    css-class=""
+                    font-family=""
+                    font-style=""
+                    font-weight=""
+                    href=""
+                    name=""
+                    rel=""
+                    target=""
+                    text-decoration=""
+                    text-transform=""
+                    title=""
+                >
+                    Hello Jane Doe
+                </mj-button>
+                <mj-button target="">Lorem ipsum</mj-button>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

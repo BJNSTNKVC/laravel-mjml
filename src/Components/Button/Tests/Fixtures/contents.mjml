@@ -1,0 +1,17 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-button href="https://example.com">
+                    Hello <b>John</b> &amp; <i>Jane</i>&nbsp;Doe &copy;
+                    <!-- Lorem ipsum -->
+                    <!--[if mso]><span>Hello Outlook</span><![endif]-->
+                    <img src="https://example.com/icon.png" alt="" width="16" />
+                    <br />
+                    <span style="color: #ff0000;">Freddie</span>
+                </mj-button>
+                <mj-button><b>Lorem</b> <i>ipsum</i></mj-button>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

@@ -1,0 +1,47 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-button
+                    align="left"
+                    background-color="#f00"
+                    border="1px solid #ff0000"
+                    border-bottom="2px solid #00ff00"
+                    border-left="3px solid #0000ff"
+                    border-radius="8px"
+                    border-right="4px solid #ff0000"
+                    border-top="5px solid #00ff00"
+                    color="#0f0"
+                    container-background-color="#00f"
+                    css-class="action wide"
+                    font-family="Helvetica, Arial, sans-serif"
+                    font-size="16px"
+                    font-style="italic"
+                    font-weight="700"
+                    height="50px"
+                    href="https://example.com?a=1&amp;b=2"
+                    inner-padding="5px 10px 15px 20px"
+                    letter-spacing="2px"
+                    line-height="20px"
+                    name="action"
+                    padding="5px 10px 15px 20px"
+                    padding-bottom="1px"
+                    padding-left="2px"
+                    padding-right="3px"
+                    padding-top="4px"
+                    rel="noopener"
+                    target="_self"
+                    text-align="right"
+                    text-decoration="underline"
+                    text-transform="uppercase"
+                    title="John &amp; Jane Doe"
+                    vertical-align="top"
+                    width="300px"
+                >
+                    Hello John Doe
+                </mj-button>
+                <mj-button align="right" height="50%" letter-spacing="-0.5em" text-align="left" vertical-align="bottom">Lorem ipsum</mj-button>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

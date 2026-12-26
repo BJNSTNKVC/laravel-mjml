@@ -1,0 +1,18 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all font-family="Arial, sans-serif" />
+            <mj-button background-color="#1d3557" border-radius="8px" inner-padding="15px 30px" />
+            <mj-class name="wide" width="300px" text-transform="uppercase" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-button>Hello John Doe</mj-button>
+                <mj-button mj-class="wide" href="https://example.com">Hello Jane Doe</mj-button>
+                <mj-button mj-class="wide" background-color="#e63946" inner-padding="10px" text-transform="none">Lorem ipsum</mj-button>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
