@@ -1,0 +1,11 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-button href="https://example.com" name="action" rel="noopener" title="John Doe">Hello John Doe</mj-button>
+                <mj-button name="action" rel="noopener" target="_self" title="John Doe">Hello Jane Doe</mj-button>
+                <mj-button href="" target="_self">Lorem ipsum</mj-button>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
