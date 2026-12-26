@@ -1,0 +1,34 @@
+<mjml>
+    <mj-body>
+        <mj-section gutter="20px">
+            <mj-group>
+                <mj-column></mj-column>
+                <mj-column></mj-column>
+                <mj-column></mj-column>
+            </mj-group>
+        </mj-section>
+        <mj-section gutter="15px">
+            <mj-column></mj-column>
+            <mj-group>
+                <mj-column width="100px"></mj-column>
+                <mj-column width="150px"></mj-column>
+            </mj-group>
+        </mj-section>
+        <mj-section gutter="5%" direction="rtl">
+            <mj-group>
+                <mj-column></mj-column>
+                <mj-column width="50px"></mj-column>
+            </mj-group>
+            <mj-group direction="rtl" width="40%">
+                <mj-column></mj-column>
+                <!-- Lorem ipsum -->
+                <mj-column width="50px"></mj-column>
+            </mj-group>
+        </mj-section>
+        <mj-section gutter="10px">
+            <mj-group>
+                <mj-column></mj-column>
+            </mj-group>
+        </mj-section>
+    </mj-body>
+</mjml>

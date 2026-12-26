@@ -1,0 +1,22 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all align="center" vertical-align="middle" />
+            <mj-section gutter="10px" />
+            <mj-group background-color="#f4f4f4" width="50%" />
+            <mj-class name="right" direction="rtl" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-group>
+                <mj-column></mj-column>
+                <mj-column></mj-column>
+            </mj-group>
+            <mj-group mj-class="right" background-color="#ffffff" vertical-align="top" width="200px">
+                <mj-column></mj-column>
+                <mj-column></mj-column>
+            </mj-group>
+        </mj-section>
+    </mj-body>
+</mjml>

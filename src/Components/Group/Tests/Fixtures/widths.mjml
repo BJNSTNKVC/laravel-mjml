@@ -1,0 +1,36 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-group>
+                <mj-column></mj-column>
+                <mj-column></mj-column>
+                <mj-column></mj-column>
+            </mj-group>
+            <mj-column></mj-column>
+            <mj-group width="33.5%">
+                <mj-column width="25%"></mj-column>
+                <mj-column width="33.3333%"></mj-column>
+                <mj-column width="60px"></mj-column>
+                <mj-column width="50.5px"></mj-column>
+            </mj-group>
+        </mj-section>
+        <mj-section padding="0 25px">
+            <mj-group width="150.5px">
+                <mj-column>
+                    <mj-image src="https://example.com/photo.png" padding="0" />
+                </mj-column>
+                <mj-column width="70px">
+                    <mj-image src="https://example.com/photo.png" padding="0" />
+                </mj-column>
+            </mj-group>
+            <mj-group width="50%">
+                <mj-column>
+                    <mj-image src="https://example.com/photo.png" padding="0" />
+                </mj-column>
+                <mj-column>
+                    <mj-image src="https://example.com/photo.png" padding="0" />
+                </mj-column>
+            </mj-group>
+        </mj-section>
+    </mj-body>
+</mjml>

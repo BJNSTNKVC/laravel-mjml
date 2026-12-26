@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Group\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class GroupTest extends TestCase
 {
+    use ComparesWithMjml;
+
     #[Test]
     public function it_renders_its_columns(): void
     {
@@ -57,6 +60,13 @@ class GroupTest extends TestCase
 
         $this->assertStringContainsString('class="mj-column-per-48-333333 mj-column-gutter-2-1-per-3-333333', $html);
         $this->assertStringNotContainsString('.mj-column-gutter-', $html);
+    }
+
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $this->assertMatchesMjml(__DIR__."/../Fixtures/{$fixture}.mjml");
     }
 
     #[Test]
@@ -176,6 +186,25 @@ class GroupTest extends TestCase
             'gutter' => ['gutter="5%"', "<x-mj-group>{$column}{$column}</x-mj-group>", '47.5%, 47.5%'],
             'gutter and pixels' => ['gutter="20px"', '<x-mj-group><x-mj-column width="310px" /><x-mj-column width="310px" /></x-mj-group>', '50%, 50%'],
             'next to a column' => ['', "<x-mj-group>{$column}{$column}</x-mj-group>{$column}", '50%, 50%, 100%'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute' => ['attributes'],
+            'widths' => ['widths'],
+            'gutters' => ['gutters'],
+            'attributes set in the head' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'columns, comments and text' => ['contents'],
+            'in an email with a width of its own' => ['width'],
         ];
     }
 
