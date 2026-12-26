@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Validation;
 
 use Bjnstnkvc\Mjml\Helpers\Tags;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
 
 class Location
@@ -34,7 +35,7 @@ class Location
             return '';
         }
 
-        $name = Str::after($path, app()->basePath().DIRECTORY_SEPARATOR);
+        $name = Str::after($path, App::basePath().DIRECTORY_SEPARATOR);
         $line = $this->sourceLine($tag, $compiled, self::read($path));
 
         return $line === null ? $name : "Line {$line} of {$name}";

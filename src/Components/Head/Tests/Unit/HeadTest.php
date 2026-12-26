@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Components\Head\View\Components\Head;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\View\Component;
 use Bjnstnkvc\Mjml\View\Placeholders;
+use Illuminate\Support\Facades\App;
 use Illuminate\View\ComponentSlot;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -36,7 +37,7 @@ class HeadTest extends TestCase
 
         $head = Head::resolve([]);
         $head->resolveView()([
-            'slot' => new ComponentSlot(str_replace('{raw}', app(Placeholders::class)->hold($inner)->toHtml(), $contents)),
+            'slot' => new ComponentSlot(str_replace('{raw}', App::make(Placeholders::class)->hold($inner)->toHtml(), $contents)),
         ]);
 
         $this->assertSame(array_fill(0, $count, $inner), $head->contents());
