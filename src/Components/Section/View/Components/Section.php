@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Section\View\Components;
 
+use Bjnstnkvc\Mjml\Components\Wrapper\View\Components\Wrapper;
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
 use Bjnstnkvc\Mjml\Values\BackgroundPosition;
 use Bjnstnkvc\Mjml\View\BodyComponent;
@@ -17,6 +18,7 @@ class Section extends BodyComponent
     /**
      * Create a new component instance.
      *
+     * @param  string|null  $align  Alignment of the section in classic Outlook.
      * @param  string|null  $backgroundColor  Color behind the columns.
      * @param  string  $backgroundPosition  Position of the background image.
      * @param  string|null  $backgroundPositionX  Horizontal position of the background image.
@@ -42,6 +44,7 @@ class Section extends BodyComponent
      * @param  string  $textAlign  Alignment of the columns.
      */
     public function __construct(
+        public readonly ?string $align = null,
         public readonly ?string $backgroundColor = null,
         public readonly string $backgroundPosition = 'top center',
         public readonly ?string $backgroundPositionX = null,
@@ -75,9 +78,15 @@ class Section extends BodyComponent
     #[Override]
     public function render(): View
     {
+        $gap = $this->outerGap();
+        $isFirst = $this->index === 0;
+
         return $this->view('mjml::section', [
             'background' => $this->background(),
             'fill' => $this->fill(),
+            'hasGap' => filled($gap),
+            'spaceAbove' => $isFirst ? null : $gap,
+            'innerView' => $this->innerView(),
         ]);
     }
 
@@ -88,6 +97,26 @@ class Section extends BodyComponent
     public function innerWidth(): float
     {
         return $this->boxWidth();
+    }
+
+    /**
+     * View of the components inside.
+     *
+     * @return view-string
+     */
+    protected function innerView(): string
+    {
+        return 'mjml::section-columns';
+    }
+
+    /**
+     * Space the wrapper leaves between its sections.
+     */
+    private function outerGap(): ?string
+    {
+        $section = $this->closest(self::class);
+
+        return $section instanceof Wrapper ? $section->gap : null;
     }
 
     /**

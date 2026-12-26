@@ -1,4 +1,3 @@
-@use('Bjnstnkvc\Mjml\View\BodyComponent')
 @php($wide = $fullWidth === 'full-width')
 @php($rounded = filled($borderRadius))
 @php($innerBackground = $wide ? [] : $background)
@@ -27,9 +26,12 @@
         cellspacing="0"
         class="{{ $outlookClass() }}"
         role="presentation"
-        style="width: {{ $containerWidth() }}px;"
+        style="{{ $styles([
+            'width' => "{$containerWidth()}px",
+            'padding-top' => $spaceAbove,
+        ]) }}"
         width="{{ (int) $containerWidth() }}"
-        @if(filled($backgroundColor)) bgcolor="{{ $backgroundColor }}" @endif
+        @if(filled($backgroundColor) && ! $hasGap) bgcolor="{{ $backgroundColor }}" @endif
     >
         <tr>
             <td style="line-height: 0px; font-size: 0px; mso-line-height-rule: exactly;">
@@ -43,6 +45,7 @@
         'max-width' => "{$containerWidth()}px",
         'border-radius' => $borderRadius,
         'overflow' => $rounded ? 'hidden' : null,
+        'margin-top' => $spaceAbove,
     ]) }}"
 >
     @isset($backgroundUrl)
@@ -83,27 +86,9 @@
                 >
                     <!--[if mso | IE]>
                         <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                            <tr>
                     <![endif]-->
-                    @foreach($slot->parts() as $part)
-                        @if(! $part instanceof BodyComponent || $part->isRaw())
-                            {{ $part }}
-                        @else
-                            <!--[if mso | IE]>
-                                <td
-                                    @isset($part->align) align="{{ $part->align }}" @endisset
-                                    class="{{ $part->outlookClass() }}"
-                                    style="{{ $styles($part->outlookStyles()) }}"
-                                >
-                            <![endif]-->
-                            {{ $part }}
-                            <!--[if mso | IE]>
-                                </td>
-                            <![endif]-->
-                        @endif
-                    @endforeach
+                    @include($innerView)
                     <!--[if mso | IE]>
-                            </tr>
                         </table>
                     <![endif]-->
                 </td>
