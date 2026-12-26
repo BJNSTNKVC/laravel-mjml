@@ -81,7 +81,7 @@ enum Network: string
     /**
      * Link that shares an address, or the address itself.
      */
-    public function shareUrl(string $address): string
+    public function share(string $address): string
     {
         return match ($this) {
             self::Facebook => "https://www.facebook.com/sharer/sharer.php?u={$address}",

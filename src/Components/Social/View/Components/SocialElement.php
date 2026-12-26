@@ -120,7 +120,7 @@ class SocialElement extends BodyComponent
             return $this->href;
         }
 
-        return $this->network()?->shareUrl($this->href) ?? $this->href;
+        return $this->network()?->share($this->href) ?? $this->href;
     }
 
     /**
