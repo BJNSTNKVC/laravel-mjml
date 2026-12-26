@@ -3,6 +3,10 @@
 The Divider component draws a horizontal line that has the same length, color and alignment in every email client,
 classic Outlook included.
 
+| Desktop                                                                                       | Phone                                                           |
+|-----------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+| ![A short thick line, a thin one and a dashed one between texts, desktop](images/desktop.png) | ![The same lines, two of them shorter, phone](images/phone.png) |
+
 ## Usage
 
 Put it between two other components in a [Column](../../Column/docs/README.md) component:
