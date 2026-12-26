@@ -55,6 +55,7 @@ class SectionTest extends TestCase
     public static function values(): array
     {
         return [
+            'alignment' => ['align', 'center', 'center'],
             'background color' => ['backgroundColor', '#f4f4f4', '#f4f4f4'],
             'short background color' => ['backgroundColor', '#abc', '#aabbcc'],
             'background position' => ['backgroundPosition', 'left bottom', 'left bottom'],

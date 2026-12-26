@@ -1,0 +1,21 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all align="center" background-color="#ff0000" css-class="everywhere" padding="10px" />
+            <mj-wrapper background-color="rgb(1, 2, 3)" full-width="full-width" gap="10px" />
+            <mj-class name="card" border="1px solid #000000">
+                <mj-section border-radius="4px" />
+            </mj-class>
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-wrapper>
+            <mj-section></mj-section>
+            <mj-section></mj-section>
+        </mj-wrapper>
+        <mj-wrapper background-color="#ffffff" gap="0" mj-class="card">
+            <mj-section></mj-section>
+            <mj-section background-color="#ffffff"></mj-section>
+        </mj-wrapper>
+    </mj-body>
+</mjml>

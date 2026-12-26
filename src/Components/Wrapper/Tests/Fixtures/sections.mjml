@@ -1,0 +1,21 @@
+<mjml>
+    <mj-body>
+        <mj-wrapper padding="10px 25px" border="5px solid #000000">
+            <mj-section padding="0 20px">
+                <mj-column css-class="first" width="75%">
+                    <mj-image src="https://example.com/image.png"></mj-image>
+                </mj-column>
+                <mj-column>
+                    <mj-text>Hello John Doe</mj-text>
+                </mj-column>
+            </mj-section>
+            <mj-section gutter="20px">
+                <mj-group>
+                    <mj-column></mj-column>
+                    <mj-column></mj-column>
+                </mj-group>
+                <mj-column></mj-column>
+            </mj-section>
+        </mj-wrapper>
+    </mj-body>
+</mjml>
