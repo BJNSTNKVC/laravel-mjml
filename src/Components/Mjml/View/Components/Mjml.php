@@ -109,6 +109,31 @@ class Mjml extends Component
     }
 
     /**
+     * Whether the email starts with this component.
+     */
+    #[Override]
+    protected function isRoot(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Contents that go before the document, each on a line.
+     */
+    private function start(): HtmlString
+    {
+        $lines = Collection::make($this->children)
+            ->whereInstanceOf(Raw::class)
+            ->filter(fn (Raw $raw): bool => $raw->isFileStart())
+            ->map(fn (Raw $raw): string => $raw->toHtml())
+            ->filter(fn (string $html): bool => $html !== '')
+            ->map(fn (string $html): string => "{$html}\n")
+            ->implode('');
+
+        return new HtmlString($lines);
+    }
+
+    /**
      * Part of the email that readers see.
      */
     private function body(): ?BodyComponent
@@ -131,22 +156,6 @@ class Mjml extends Component
         return Collection::make($this->child('mj-head')?->children)
             ->whereInstanceOf($class)
             ->last();
-    }
-
-    /**
-     * Contents that go before the document, each on a line.
-     */
-    private function start(): HtmlString
-    {
-        $lines = Collection::make($this->children)
-            ->whereInstanceOf(Raw::class)
-            ->filter(fn (Raw $raw): bool => $raw->isFileStart())
-            ->map(fn (Raw $raw): string => $raw->toHtml())
-            ->filter(fn (string $html): bool => $html !== '')
-            ->map(fn (string $html): string => "{$html}\n")
-            ->implode('');
-
-        return new HtmlString($lines);
     }
 
     /**
@@ -276,6 +285,26 @@ class Mjml extends Component
     }
 
     /**
+     * A body component and every one inside it, outermost first.
+     *
+     * @return list<BodyComponent>
+     */
+    private static function within(?Component $component): array
+    {
+        if (! $component instanceof BodyComponent) {
+            return [];
+        }
+
+        $components = [$component];
+
+        foreach ($component->children as $child) {
+            $components = [...$components, ...self::within($child)];
+        }
+
+        return $components;
+    }
+
+    /**
      * CSS of the email for the head, by component.
      *
      * @return array<int, HtmlString>
@@ -302,34 +331,5 @@ class Mjml extends Component
             ->filter(fn (Style $style): bool => $style->isInline())
             ->map(fn (Style $style): string => $style->css())
             ->implode("\n");
-    }
-
-    /**
-     * A body component and every one inside it, outermost first.
-     *
-     * @return list<BodyComponent>
-     */
-    private static function within(?Component $component): array
-    {
-        if (! $component instanceof BodyComponent) {
-            return [];
-        }
-
-        $components = [$component];
-
-        foreach ($component->children as $child) {
-            $components = [...$components, ...self::within($child)];
-        }
-
-        return $components;
-    }
-
-    /**
-     * Whether the email starts with this component.
-     */
-    #[Override]
-    protected function isRoot(): bool
-    {
-        return true;
     }
 }
