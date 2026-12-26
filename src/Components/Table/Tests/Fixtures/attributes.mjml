@@ -1,0 +1,38 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-table
+                    align="center"
+                    border="1px solid #cccccc"
+                    cellpadding="10"
+                    cellspacing="5"
+                    color="#f00"
+                    container-background-color="#f4f4f4"
+                    css-class="order wide"
+                    font-family="Helvetica, Arial, sans-serif"
+                    font-size="20px"
+                    font-weight="700"
+                    line-height="150%"
+                    padding="5px 10px 15px 20px"
+                    padding-bottom="1px"
+                    padding-left="2px"
+                    padding-right="3px"
+                    padding-top="4px"
+                    role="presentation"
+                    table-layout="fixed"
+                    vertical-align="top"
+                    width="300px"
+                >
+                    <tr><td>Lorem ipsum</td></tr>
+                </mj-table>
+                <mj-table align="right" line-height="2" role="none" table-layout="inherit">
+                    <tr><td>Dolor sit amet</td></tr>
+                </mj-table>
+                <mj-table cellspacing="0" table-layout="initial">
+                    <tr><td>Consectetur</td></tr>
+                </mj-table>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

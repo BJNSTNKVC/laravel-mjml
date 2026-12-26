@@ -1,0 +1,21 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all font-family="Arial, sans-serif" />
+            <mj-table cellpadding="10" cellspacing="2" color="#555555" padding="20px" width="80%" />
+            <mj-class name="plain" cellspacing="0" role="presentation" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-table>
+                    <tr><td>Lorem ipsum</td></tr>
+                </mj-table>
+                <mj-table mj-class="plain" color="#000000" font-family="Helvetica" padding-left="0" width="100%">
+                    <tr><td>Dolor sit amet</td></tr>
+                </mj-table>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

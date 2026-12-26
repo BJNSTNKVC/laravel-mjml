@@ -1,0 +1,16 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-table border="1px solid #cccccc" css-class="everywhere" font-family="Arial" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-table border="" css-class="" font-family="">
+                    <tr><td>Lorem ipsum</td></tr>
+                </mj-table>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

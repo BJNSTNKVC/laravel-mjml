@@ -1,0 +1,15 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-table width="50%"><tr><td>50%</td></tr></mj-table>
+                <mj-table width="33.33%"><tr><td>33.33%</td></tr></mj-table>
+                <mj-table width="200px"><tr><td>200px</td></tr></mj-table>
+                <mj-table width="200.7px"><tr><td>200.7px</td></tr></mj-table>
+                <mj-table width="800px"><tr><td>800px</td></tr></mj-table>
+                <mj-table width="auto"><tr><td>auto</td></tr></mj-table>
+                <mj-table width="0"><tr><td>0</td></tr></mj-table>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

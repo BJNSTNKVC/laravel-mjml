@@ -12,12 +12,40 @@ use PHPUnit\Framework\TestCase;
 class NumberTest extends TestCase
 {
     #[Test]
+    #[DataProvider('values')]
+    public function it_reads_the_number_a_value_starts_with(?string $value, ?int $expected): void
+    {
+        $this->assertSame($expected, Number::parse($value));
+    }
+
+    #[Test]
     #[DataProvider('numbers')]
     public function it_rounds_and_writes_a_number(float $value, float $rounded, float $fixed, string $written): void
     {
         $this->assertSame($rounded, Number::round($value));
         $this->assertSame($fixed, Number::fixed($value));
         $this->assertSame($written, Number::write($value));
+    }
+
+    /**
+     * Values, with the whole number they start with.
+     *
+     * @return array<string, array{string|null, int|null}>
+     */
+    public static function values(): array
+    {
+        return [
+            'whole' => ['20', 20],
+            'zero' => ['0', 0],
+            'negative' => ['-20px', -20],
+            'pixels' => ['20px', 20],
+            'decimals' => ['20.9px', 20],
+            'spaces' => [' 20 px', 20],
+            'text' => ['auto', null],
+            'unit only' => ['px', null],
+            'empty' => ['', null],
+            'nothing' => [null, null],
+        ];
     }
 
     /**

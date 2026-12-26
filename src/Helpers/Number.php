@@ -7,6 +7,16 @@ namespace Bjnstnkvc\Mjml\Helpers;
 class Number
 {
     /**
+     * Read the whole number a value starts with.
+     */
+    public static function parse(?string $value): ?int
+    {
+        $isNumber = preg_match('~^\s*[+-]?\d~', (string) $value) === 1;
+
+        return $isNumber ? (int) $value : null;
+    }
+
+    /**
      * Round a number to a whole one, halves upwards.
      */
     public static function round(float $value): float
