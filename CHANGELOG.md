@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Body component that sets the width of an email and the color behind it.
 - A Section component for the rows of an email, with background images that show in classic Outlook too.
 - A Column component that places content side by side and stacks it on phones, with gutters between columns.
+- A Group component that keeps its columns side by side on phones too.
 - A Text component that gives text the same font, size and line height in every email client.
 - A Spacer component that adds vertical space of the same height in every email client.
 - A Divider component that draws a line of the same length, color and alignment in every email client.
