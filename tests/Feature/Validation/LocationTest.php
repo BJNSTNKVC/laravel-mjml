@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Validation;
 
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\Validation\Location;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +58,16 @@ class LocationTest extends TestCase
         $location = $this->location($view, "<?php \$component->withName('mj-text'); ?>\n\n\n<?php \$component->withName('mj-text'); ?>");
 
         $this->assertSame("Line 3 of {$this->folder}/email.blade.php", $location->toString('mj-text'));
+    }
+
+    #[Test]
+    public function it_skips_tags_without_the_prefix_when_they_are_turned_off(): void
+    {
+        Config::set('mjml.tags', false);
+
+        $location = $this->location("<mj-text>\n<x-mj-text>", "\n\n\n<?php \$component->withName('mj-text'); ?>");
+
+        $this->assertSame("Line 2 of {$this->folder}/email.blade.php", $location->toString('mj-text'));
     }
 
     #[Test]

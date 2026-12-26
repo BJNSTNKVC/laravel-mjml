@@ -6,6 +6,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Tags
+    |--------------------------------------------------------------------------
+    |
+    | Views can use the tags of MJML as they are, next to the same ones with an
+    | "x-" in front. Turn this off when another package in the app takes care
+    | of those, and clear the compiled views each time that you change it.
+    |
+    */
+
+    'tags' => (bool) env('MJML_TAGS', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Validation
     |--------------------------------------------------------------------------
     |

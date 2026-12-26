@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Helpers;
 
 use Bjnstnkvc\Mjml\Helpers\Tags;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -23,6 +24,16 @@ class TagsTest extends TestCase
     public function it_leaves_everything_else_alone(string $blade): void
     {
         $this->assertSame($blade, Tags::prefix($blade));
+    }
+
+    #[Test]
+    public function it_can_be_turned_off(): void
+    {
+        Config::set('mjml.tags', false);
+
+        $this->assertSame('<mjml><mj-body /></mjml>', Tags::prefix('<mjml><mj-body /></mjml>'));
+        $this->assertSame('<mjml lang="en"></mjml>', $this->html('<mjml lang="{{ $lang }}"></mjml>', ['lang' => 'en']));
+        $this->assertStringContainsString('</html>', $this->html('<x-mjml><x-mj-body /></x-mjml>'));
     }
 
     /**
