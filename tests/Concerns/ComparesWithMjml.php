@@ -20,7 +20,7 @@ trait ComparesWithMjml
 
         $this->assertSameMarkup(
             (string) file_get_contents($official),
-            Blade::render($this->components((string) file_get_contents($fixture)), deleteCachedView: true),
+            Blade::render((string) file_get_contents($fixture), deleteCachedView: true),
         );
     }
 

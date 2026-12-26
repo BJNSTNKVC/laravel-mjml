@@ -179,10 +179,10 @@ class ValidatorTest extends TestCase
                 ['mj-image — mj-image cannot be used inside mj-text, only inside: mj-attributes, mj-column, mj-hero'],
             ],
             'tags that are left out' => [
-                '<x-mjml><x-mj-body><!-- <b> --><p>Lorem</p><mj-section></mj-section><p></p> 1 < 2</x-mj-body></x-mjml>',
+                '<x-mjml><x-mj-body><!-- <b> --><p>Lorem</p><custom-section></custom-section><p></p> 1 < 2</x-mj-body></x-mjml>',
                 [
                     "mj-body — Element p doesn't exist or is not registered",
-                    "mj-body — Element mj-section doesn't exist or is not registered",
+                    "mj-body — Element custom-section doesn't exist or is not registered",
                 ],
             ],
             'tags in a text' => [
