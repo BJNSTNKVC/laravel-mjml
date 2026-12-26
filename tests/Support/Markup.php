@@ -149,7 +149,12 @@ class Markup
         // Only Outlook's XML tags, such as <v:fill />, need the slash.
         $slash = str_contains($name, ':') && str_ends_with($tag, '/>') ? ' /' : '';
 
-        return "<{$name}".implode('', $attributes)."{$slash}>";
+        // Browsers ignore the slash of a cell that closes itself, and end it where the
+        // next cell starts. We will write out its closing tag here, since that is
+        // how the components of the package print a cell without contents.
+        $end = $name === 'td' && str_ends_with($tag, '/>') ? "\n</td>" : '';
+
+        return "<{$name}".implode('', $attributes)."{$slash}>{$end}";
     }
 
     /**

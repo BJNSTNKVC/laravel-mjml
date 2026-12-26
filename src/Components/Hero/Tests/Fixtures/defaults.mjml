@@ -1,0 +1,8 @@
+<mjml>
+    <mj-body>
+        <mj-hero></mj-hero>
+        <mj-hero mode="fluid-height" background-width="600px" background-height="400px">
+            <mj-text>Hello John Doe</mj-text>
+        </mj-hero>
+    </mj-body>
+</mjml>

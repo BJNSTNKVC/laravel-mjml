@@ -133,9 +133,9 @@ repeated on that table with `-outlook` at the end, so `css-class="card"` can be 
 
 ## Contents
 
-[Sections](../../Section/docs/README.md) and heroes go directly in a wrapper, and wrappers can't go in other wrappers.
-Text and HTML tags written there are left out, as they are by MJML. Wrap them in a [Raw](../../Raw/docs/README.md)
-component to keep them.
+[Sections](../../Section/docs/README.md) and [heroes](../../Hero/docs/README.md) go directly in a wrapper, and wrappers
+can't go in other wrappers. Text and HTML tags written there are left out, as they are by MJML. Wrap them in a
+[Raw](../../Raw/docs/README.md) component to keep them.
 
 HTML comments stay in the email. A component inside one still takes effect, so use a Blade comment (`{{-- --}}`) to
 switch it off.

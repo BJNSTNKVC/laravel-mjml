@@ -1,0 +1,29 @@
+<mjml>
+    <mj-body>
+        <mj-hero
+            background-color="#abc"
+            background-height="469px"
+            background-position="left bottom"
+            background-url="https://example.com/image.png?width=600&amp;height=469"
+            background-width="600px"
+            border-radius="4px"
+            css-class="card &amp; more"
+            height="469px"
+            inner-background-color="#def"
+            inner-padding="1px 2px 3px 4px"
+            inner-padding-bottom="5px"
+            inner-padding-left="6px"
+            inner-padding-right="7px"
+            inner-padding-top="8px"
+            mode="fluid-height"
+            padding="11px 12px 13px 14px"
+            padding-bottom="15px"
+            padding-left="16px"
+            padding-right="17px"
+            padding-top="18px"
+            vertical-align="middle"
+        >
+            <mj-text>Hello John Doe</mj-text>
+        </mj-hero>
+    </mj-body>
+</mjml>

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Column component that places content side by side and stacks it on phones, with gutters between columns.
 - A Group component that keeps its columns side by side on phones too.
 - A Wrapper component that puts one background or border behind several sections, with even space between them.
+- A Hero component that shows a large image behind text and buttons, in a fixed height or one that follows the image.
 - A Text component that gives text the same font, size and line height in every email client.
 - A Spacer component that adds vertical space of the same height in every email client.
 - A Divider component that draws a line of the same length, color and alignment in every email client.
