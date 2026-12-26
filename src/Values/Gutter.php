@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Helpers;
+namespace Bjnstnkvc\Mjml\Values;
 
 use Bjnstnkvc\Mjml\Enums\Direction;
 use Bjnstnkvc\Mjml\Enums\Unit;
+use Bjnstnkvc\Mjml\Helpers\Number;
 
 readonly class Gutter
 {

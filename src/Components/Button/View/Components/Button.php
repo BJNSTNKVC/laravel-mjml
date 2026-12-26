@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Button\View\Components;
 
 use Bjnstnkvc\Mjml\Enums\Side;
-use Bjnstnkvc\Mjml\Helpers\Size;
+use Bjnstnkvc\Mjml\Values\Size;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;

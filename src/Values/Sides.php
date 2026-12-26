@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Helpers;
+namespace Bjnstnkvc\Mjml\Values;
 
 use Bjnstnkvc\Mjml\Enums\Unit;
 use Illuminate\Support\Collection;

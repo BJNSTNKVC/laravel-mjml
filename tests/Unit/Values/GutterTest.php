@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Unit\Helpers;
+namespace Bjnstnkvc\Mjml\Tests\Unit\Values;
 
 use Bjnstnkvc\Mjml\Enums\Direction;
 use Bjnstnkvc\Mjml\Enums\Unit;
-use Bjnstnkvc\Mjml\Helpers\Gutter;
-use Bjnstnkvc\Mjml\Helpers\Size;
+use Bjnstnkvc\Mjml\Values\Gutter;
+use Bjnstnkvc\Mjml\Values\Size;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

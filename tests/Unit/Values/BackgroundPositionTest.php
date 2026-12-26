@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Unit\Helpers;
+namespace Bjnstnkvc\Mjml\Tests\Unit\Values;
 
-use Bjnstnkvc\Mjml\Helpers\BackgroundPosition;
+use Bjnstnkvc\Mjml\Values\BackgroundPosition;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

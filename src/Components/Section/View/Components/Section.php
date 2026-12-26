@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Section\View\Components;
 
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
-use Bjnstnkvc\Mjml\Helpers\BackgroundPosition;
+use Bjnstnkvc\Mjml\Values\BackgroundPosition;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Override;
