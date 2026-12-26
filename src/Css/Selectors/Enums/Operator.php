@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Css\Selectors;
+namespace Bjnstnkvc\Mjml\Css\Selectors\Enums;
 
 enum Operator: string
 {
