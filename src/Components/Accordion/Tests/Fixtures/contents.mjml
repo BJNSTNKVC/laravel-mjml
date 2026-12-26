@@ -1,0 +1,24 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-accordion>
+                    <!-- Lorem ipsum -->
+                    <mj-raw><tr><td>Hello John Doe</td></tr></mj-raw>
+                    <mj-accordion-element>
+                        <!-- Lorem ipsum -->
+                        <mj-raw><p>Hello Jane Doe</p></mj-raw>
+                        <mj-accordion-title>
+                            Hello <b>John</b> &amp; <i>Jane</i>&nbsp;Doe &copy;
+                            <!-- Lorem ipsum -->
+                        </mj-accordion-title>
+                        <mj-accordion-text>
+                            <p>Lorem <a href="https://example.com">ipsum</a></p>
+                            <ul><li>Dolor</li><li>Sit</li></ul>
+                        </mj-accordion-text>
+                    </mj-accordion-element>
+                </mj-accordion>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

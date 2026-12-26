@@ -1,0 +1,38 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all align="right" background-color="#eeeeee" color="#111111" font-family="Arial, sans-serif" border="1px solid #cccccc" icon-width="20px" />
+            <mj-accordion icon-height="24px" icon-wrapped-url="https://example.com/open.png" />
+            <mj-accordion-element icon-position="left" />
+            <mj-accordion-title font-size="20px" padding="5px" />
+            <mj-accordion-text line-height="1.5" />
+            <mj-class name="large" font-size="24px" color="#222222" />
+            <mj-class name="dark" border="3px solid #1d3557" icon-align="top">
+                <mj-accordion-element background-color="#1d3557" />
+                <mj-accordion-title color="#ffffff" />
+            </mj-class>
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-accordion>
+                    <mj-accordion-element>
+                        <mj-accordion-title>Lorem ipsum</mj-accordion-title>
+                        <mj-accordion-text>Dolor sit amet</mj-accordion-text>
+                    </mj-accordion-element>
+                    <mj-accordion-element icon-position="right">
+                        <mj-accordion-title mj-class="large">Lorem ipsum</mj-accordion-title>
+                        <mj-accordion-text mj-class="large" color="#e63946">Dolor sit amet</mj-accordion-text>
+                    </mj-accordion-element>
+                </mj-accordion>
+                <mj-accordion mj-class="dark" font-family="Georgia, serif">
+                    <mj-accordion-element>
+                        <mj-accordion-title>Lorem ipsum</mj-accordion-title>
+                        <mj-accordion-text>Dolor sit amet</mj-accordion-text>
+                    </mj-accordion-element>
+                </mj-accordion>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

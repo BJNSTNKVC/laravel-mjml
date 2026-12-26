@@ -111,7 +111,8 @@ When the same attribute is set in several places, the last of these counts:
 
 1. The default of the component.
 2. `<mj-all>`.
-3. What the component around it passes on, which only a [Social](../../Social/docs/README.md) component does.
+3. What the component around it passes on, which only a [Social](../../Social/docs/README.md) or
+   [Accordion](../../Accordion/docs/README.md) component does.
 4. The tag of the component, such as `<mj-text>`.
 5. The classes in its `mj-class`.
 6. Its tag inside a class of a component around it.

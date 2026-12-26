@@ -1,0 +1,29 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all color="#111111" css-class="all" padding="5px" />
+            <mj-accordion-title font-size="20px" />
+            <mj-accordion-text font-size="16px" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-accordion font-family="Arial, sans-serif">
+                    <mj-accordion-element>
+                        <mj-accordion-title>Lorem ipsum</mj-accordion-title>
+                    </mj-accordion-element>
+                    <mj-accordion-element border="1px solid #cccccc" font-family="Georgia, serif" icon-position="left">
+                        <mj-accordion-text>Dolor sit amet</mj-accordion-text>
+                    </mj-accordion-element>
+                    <mj-accordion-element></mj-accordion-element>
+                    <mj-accordion-element>
+                        <mj-accordion-text>Dolor sit amet</mj-accordion-text>
+                        <mj-accordion-title>Lorem ipsum</mj-accordion-title>
+                        <mj-accordion-title>Consectetur</mj-accordion-title>
+                    </mj-accordion-element>
+                </mj-accordion>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

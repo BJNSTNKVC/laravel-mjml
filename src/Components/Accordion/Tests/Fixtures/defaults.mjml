@@ -1,0 +1,19 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-accordion>
+                    <mj-accordion-element>
+                        <mj-accordion-title>Lorem ipsum</mj-accordion-title>
+                        <mj-accordion-text>Dolor sit amet</mj-accordion-text>
+                    </mj-accordion-element>
+                    <mj-accordion-element>
+                        <mj-accordion-title>Consectetur</mj-accordion-title>
+                        <mj-accordion-text>Adipiscing elit</mj-accordion-text>
+                    </mj-accordion-element>
+                </mj-accordion>
+                <mj-accordion></mj-accordion>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
