@@ -46,8 +46,26 @@ The second one is for Thunderbird. An email without columns has neither.
 |-----------|---------|---------------------------------------------------------------|
 | `width`   | `480px` | Screen width, in pixels, from which columns sit side by side. |
 
-A number without a unit is read as pixels. An empty width counts as a missing one, and so does one in another unit, such
-as `30em` or `50%`. As in MJML, every other attribute is left out of the email.
+The default is the one of the [whole app](#for-every-email), which is `480px` unless it sets another. A number without a
+unit is read as pixels. An empty width counts as a missing one, and so does one in another unit, such as `30em` or
+`50%`. As in MJML, every other attribute is left out of the email.
+
+## For every email
+
+To set the breakpoint of all emails at once, publish the configuration file:
+
+```bash
+php artisan vendor:publish --tag=mjml-config
+```
+
+Then change `breakpoint` in `config/mjml.php`:
+
+```php
+'breakpoint' => '600px',
+```
+
+It takes the same widths as the component, and goes back to `480px` with any other. An email that has the component with
+a width uses that one instead.
 
 ## Choosing a width
 
@@ -72,10 +90,12 @@ always shows columns side by side.
 ## More than one
 
 The last one in the head counts, so an email can replace the breakpoint of its layout. When the last one has no width,
-the email goes back to 480 pixels.
+the email goes back to the default.
 
 ## Differences from MJML
 
 The media queries are the ones MJML 5.4 writes, apart from whitespace. MJML also prints a width it doesn't accept, and
 one that is empty or has no unit then leaves columns stacked on every screen. Here a number without a unit is read as
-pixels, and any other width MJML doesn't accept leaves the breakpoint at 480 pixels.
+pixels, and any other width MJML doesn't accept leaves the breakpoint at the default.
+
+MJML has no option for the breakpoint of every email.

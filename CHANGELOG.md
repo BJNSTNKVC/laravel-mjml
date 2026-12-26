@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Preview component that sets the text inboxes show next to the subject.
 - A Font component that loads a web font only in emails that use it, and never in classic Outlook.
 - A Breakpoint component that sets the screen width below which columns stack.
+- Default fonts and a default breakpoint for the whole app in its configuration, with those of MJML to start from.
 - An Attributes component that sets defaults once, for all components, for one kind or for those with a class.
 - A Style component that adds CSS to the head, or puts it on the elements it matches for clients without stylesheets.
 - An HTML Attributes component that adds attributes to any element of the finished email by a CSS selector.
