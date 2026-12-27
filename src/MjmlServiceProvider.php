@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml;
 
-use Bjnstnkvc\Mjml\Components\Accordion\Enums\Icon;
+use Bjnstnkvc\Mjml\Components\Accordion\Enums\Icon as AccordionIcon;
+use Bjnstnkvc\Mjml\Components\Carousel\Enums\Icon as CarouselIcon;
 use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\Helpers\Tags;
 use Bjnstnkvc\Mjml\Validation\Validator;
@@ -43,7 +44,8 @@ class MjmlServiceProvider extends ServiceProvider
 
         $this->publishes([__DIR__.'/../config/mjml.php' => $this->app->configPath('mjml.php')], 'mjml-config');
         $this->publishes([
-            Icon::PACKAGE_FOLDER => $this->app->publicPath(Icon::PUBLIC_FOLDER),
+            AccordionIcon::PACKAGE_FOLDER => $this->app->publicPath(AccordionIcon::PUBLIC_FOLDER),
+            CarouselIcon::PACKAGE_FOLDER => $this->app->publicPath(CarouselIcon::PUBLIC_FOLDER),
             Network::PACKAGE_FOLDER => $this->app->publicPath(Network::PUBLIC_FOLDER),
         ], ['mjml-assets', 'laravel-assets']);
 

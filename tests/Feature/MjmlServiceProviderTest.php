@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature;
 
-use Bjnstnkvc\Mjml\Components\Accordion\Enums\Icon;
+use Bjnstnkvc\Mjml\Components\Accordion\Enums\Icon as AccordionIcon;
+use Bjnstnkvc\Mjml\Components\Carousel\Enums\Icon as CarouselIcon;
 use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\TestCase;
@@ -57,7 +58,8 @@ class MjmlServiceProviderTest extends TestCase
         File::deleteDirectory($folder);
 
         $icons = [
-            ...Arr::map(Icon::cases(), fn (Icon $icon): string => "accordion/{$icon->value}.png"),
+            ...Arr::map(AccordionIcon::cases(), fn (AccordionIcon $icon): string => "accordion/{$icon->value}.png"),
+            ...Arr::map(CarouselIcon::cases(), fn (CarouselIcon $icon): string => "carousel/{$icon->value}.png"),
             ...Arr::map(Network::cases(), fn (Network $network): string => "social/{$network->icon()}.png"),
         ];
 

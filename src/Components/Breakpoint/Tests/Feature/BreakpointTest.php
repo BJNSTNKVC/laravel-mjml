@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Breakpoint\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,7 +13,6 @@ use PHPUnit\Framework\Attributes\Test;
 class BreakpointTest extends TestCase
 {
     use ComparesWithMjml;
-    use RegistersStandIns;
 
     #[Test]
     public function it_sets_the_screen_width_from_which_columns_sit_side_by_side(): void
@@ -29,9 +27,9 @@ class BreakpointTest extends TestCase
     #[Test]
     public function it_sets_the_screen_width_below_which_styles_for_phones_apply(): void
     {
-        $html = $this->email('<x-mj-breakpoint width="320px" />', '<x-mj-image /><x-mj-carousel />');
+        $html = $this->email('<x-mj-breakpoint width="320px" />', '<x-mj-image />');
 
-        $this->assertSame(2, substr_count($html, '@media only screen and (max-width:319px)'));
+        $this->assertStringContainsString('@media only screen and (max-width:319px)', $html);
         $this->assertStringNotContainsString('479px', $html);
     }
 

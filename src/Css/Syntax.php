@@ -24,6 +24,19 @@ class Syntax
     private const string ATTRIBUTE = '\[(?:'.self::STRING.'|[^]"\']++|["\'])*+]';
 
     /**
+     * Pattern of a value that can go in any declaration.
+     */
+    private const string VALUE = '([\w\s#%.,+/-]|\((?1)*+\))*+';
+
+    /**
+     * Whether a value can't end the declaration it goes in.
+     */
+    public static function isSafe(string $value): bool
+    {
+        return preg_match('~^'.self::VALUE.'$~D', $value) === 1;
+    }
+
+    /**
      * Split CSS at a character, leaving out empty pieces.
      *
      * @return array<int, string>

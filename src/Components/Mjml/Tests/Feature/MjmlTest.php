@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Mjml\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
-use Bjnstnkvc\Mjml\Tests\Concerns\RegistersStandIns;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,7 +13,6 @@ use PHPUnit\Framework\Attributes\Test;
 class MjmlTest extends TestCase
 {
     use ComparesWithMjml;
-    use RegistersStandIns;
 
     #[Test]
     public function it_renders_a_whole_document(): void
@@ -94,18 +92,21 @@ class MjmlTest extends TestCase
     #[Test]
     public function it_adds_the_styles_of_each_component_to_the_head(): void
     {
-        $html = $this->html('<x-mjml><x-mj-body><x-mj-carousel css-class="one" /><x-mj-carousel css-class="two" /></x-mj-body></x-mjml>');
+        $carousel = '<x-mj-carousel><x-mj-carousel-image /></x-mj-carousel>';
+        $html = $this->html("<x-mjml><x-mj-body><x-mj-section><x-mj-column>{$carousel}{$carousel}</x-mj-column></x-mj-section></x-mj-body></x-mjml>");
 
-        $this->assertStringContainsString('.one { display: none; }', $html);
-        $this->assertStringContainsString('.two { display: none; }', $html);
+        preg_match_all('~\.mj-carousel-([0-9a-f]{16})-icons-cell \{~', $html, $matches);
+
+        $this->assertCount(2, array_unique($matches[1]));
     }
 
     #[Test]
     public function it_puts_the_styles_of_components_before_those_of_tags(): void
     {
-        $html = $this->html('<x-mjml><x-mj-body><x-mj-image /><x-mj-carousel /></x-mj-body></x-mjml>');
+        $contents = '<x-mj-image /><x-mj-carousel><x-mj-carousel-image /></x-mj-carousel>';
+        $html = $this->html("<x-mjml><x-mj-body><x-mj-section><x-mj-column>{$contents}</x-mj-column></x-mj-section></x-mj-body></x-mjml>");
 
-        $this->assertMatchesRegularExpression('~<style type="text/css">\s*@media[^{]*\{ \.mj-carousel \{[^}]*} }\s*@media[^{]*\{\s*table\.mj-full-width-mobile~', $html);
+        $this->assertMatchesRegularExpression('~<style type="text/css">\s*\.mj-carousel \{.*table\.mj-full-width-mobile~s', $html);
     }
 
     #[Test]

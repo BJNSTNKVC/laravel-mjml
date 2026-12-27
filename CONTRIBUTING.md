@@ -186,8 +186,8 @@ Nothing has to be registered by hand. The package finds the classes and names ea
 becomes `<mjml>`, and `MjClass` becomes `<mj-class>`, as PHP reserves the name `Class`. Views are loaded as
 `mjml::social-element`, and the test suites pick up the tests.
 
-Images that emails load go in `resources/images`. The service provider publishes the icons of `<mj-social>` and
-`<mj-accordion>` to the public folder of the app, and `routes/mjml.php` serves them until then.
+Images that emails load go in `resources/images`. The service provider publishes the icons of `<mj-social>`,
+`<mj-accordion>` and `<mj-carousel>` to the public folder of the app, and `routes/mjml.php` serves them until then.
 
 Blade only knows components that start with `x-`, so `Bjnstnkvc\Mjml\Helpers\Tags` adds it to MJML's own tags before a
 view is compiled. Both kinds are the same component from there on, and tests can use either.
@@ -421,9 +421,6 @@ Commit them along with the fixture, and never edit them by hand.
 
 Fixtures named `.invalid.mjml` hold markup MJML complains about. They get a `.txt` file with its warnings instead, which
 the tests of the validator compare with the package's own.
-
-Fixtures can use a few components the package doesn't have yet, through the example ones the `RegistersStandIns` trait
-registers. Remove each from the trait once the real component exists.
 
 To move to a newer MJML, install it, generate the files again and review what changed with `git diff`:
 
