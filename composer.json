@@ -48,7 +48,7 @@
             "@php vendor/bin/testbench package:test --parallel --testsuite=Package"
         ],
         "test:coverage": [
-            "@php vendor/bin/testbench package:test --coverage --min=100 --testsuite=Package --coverage-html=build/coverage"
+            "@php vendor/bin/testbench package:test --parallel --coverage --min=100 --testsuite=Package --coverage-html=build/coverage"
         ],
         "test:browser": [
             "Composer\\Config::disableProcessTimeout",
