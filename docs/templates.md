@@ -1,0 +1,51 @@
+# Starting From a Template
+
+The package comes with ready-made emails, so a new one doesn't have to start from an empty file. A command copies one
+into the app, where it is a Blade email like any other, yours to change.
+
+## Copying one
+
+List the templates, each with what it is for:
+
+```bash
+php artisan mjml:template
+```
+
+Then copy one under a name of your own:
+
+```bash
+php artisan mjml:template basic welcome
+```
+
+This writes `resources/views/mail/welcome.blade.php`, ready to edit and to [send](sending-emails.md) as `mail.welcome`.
+Without a name, the email gets the name of the template.
+
+Put dots or slashes in the name to use folders. Both `orders.shipped` and `orders/shipped` become `mail.orders.shipped`.
+Apart from those, a name can have letters, numbers, hyphens and underscores.
+
+## Images
+
+The images of a template are placeholders. They are copied to a folder named after the email in the public folder of the
+app, such as `public/images/mail/welcome`, and the email links to them there:
+
+```blade
+<mj-image alt="Logo" src="{{ asset('images/mail/welcome/logo.png') }}" />
+```
+
+Replace the files with your own, or change the links. Inboxes load these images from the app, so readers only see them
+once it is online, with its address as the `APP_URL` in `.env`. To send an image along with the email instead,
+[embed](sending-emails.md#images) it.
+
+## Options
+
+| Option     | Description                                                      |
+|------------|------------------------------------------------------------------|
+| `--output` | Folder to write the email to, instead of `resources/views/mail`. |
+| `--force`  | Overwrite the email and its images if they already exist.        |
+
+Without `--force`, nothing you edited is ever overwritten. An email that already exists stops the command, and an image
+that does stays as it is.
+
+The images go to the same folder with `--output` as without it.
+
+If MJML's own tags are [turned off](writing-emails.md#tags), the email uses the ones with `x-`.

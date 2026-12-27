@@ -10,6 +10,7 @@ parameters:
         - rector.php
     excludePaths:
         - src/Components/*/resources/views
+        - src/Templates/*/resources/views
         - tests/Fixtures/Modules
         - tests/Fixtures/Examples
     configDirectories:
