@@ -94,13 +94,15 @@ jobs:
         run: composer test:coverage
 
   browser:
-    name: Browser (PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }})
+    name: Browser ${{ matrix.part }} of 2 (PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     strategy:
       fail-fast: false
       matrix:
+        php: ['8.3', '8.5']
+        part: [1, 2]
         include:
           - php: '8.3'
             laravel: '12'
@@ -150,14 +152,17 @@ jobs:
           nohup "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /dev/null 2>&1 &
           timeout 30 bash -c 'until curl -sf "$DUSK_DRIVER_URL/status" > /dev/null; do sleep 1; done'
 
-      - name: Run the Browser suite
-        run: composer test:browser
+      - name: Run this part of the Browser suite
+        run: |
+          files=$(vendor/bin/phpunit --testsuite=Browser --list-test-files | awk '$1 == "-" && ++n % 2 == ${{ matrix.part }} % 2 { print $2 }')
+          echo "$files"
+          composer test:browser -- $files
 
       - name: Upload browser failure output
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-php-${{ matrix.php }}-laravel-${{ matrix.laravel }}
+          name: browser-php-${{ matrix.php }}-laravel-${{ matrix.laravel }}-part-${{ matrix.part }}
           path: |
             tests/Browser/screenshots
             tests/Browser/console
