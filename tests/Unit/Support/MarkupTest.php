@@ -80,7 +80,7 @@ class MarkupTest extends TestCase
             'entities in attributes' => ['<a href="/?a=1&b=2">', '<a href="/?a=1&amp;b=2">'],
             'entities in text' => ["<p>John's</p>", '<p>John&#039;s</p>'],
             'spaces in stylesheets' => ['<style>.a{color:red}</style>', "<style>\n  .a {\n    color: red;\n  }\n</style>"],
-            'spaces between selectors' => ['<style>.a > .b ~ .c{}</style>', '<style>.a>.b~.c{}</style>'],
+            'spaces between selectors' => ['<style>.a > .b ~ .c + .d{}</style>', '<style>.a>.b~.c+.d{}</style>'],
             'spaces before important' => ['<td style="color:red !important"><style>.a{color:red !important}</style>', '<td style="color:red!important"><style>.a{color:red!important}</style>'],
             'random IDs' => ['<input id="0123456789abcdef"><label for="0123456789abcdef">', '<input id="fedcba9876543210"><label for="fedcba9876543210">'],
         ];

@@ -1,0 +1,24 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-carousel thumbnails="visible">
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                    <mj-carousel-image src="https://example.com/two.jpg" />
+                </mj-carousel>
+                <mj-carousel thumbnails="supported">
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                    <mj-carousel-image src="https://example.com/two.jpg" />
+                </mj-carousel>
+                <mj-carousel thumbnails="hidden">
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                    <mj-carousel-image src="https://example.com/two.jpg" />
+                </mj-carousel>
+                <mj-carousel icon-width="10%" tb-width="25%">
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                    <mj-carousel-image src="https://example.com/two.jpg" />
+                </mj-carousel>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

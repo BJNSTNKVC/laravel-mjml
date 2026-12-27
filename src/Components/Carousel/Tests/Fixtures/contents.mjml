@@ -1,0 +1,14 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-carousel>
+                    Lorem ipsum
+                    <mj-carousel-image alt="Freddie &quot;the first&quot; &lt;b&gt;" src="https://example.com/one.jpg">Dolor <b>sit</b> amet</mj-carousel-image>
+                    dolor sit amet
+                    <mj-carousel-image src="https://example.com/two.jpg"></mj-carousel-image>
+                </mj-carousel>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

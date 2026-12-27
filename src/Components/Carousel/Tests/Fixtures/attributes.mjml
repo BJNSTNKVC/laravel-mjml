@@ -1,0 +1,13 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-carousel align="left" border-radius="10px" container-background-color="#f4f4f4" css-class="photos wide" icon-width="30px" left-icon="https://example.com/left.png?a=1&amp;b=2" padding="10px" padding-bottom="1px" padding-left="2px" padding-right="3px" padding-top="4px" right-icon="https://example.com/right.png" tb-border="3px dashed #eeeeee" tb-border-radius="50%" tb-hover-border-color="#e63946" tb-selected-border-color="rgb(29, 53, 87)" tb-width="80px" thumbnails="visible">
+                    <mj-carousel-image alt="First photo" border-radius="2px" css-class="photo first" href="https://example.com/one?a=1&amp;b=2" rel="noopener" src="https://example.com/one.jpg" target="_self" tb-border="1px solid #a8dadc" tb-border-radius="4px" thumbnails-src="https://example.com/one-small.jpg" title="Lorem ipsum" />
+                    <mj-carousel-image alt="Second photo" css-class="second" href="https://example.com/two" src="https://example.com/two.jpg" />
+                    <mj-carousel-image alt="Third photo" src="https://example.com/three.jpg" title="Dolor &amp; sit" />
+                </mj-carousel>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
