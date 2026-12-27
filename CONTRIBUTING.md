@@ -89,7 +89,7 @@ The folder of a class in `src` tells what kind of class it is:
 | `Components` | The components, each in a [folder of its own](#components).                            |
 | `Concerns`   | Traits that components share.                                                          |
 | `Console`    | Artisan commands, and what they need.                                                  |
-| `Converter`  | Everything that reads MJML files to turn them into Blade emails.                       |
+| `Converter`  | Everything that reads MJML files, to include them or to turn them into Blade emails.   |
 | `Css`        | Everything that reads CSS, finds elements by selector and changes them.                |
 | `Enums`      | Enums used all over the package.                                                       |
 | `Exceptions` | Exceptions the package throws.                                                         |
@@ -99,8 +99,9 @@ The folder of a class in `src` tells what kind of class it is:
 | `View`       | The classes components extend, and those that find them, fill them in and render them. |
 
 Enums that belong to one part of the package go in an `Enums` folder in there, such as `Css/Selectors/Enums` and
-`Validation/Enums`. Outside of components, tests go in the same folder as the class, under `tests/Unit` or
-`tests/Feature`. Scripts for development go in `tests/Scripts`, and follow the same code style as the PHP code.
+`Validation/Enums`, and value objects in a `Values` folder, such as `Converter/Values`. Outside of components, tests go
+in the same folder as the class, under `tests/Unit` or `tests/Feature`. Scripts for development go in `tests/Scripts`,
+and follow the same code style as the PHP code.
 
 ## Methods
 
@@ -224,8 +225,8 @@ src/Components/Social
 
 Nothing has to be registered by hand. The package finds the classes and names each tag after its class, so
 `SocialElement` becomes `<mj-social-element>`. Names that already start with `Mj` don't get `mj-` again: `Mjml`
-becomes `<mjml>`, and `MjClass` becomes `<mj-class>`, as PHP reserves the name `Class`. Views are loaded as
-`mjml::social-element`, and the test suites pick up the tests.
+becomes `<mjml>`, and `MjClass` and `MjInclude` become `<mj-class>` and `<mj-include>`, as PHP reserves the names `Class`
+and `Include`. Views are loaded as `mjml::social-element`, and the test suites pick up the tests.
 
 Images that emails load go in `resources/images`. The service provider publishes the icons of `<mj-social>`,
 `<mj-accordion>` and `<mj-carousel>` to the public folder of the app, and `routes/mjml.php` serves them until then.
@@ -440,8 +441,8 @@ lists every component of MJML.
 
 `Bjnstnkvc\Mjml\Converter\Parser::parse()` reads the contents of an MJML file without Node.js or an XML parser, as
 these files are rarely valid XML. It returns a `Document`, on which `email()` gives the `<mjml>` element. `$nodes` has
-everything outside of it too, which is what a partial without `<mjml>` consists of. A file is made of these nodes, in
-`Converter/Nodes`, which all know the `$line` they start on:
+everything outside of it too, which is what a partial without `<mjml>` consists of, and `isPartial()` tells whether a
+file is one. A file is made of these nodes, in `Converter/Nodes`, which all know the `$line` they start on:
 
 | Class     | Description                                                                              |
 |-----------|------------------------------------------------------------------------------------------|
@@ -467,6 +468,18 @@ parser reports such mistakes, and throws when it would have to leave out part of
 
 The reported ones are in `$problems` of the `Document`, as the `Problem` objects validation uses, with their line. HTML
 inside tags like `<mj-text>` isn't checked, as MJML doesn't change that either.
+
+## Including files
+
+`<mj-include>` loads its file while Blade renders the view, in four steps:
+
+1. `View\Loader` reads the file and those it includes, and stops when one is missing or includes itself.
+2. `Converter\Linker` puts everything in a file where MJML puts it: in place of the include, in the head, or at the end
+   of the head for CSS. The order matters, as later defaults and styles win over earlier ones.
+3. `View\Builder` turns the nodes into components, as a compiled view does. Nothing goes through Blade, so text that
+   looks like Blade never runs.
+4. `View\Includes` moves what belongs in the head there, once the whole email is known. Until then, a placeholder of the
+   include keeps it.
 
 ## Writing Blade emails
 
@@ -518,6 +531,8 @@ the tests of the validator compare with the package's own.
 
 Fixtures named `.parsed.mjml` are only read, not rendered. They get a `.json` file with the tags MJML finds in them,
 which the tests of the [converter](#reading-mjml-files) compare with the package's own.
+
+Files in a `partials` folder are only there for others to include, so they get no output of their own.
 
 To move to a newer MJML, install it, generate the files again and review what changed with `git diff`:
 

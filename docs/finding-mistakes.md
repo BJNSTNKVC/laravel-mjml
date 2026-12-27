@@ -34,6 +34,8 @@ Line 4 of resources/views/mail/welcome.blade.php (mj-section) — Attribute padi
 Line 9 of resources/views/mail/partials/footer.blade.php (mj-text) — mj-text cannot be used inside mj-section, only inside: mj-attributes, mj-column, mj-hero
 ```
 
+Those in files loaded with [`<mj-include>`](../src/Components/Include/docs/README.md) name that file and its line.
+
 For a tag that is left out, that is the component around it. Emails rendered from a string and dynamic components have
 no view to point to, so only the component is named.
 
