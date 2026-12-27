@@ -88,6 +88,7 @@ The folder of a class in `src` tells what kind of class it is:
 |--------------|----------------------------------------------------------------------------------------|
 | `Components` | The components, each in a [folder of its own](#components).                            |
 | `Concerns`   | Traits that components share.                                                          |
+| `Console`    | Artisan commands, and what they need.                                                  |
 | `Converter`  | Everything that reads MJML files to turn them into Blade emails.                       |
 | `Css`        | Everything that reads CSS, finds elements by selector and changes them.                |
 | `Enums`      | Enums used all over the package.                                                       |
@@ -443,11 +444,33 @@ parser reports such mistakes, and throws when it would have to leave out part of
 | Component that is never closed                         | Reads on                | Reads on, and reports it   |
 | Closing tag without an opening one                     | Skips it                | Skips it, and reports it   |
 | Quote in the name of an attribute                      | Unknown attribute       | Keeps it, and reports it   |
+| Attribute with a name Blade can't read, such as `:src` | Unknown attribute       | Keeps it, and reports it   |
 | Tag that never ends, mostly because a quote is missing | Leaves out the rest     | Throws `InvalidMjml`       |
+| File in another encoding than UTF-8                    | Replaces characters     | Throws `InvalidMjml`       |
 | File without `<mjml>`, or with tags outside of it      | Throws, mostly          | `email()` throws too       |
 
 The reported ones are in `$problems` of the `Document`, as the `Problem` objects validation uses, with their line. HTML
 inside tags like `<mj-text>` isn't checked, as MJML doesn't change that either.
+
+## Writing Blade emails
+
+`Bjnstnkvc\Mjml\Converter\Writer::write()` turns a `Document` into the contents of a Blade view, and the
+`mjml:convert` command saves it. The email has to render exactly as MJML renders the file, so the writer takes care of
+what Blade would read differently:
+
+| In the MJML file                           | In the Blade email                                            |
+|--------------------------------------------|---------------------------------------------------------------|
+| Attribute without a value                  | `inline=""`, as Blade makes `inline` alone `true`             |
+| Attribute with a name Blade can't read     | Left out, as `:src` would run its value as PHP                |
+| Backslash in an attribute                  | `&#92;`, as Blade would end the value too late                |
+| Comment with components in it              | Blade comment, as the components would take part in the email |
+| Comment outside of `<mjml>`                | Blade comment, as it would come before the document           |
+| Component in HTML, such as in `<mj-text>`  | `@verbatim` around the HTML, as MJML leaves such tags as text |
+| Any component, with `mjml.tags` turned off | The same with `x-` in front                                   |
+
+Lines are indented by their depth, and an opening tag longer than 120 characters gets a line for each attribute. HTML
+moves along as a block, unless it has a `<pre>` or `white-space` in it. A test converts the fixtures of all components
+and compares how they render before and after, so new components are covered on their own.
 
 ## Comparing with MJML
 

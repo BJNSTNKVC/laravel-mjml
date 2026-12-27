@@ -25,6 +25,14 @@ class InvalidMjml extends RuntimeException
     }
 
     /**
+     * Create an exception for a file in another encoding.
+     */
+    public static function wrongEncoding(): self
+    {
+        return new self('The file is not saved as UTF-8.');
+    }
+
+    /**
      * Create an exception for a file that isn't one email.
      */
     public static function withoutEmail(): self
