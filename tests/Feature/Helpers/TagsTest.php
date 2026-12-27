@@ -36,6 +36,16 @@ class TagsTest extends TestCase
         $this->assertStringContainsString('</html>', $this->html('<x-mjml><x-mj-body /></x-mjml>'));
     }
 
+    #[Test]
+    public function it_knows_whether_it_is_turned_off(): void
+    {
+        $this->assertFalse(Tags::disabled());
+
+        Config::set('mjml.tags', false);
+
+        $this->assertTrue(Tags::disabled());
+    }
+
     /**
      * Tags before and after.
      *

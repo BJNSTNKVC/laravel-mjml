@@ -9,8 +9,8 @@ use Bjnstnkvc\Mjml\Converter\Nodes\Element;
 use Bjnstnkvc\Mjml\Converter\Nodes\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
 use Bjnstnkvc\Mjml\Helpers\Html;
+use Bjnstnkvc\Mjml\Helpers\Tags;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Str;
 
 class Writer
@@ -72,6 +72,14 @@ class Writer
     }
 
     /**
+     * Whether Blade can't read an attribute with a name.
+     */
+    public static function rejects(string $name): bool
+    {
+        return ! self::accepts($name);
+    }
+
+    /**
      * Write a node and everything inside it.
      */
     private static function node(Node $node, int $depth): string
@@ -90,7 +98,7 @@ class Writer
     private static function element(Element $element, int $depth): string
     {
         $isComponent = Str::isMatch(self::COMPONENT, $element->tag);
-        $tag = $isComponent && ! Config::boolean('mjml.tags') ? "x-{$element->tag}" : $element->tag;
+        $tag = $isComponent && Tags::disabled() ? "x-{$element->tag}" : $element->tag;
         $margin = Str::repeat(self::INDENT, $depth);
         $contents = self::contents($element, $depth + 1);
 
@@ -100,9 +108,9 @@ class Writer
 
         $opening = $margin.self::opening($tag, $element, $margin, '>');
         $line = $opening.Str::ltrim($contents, ' ')."</{$tag}>";
-        $hasTags = Collection::make($element->children)->contains(fn (Node $child): bool => ! $child instanceof Text);
+        $hasOnlyText = Collection::make($element->children)->every(fn (Node $child): bool => $child instanceof Text);
 
-        if (! $hasTags && self::fits($line)) {
+        if ($hasOnlyText && self::fits($line)) {
             return $line;
         }
 
@@ -170,7 +178,7 @@ class Writer
         // will write them as entities, which every component decodes later on.
         $escaped = Str::replace('\\', '&#92;', $value);
 
-        if (Str::contains($escaped, '"') && ! Str::contains($escaped, "'")) {
+        if (Str::contains($escaped, '"') && Str::doesntContain($escaped, "'")) {
             return "'{$escaped}'";
         }
 
@@ -241,6 +249,6 @@ class Writer
      */
     private static function fits(string $markup): bool
     {
-        return ! Str::contains($markup, "\n") && Str::length($markup) <= self::WIDTH;
+        return Str::doesntContain($markup, "\n") && Str::length($markup) <= self::WIDTH;
     }
 }

@@ -52,15 +52,31 @@ class Nesting
     }
 
     /**
+     * Whether MJML has no rules for a tag.
+     */
+    public static function lacks(string $tag): bool
+    {
+        return ! self::knows($tag);
+    }
+
+    /**
      * Whether a tag may go directly inside another one.
      */
     public static function allows(string $parent, string $child): bool
     {
-        if (! self::knows($parent) || ! self::knows($child)) {
+        if (self::lacks($parent) || self::lacks($child)) {
             return true;
         }
 
         return Str::is(self::CHILDREN[$parent] ?? [], $child);
+    }
+
+    /**
+     * Whether a tag may not go directly inside another one.
+     */
+    public static function forbids(string $parent, string $child): bool
+    {
+        return ! self::allows($parent, $child);
     }
 
     /**
@@ -82,5 +98,13 @@ class Nesting
     public static function takesOnlyComponents(string $tag): bool
     {
         return (self::CHILDREN[$tag] ?? []) !== [];
+    }
+
+    /**
+     * Whether a tag takes any HTML, rather than only components.
+     */
+    public static function takesHtml(string $tag): bool
+    {
+        return ! self::takesOnlyComponents($tag);
     }
 }

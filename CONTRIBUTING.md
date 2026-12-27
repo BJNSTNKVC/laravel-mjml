@@ -177,6 +177,21 @@ Functions without a helper stay, such as `in_array()` and `preg_match()` with se
 
 Only use helpers that exist in Laravel 12.0, the oldest version the package supports.
 
+## Opposites
+
+Conditions say what they mean, without a `!` the reader has to turn around. A check that is needed the other way around
+gets a method for that too, right below it, such as `rejects()` next to `accepts()`:
+
+```php
+public static function rejects(string $name): bool
+{
+    return ! self::accepts($name);
+}
+```
+
+The same goes for Laravel's own checks, where `Str::doesntContain()` is the opposite of `Str::contains()`. An
+`instanceof` keeps its `!`, as Larastan only narrows a type when it sees one, and so do functions of PHP.
+
 ## Components
 
 Everything about a component lives in its own folder in `src/Components`, named after its tag without `mj-`. Child tags
@@ -340,9 +355,10 @@ The sizes and positions components calculate with are value objects in `Bjnstnkv
 Use these in `render()`, in the view or in methods called from it. They aren't known in the constructor yet.
 
 `{{ $slot }}` renders the children where they were written, along with any markup between them. To put markup around
-each child, loop over `$slot->parts()`, which also has the markup between them as an `HtmlString`. Only put it around a
-`BodyComponent` whose `isRaw()` is `false`, and print everything else as it is. That includes components of the head
-someone put in the wrong place, which are reported but must not break the email.
+each child, loop over `$slot->parts()`, which also has the markup between them as an `HtmlString`. Print a part as it is
+when `$slot->leavesAsIs($part)`, and only put markup around the others. It is `true` for everything but a `BodyComponent`
+whose `isRaw()` is `false`, so also for components of the head someone put in the wrong place, which are reported but must
+not break the email.
 
 Components that only take other components use the `Bjnstnkvc\Mjml\Concerns\LeavesOutText` trait. It drops the text
 and tags written directly inside them and keeps HTML comments, as MJML does.

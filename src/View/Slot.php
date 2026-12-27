@@ -46,4 +46,12 @@ class Slot extends ComponentSlot
             fn (string|Component $part): HtmlString|Component => is_string($part) ? new HtmlString($part) : $part,
         );
     }
+
+    /**
+     * Whether a part gets no markup around it.
+     */
+    public function leavesAsIs(HtmlString|Component $part): bool
+    {
+        return ! $part instanceof BodyComponent || $part->isRaw();
+    }
 }

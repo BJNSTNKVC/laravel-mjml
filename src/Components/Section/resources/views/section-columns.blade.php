@@ -1,9 +1,8 @@
-@use('Bjnstnkvc\Mjml\View\BodyComponent')
 <!--[if mso | IE]>
     <tr>
 <![endif]-->
 @foreach($slot->parts() as $part)
-    @if(! $part instanceof BodyComponent || $part->isRaw())
+    @if($slot->leavesAsIs($part))
         {{ $part }}
     @else
         <!--[if mso | IE]>

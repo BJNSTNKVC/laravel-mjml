@@ -61,7 +61,7 @@ class Divider extends BodyComponent
         $available = $this->boxWidth();
         $width = Size::parse($this->width);
 
-        if (! $width->isKnown()) {
+        if ($width->isUnknown()) {
             return Size::pixels($available)->toString();
         }
 
