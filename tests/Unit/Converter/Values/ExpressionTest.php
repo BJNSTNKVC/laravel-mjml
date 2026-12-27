@@ -38,6 +38,8 @@ class ExpressionTest extends TestCase
             'several on a line' => ['{{ first }} {{ last }}', [[1, '{{ first }}'], [1, '{{ last }}']]],
             'without escaping' => ["{{{ name }}}\n{!! \$name !!}", [[1, '{{{ name }}}'], [2, '{!! $name !!}']]],
             'more than once' => ["{{ name }}\n{{ name }}", [[1, '{{ name }}']]],
+            'over several lines' => ["John\n{{\n  name\n}}\n{{ url }}", [[2, '{{ name }}'], [5, '{{ url }}']]],
+            'in css' => ['p{color:{{ color }}}', [[1, '{{ color }}']]],
             'css' => ["@media print { p { color: red; }}\n@media print{p{color:red}}", []],
         ];
     }

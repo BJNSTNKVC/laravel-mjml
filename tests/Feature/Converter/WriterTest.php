@@ -34,6 +34,27 @@ class WriterTest extends TestCase
     }
 
     #[Test]
+    public function it_only_fills_in_the_variables_of_an_email(): void
+    {
+        $official = $this->fixture('tests/Fixtures/Converter/placeholders.html');
+        $blade = $this->convert($this->fixture('tests/Fixtures/Converter/placeholders.mjml'));
+
+        $variables = Collection::make(['locale', 'theme', 'class', 'color', 'note', 'campaign', 'id', 'name', 'link', 'domain', 'url'])
+            ->mapWithKeys(fn (string $name): array => [$name => "{{ {$name} }}"])
+            ->merge([
+                'first_name' => '{{first_name}}',
+                'intro' => '{{{ intro }}}',
+                'token' => '{{{ token }}}',
+                'title' => '{!! $title !!}',
+                'shop' => '{!! $shop !!}',
+                'order' => ['number' => '{{ order.number }}'],
+                'image' => ['url' => '{{ image.url }}'],
+            ]);
+
+        $this->assertSameMarkup($official, $this->html($blade, $variables->all()));
+    }
+
+    #[Test]
     #[DataProvider('components')]
     public function it_converts_every_component(string $fixture): void
     {
@@ -171,6 +192,26 @@ class WriterTest extends TestCase
         return [
             'comment with a component' => ['<!-- <mj-text>Hi</mj-text> -->', '    {{-- <mj-text>Hi</mj-text> --}}'],
             'comment with the end of one in blade' => ['<!-- <mj-text /> --}} -->', '    {{-- <mj-text /> -- }} --}}'],
+            'comment with a component and a block of blade' => [
+                '<!-- <mj-text /> @verbatim @endphp -->',
+                '    {{-- <mj-text /> @ verbatim @ endphp --}}',
+            ],
+            'comment with a variable' => ['<!-- {{ name }} -->', '    <!-- {{ $name }} -->'],
+            'variable in html' => ['<mj-text>Hi {{ name }}</mj-text>', '    <mj-text>Hi {{ $name }}</mj-text>'],
+            'variable in an attribute' => ['<mj-image src="{{ url }}" />', '    <mj-image src="{{ $url }}" />'],
+            'variable in an attribute with quotes' => [
+                '<mj-image alt=\'"{{ order.name }}"\' />',
+                '    <mj-image alt="&quot;{{ data_get($order, \'name\') }}&quot;" />',
+            ],
+            'variable in an attribute of html' => ['<img src="{{ url }}">', '    <img src="{{ $url }}" />'],
+            'variable outside of components' => ['{{ name }}<br>', "    {{ \$name }}\n    <br />"],
+            'variable next to a component in html' => [
+                '<mj-text>{{ name }} <mj-raw /></mj-text>',
+                "    <mj-text>{{ \$name }} {!! '<' !!}mj-raw /></mj-text>",
+            ],
+            'placeholder in html' => ['<mj-text>{{#if vip}}</mj-text>', '    <mj-text>@{{#if vip}}</mj-text>'],
+            'placeholder in an attribute' => ['<mj-image src="{{#if vip}}" />', '    <mj-image src="&#123;{#if vip}}" />'],
+            'code in the name of a tag' => ['<p{{#if}}>Hi</p{{#if}}>', '    <p@{{#if}}>Hi</p@{{#if}}>'],
             'component in html' => ['<mj-text>Hi <mj-raw>John</mj-raw></mj-text>', <<<'BLADE'
                     <mj-text>
                         @verbatim
@@ -178,6 +219,14 @@ class WriterTest extends TestCase
                         @endverbatim
                     </mj-text>
                 BLADE],
+            'component in html with php' => [
+                '<mj-text><?php <mj-raw /></mj-text>',
+                "    <mj-text>{!! '<' !!}?php {!! '<' !!}mj-raw /></mj-text>",
+            ],
+            'component in html with the end of a block' => [
+                '<mj-text>@endverbatim <mj-raw /></mj-text>',
+                "    <mj-text>{!! '@' !!}endverbatim {!! '<' !!}mj-raw /></mj-text>",
+            ],
             'preformatted html' => ["<mj-text>\n  <pre>\n John\r\n  Doe</pre></mj-text>", <<<'BLADE'
                     <mj-text>
                         <pre>

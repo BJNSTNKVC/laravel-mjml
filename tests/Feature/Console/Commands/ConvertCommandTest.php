@@ -242,6 +242,39 @@ class ConvertCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_converts_variables_and_tells_which_ones_an_email_needs(): void
+    {
+        $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-raw>{{ first_name }}: {{ order.number }}</mj-raw></mj-body></mjml>');
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        /** @var view-string $view */
+        $view = 'mail.welcome';
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Needs $first_name and $order', $output);
+        $this->assertStringNotContainsString('not supported', $output);
+        $this->assertStringContainsString('John: 42', View::make($view, ['first_name' => 'John', 'order' => ['number' => 42]])->render());
+    }
+
+    #[Test]
+    public function it_tells_what_is_not_supported(): void
+    {
+        $source = $this->write('welcome.mjml', "<mjml>\n<mj-body><mj-raw>{{#if vip}}</mj-raw></mj-body></mjml>");
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        /** @var view-string $view */
+        $view = 'mail.welcome';
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Line 2 has {{#if vip}}, which is not supported', $output);
+        $this->assertStringContainsString('Only variables are converted.', $output);
+        $this->assertStringNotContainsString('Needs', $output);
+        $this->assertStringContainsString('{{#if vip}}', View::make($view)->render());
+    }
+
+    #[Test]
     public function it_fails_when_a_file_an_email_includes_is_missing(): void
     {
         $source = $this->write('welcome.mjml', '<mjml><mj-include path="footer.mjml" /></mjml>');

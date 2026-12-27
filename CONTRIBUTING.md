@@ -491,11 +491,21 @@ what Blade would read differently:
 |--------------------------------------------|---------------------------------------------------------------|
 | Attribute without a value                  | `inline=""`, as Blade makes `inline` alone `true`             |
 | Attribute with a name Blade can't read     | Left out, as `:src` would run its value as PHP                |
+| Placeholder with only a variable           | `{{ $name }}`, or `data_get()` for a path such as `order.id`  |
+| Other placeholder in HTML                  | `@{{#if vip}}`, as Blade would run it as PHP                  |
+| Other one in a component's attribute       | `&#123;{#if vip}}`, as Blade compiles those values twice      |
+| Directive or PHP tag in HTML               | `{!! '@' !!}if`, which prints the character that starts it    |
+| Directive or PHP tag in an attribute       | An entity for that character, as components decode those      |
 | Backslash in an attribute                  | `&#92;`, as Blade would end the value too late                |
 | Comment with components in it              | Blade comment, as the components would take part in the email |
 | Comment outside of `<mjml>`                | Blade comment, as it would come before the document           |
 | Component in HTML, such as in `<mj-text>`  | `@verbatim` around the HTML, as MJML leaves such tags as text |
 | Any component, with `mjml.tags` turned off | The same with `x-` in front                                   |
+
+`Escaper` takes care of placeholders, directives and PHP: apart from variables, nothing in a file may ever run.
+`Variable` decides what counts as one, and leaves out names that PHP and Laravel use themselves. `Escaper` asks Blade
+which directives there are, those of the app included. Pass everything the writer prints through `Escaper::html()`, or
+through `Escaper::attribute()` for the attributes of a component.
 
 Lines are indented by their depth, and an opening tag longer than 120 characters gets a line for each attribute. HTML
 moves along as a block, unless it has a `<pre>` or `white-space` in it. A test converts the fixtures of all components

@@ -31,11 +31,6 @@ class Writer
     private const string COMPONENT = '~^mj(?:ml$|-)~D';
 
     /**
-     * Pattern of the tags Blade finds in any markup.
-     */
-    private const string COMPILED = '~</?(?:mjml|mj-|x[-:])~i';
-
-    /**
      * Pattern of the attribute names Blade can read.
      */
     private const string NAME = '~^[\w.-]+$~D';
@@ -87,7 +82,7 @@ class Writer
         return match (true) {
             $node instanceof Element => self::element($node, $depth),
             $node instanceof Comment => self::indent(self::comment($node->text), $depth),
-            $node instanceof Text => self::indent($node->text, $depth),
+            $node instanceof Text => self::indent(Escaper::html($node->text), $depth),
             default => '',
         };
     }
@@ -98,7 +93,8 @@ class Writer
     private static function element(Element $element, int $depth): string
     {
         $isComponent = Str::isMatch(self::COMPONENT, $element->tag);
-        $tag = $isComponent && Tags::disabled() ? "x-{$element->tag}" : $element->tag;
+        $name = Escaper::html($element->tag);
+        $tag = $isComponent && Tags::disabled() ? "x-{$name}" : $name;
         $margin = Str::repeat(self::INDENT, $depth);
         $contents = self::contents($element, $depth + 1);
 
@@ -132,12 +128,14 @@ class Writer
     }
 
     /**
-     * Write HTML, out of reach of Blade when it holds components.
+     * Write HTML so that Blade only fills in variables.
      */
     private static function html(string $html, int $depth): string
     {
-        if (! Str::isMatch(self::COMPILED, $html)) {
-            return self::indent($html, $depth);
+        $needsBlade = Str::contains($html, ['{{', '{!!', '<?', '@endverbatim']);
+
+        if ($needsBlade || Escaper::findsNoComponents($html)) {
+            return self::indent(Escaper::html($html), $depth);
         }
 
         $margin = Str::repeat(self::INDENT, $depth);
@@ -151,9 +149,13 @@ class Writer
      */
     private static function opening(string $tag, Element $element, string $margin, string $end): string
     {
+        $isCompiled = Escaper::findsComponents("<{$tag}");
+
         $attributes = Collection::make($element->attributes)
             ->filter(fn (string $value, int|string $name): bool => self::accepts((string) $name))
-            ->map(fn (string $value, int|string $name): string => $name.'='.self::quote($value));
+            ->map(fn (string $value, int|string $name): string => $name.'='.self::quote(
+                $isCompiled ? Escaper::attribute($value) : Escaper::html($value),
+            ));
 
         $line = Collection::make(["<{$tag}", ...$attributes])->implode(' ').$end;
 
@@ -173,16 +175,11 @@ class Writer
      */
     private static function quote(string $value): string
     {
-        // Blade turns the value into a string of PHP without looking at any of the
-        // backslashes, so one at the end would keep that string from closing. We
-        // will write them as entities, which every component decodes later on.
-        $escaped = Str::replace('\\', '&#92;', $value);
-
-        if (Str::contains($escaped, '"') && Str::doesntContain($escaped, "'")) {
-            return "'{$escaped}'";
+        if (Str::contains($value, '"') && Str::doesntContain($value, "'")) {
+            return "'{$value}'";
         }
 
-        return '"'.Str::replace('"', '&quot;', $escaped).'"';
+        return '"'.Str::replace('"', '&quot;', $value).'"';
     }
 
     /**
@@ -193,7 +190,7 @@ class Writer
         // Blade also compiles the components in an HTML comment, so those that were
         // taken out of an email this way would take part in it again. A comment of
         // Blade leaves them out, and doesn't send them to the readers either.
-        return Str::isMatch(self::COMPILED, $text) ? self::note($text) : "<!--{$text}-->";
+        return Escaper::findsComponents($text) ? self::note($text) : '<!--'.Escaper::html($text).'-->';
     }
 
     /**
@@ -201,7 +198,7 @@ class Writer
      */
     private static function note(string $text): string
     {
-        $contents = Str::replace('--}}', '-- }}', $text);
+        $contents = Str::replaceMatches(['~--}}~', '~@(?=(?:end)?verbatim|endphp)~'], ['-- }}', '@ '], $text);
 
         return "{{--{$contents}--}}";
     }

@@ -16,6 +16,7 @@ readonly class Conversion
      * @param  string|null  $blade  Contents of the email it became.
      * @param  array<int, Problem>  $problems  Mistakes the file could be read with.
      * @param  list<Expression>  $expressions  Expressions that stay as they are.
+     * @param  list<string>  $variables  Names of the variables the email needs.
      * @param  InvalidMjml|null  $failure  Reason it could not be read.
      */
     public function __construct(
@@ -23,6 +24,7 @@ readonly class Conversion
         public ?string $blade = null,
         public array $problems = [],
         public array $expressions = [],
+        public array $variables = [],
         public ?InvalidMjml $failure = null,
     ) {
         //

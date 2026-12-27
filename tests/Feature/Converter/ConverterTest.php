@@ -133,10 +133,10 @@ class ConverterTest extends TestCase
     }
 
     #[Test]
-    public function it_finds_the_expressions_in_files_that_emails_include(): void
+    public function it_finds_the_expressions_in_emails_and_the_files_they_include(): void
     {
         $conversions = $this->convert([
-            'email.mjml' => "<mjml>{{ \$name }}\n<mj-include path=\"a.mjml\" />\n<mj-include path=\"a.html\" type=\"html\" /></mjml>",
+            'email.mjml' => "<mjml>{{ name | upper }}\n<mj-include path=\"a.mjml\" />\n<mj-include path=\"a.html\" type=\"html\" /></mjml>",
             'a.mjml' => "<mj-body>\n<mj-raw>{{ email }}</mj-raw></mj-body>",
             'a.html' => "\n\n{{ link }}",
         ]);
@@ -146,7 +146,18 @@ class ConverterTest extends TestCase
             fn (Expression $expression): string => "{$expression->line}: {$expression->text}",
         ));
 
-        $this->assertSame([[], ['2: {{ email }}'], ['3: {{ link }}']], $expressions);
+        $this->assertSame([['1: {{ name | upper }}'], ['2: {{ email }}'], ['3: {{ link }}']], $expressions);
+    }
+
+    #[Test]
+    public function it_names_the_variables_an_email_needs(): void
+    {
+        $email = '{{ name }} {{ order.number }} {{ order.total }} {{{ url }}} <!-- <mj-raw>{{ old }}</mj-raw> --> {{ message }}';
+
+        [$conversion] = $this->convert(['email.mjml' => "<mjml><mj-body>{$email}</mj-body></mjml>"]);
+
+        $this->assertSame(['name', 'order', 'url'], $conversion->variables);
+        $this->assertSame(['{{ message }}'], Arr::pluck($conversion->expressions, 'text'));
     }
 
     /**

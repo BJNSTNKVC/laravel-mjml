@@ -47,6 +47,11 @@ class ConvertCommand extends Command
     private array $written = [];
 
     /**
+     * Whether an email written so far has unsupported parts.
+     */
+    private bool $hasUnsupported = false;
+
+    /**
      * Execute the console command.
      *
      * @throws FileNotFoundException
@@ -57,7 +62,9 @@ class ConvertCommand extends Command
         $paths = $this->argument('path');
 
         $sources = [];
+        $outcomes = [];
         $this->written = [];
+        $this->hasUnsupported = false;
 
         foreach ($paths as $path) {
             $found = $this->sources($path);
@@ -75,11 +82,16 @@ class ConvertCommand extends Command
 
         $files->ensureDirectoryExists($folder);
 
-        $conversions = Converter::convert($files, $sources, $folder);
-        $outcomes = Arr::map($conversions, fn (Conversion $conversion): Outcome => $this->save($files, $conversion));
+        foreach (Converter::convert($files, $sources, $folder) as $conversion) {
+            $outcomes[] = $this->save($files, $conversion);
+        }
 
         if (in_array(Outcome::Skipped, $outcomes, true)) {
             $this->components->warn('Emails that already exist were left as they are. Use --force to overwrite them.');
+        }
+
+        if ($this->hasUnsupported) {
+            $this->components->warn('Only variables are converted. Loops, conditions, filters and names Laravel uses itself are not supported yet, so emails show those as text.');
         }
 
         return in_array(Outcome::Failed, $outcomes, true) ? self::FAILURE : self::SUCCESS;
@@ -152,6 +164,7 @@ class ConvertCommand extends Command
         $files->put($target, $conversion->blade);
 
         $this->written[] = $target;
+        $this->hasUnsupported = $this->hasUnsupported || $conversion->expressions !== [];
 
         $this->describe($label, $target, self::details($conversion));
 
@@ -175,19 +188,44 @@ class ConvertCommand extends Command
      */
     private static function details(Conversion $conversion): array
     {
+        $isEmail = $conversion->blade !== null;
+
         $details = Collection::make([$conversion->failure?->getMessage()])
             ->merge(Arr::map($conversion->problems, fn (Problem $problem): string => $problem->toString()))
-            ->merge(Arr::map($conversion->expressions, fn (Expression $expression): string => self::warning($expression)))
+            ->push(self::needs($conversion->variables))
+            ->merge(Arr::map($conversion->expressions, fn (Expression $expression): string => self::warning($expression, $isEmail)))
             ->filter(fn (?string $detail): bool => $detail !== null);
 
         return array_values($details->all());
     }
 
     /**
+     * Tell which variables an email needs.
+     *
+     * @param  list<string>  $variables
+     */
+    private static function needs(array $variables): ?string
+    {
+        if ($variables === []) {
+            return null;
+        }
+
+        $names = Collection::make($variables)
+            ->map(fn (string $variable): string => "\${$variable}")
+            ->join(', ', ' and ');
+
+        return "Needs {$names}";
+    }
+
+    /**
      * Tell that an expression stays as it is.
      */
-    private static function warning(Expression $expression): string
+    private static function warning(Expression $expression, bool $isEmail): string
     {
+        if ($isEmail) {
+            return "Line {$expression->line} has {$expression->text}, which is not supported";
+        }
+
         return "Line {$expression->line} has {$expression->text}, which emails show as it is. "
             .'Turn this file into a Blade partial to fill it in.';
     }
