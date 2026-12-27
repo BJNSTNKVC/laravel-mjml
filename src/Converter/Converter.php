@@ -13,6 +13,7 @@ use Bjnstnkvc\Mjml\Converter\Values\Inclusion;
 use Bjnstnkvc\Mjml\Converter\Values\Source;
 use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
+use Bjnstnkvc\Mjml\Validation\Problem;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
@@ -70,9 +71,11 @@ class Converter
     /**
      * Read a file that is an email, or that another one includes.
      *
+     * @param  string|null  $parent  Tag of the component that includes it.
+     *
      * @throws FileNotFoundException
      */
-    private function read(Source $source, ?IncludeType $type = null): Conversion
+    private function read(Source $source, ?IncludeType $type = null, ?string $parent = null): Conversion
     {
         $this->open[] = $source->path;
 
@@ -81,7 +84,7 @@ class Converter
 
             return $type?->isCode() === true
                 ? $this->code($source, $contents)
-                : $this->mjml($source, $contents, $type instanceof IncludeType);
+                : $this->mjml($source, $contents, $type instanceof IncludeType, $parent);
         } catch (InvalidMjml $exception) {
             return new Conversion($source, failure: $exception);
         } finally {
@@ -94,25 +97,43 @@ class Converter
      *
      * @throws FileNotFoundException
      */
-    private function mjml(Source $source, string $contents, bool $isIncluded): Conversion
+    private function mjml(Source $source, string $contents, bool $isIncluded, ?string $parent): Conversion
     {
         $document = Parser::parse($contents);
-        $linked = $document->withNodes($this->link($source, $document->nodes));
+        $linked = $document->withNodes($this->link($source, $document->nodes, $parent));
         $expressions = Expression::all($contents);
 
         if ($isIncluded || $document->isPartial()) {
-            return new Conversion($source, null, $document->problems, $expressions);
+            $checker = Checker::included($document, $parent);
+
+            return new Conversion($source, problems: self::problems($document, $checker), expressions: $expressions);
         }
 
         $blade = Writer::write($linked);
+        $checker = Checker::email($document);
 
         return new Conversion(
             source: $source,
             blade: $blade,
-            problems: $document->problems,
+            problems: self::problems($document, $checker),
             expressions: self::unsupported($expressions),
             variables: self::variables($expressions, $blade),
+            missing: $checker->missing(),
         );
+    }
+
+    /**
+     * Mistakes in a file, in the order they are in it.
+     *
+     * @return array<int, Problem>
+     */
+    private static function problems(Document $document, Checker $checker): array
+    {
+        return Collection::make([...$document->problems, ...$checker->problems()])
+            ->unique(fn (Problem $problem): string => $problem->toString())
+            ->sortBy('location', SORT_NATURAL)
+            ->values()
+            ->all();
     }
 
     /**
@@ -163,16 +184,17 @@ class Converter
      * Lead the includes among nodes to their files.
      *
      * @param  list<Node>  $nodes
+     * @param  string|null  $parent  Tag of the component around them.
      * @return list<Node>
      *
      * @throws FileNotFoundException
      */
-    private function link(Source $source, array $nodes): array
+    private function link(Source $source, array $nodes, ?string $parent): array
     {
         $linked = Arr::map($nodes, fn (Node $node): Node => match (true) {
             ! $node instanceof Element => $node,
-            $node->tag === 'mj-include' => $this->include($source, $node),
-            default => $node->withChildren($this->link($source, $node->children)),
+            $node->tag === 'mj-include' => $this->include($source, $node, $parent),
+            default => $node->withChildren($this->link($source, $node->children, $node->isComponent() ? $node->tag : $parent)),
         });
 
         return array_values($linked);
@@ -183,7 +205,7 @@ class Converter
      *
      * @throws FileNotFoundException
      */
-    private function include(Source $source, Element $element): Element
+    private function include(Source $source, Element $element, ?string $parent): Element
     {
         $inclusion = Inclusion::of($element->attributes, $element->line);
         $included = $source->included($inclusion) ?? throw InvalidMjml::missingInclude($inclusion);
@@ -192,7 +214,7 @@ class Converter
             throw InvalidMjml::circularInclude($inclusion);
         }
 
-        $this->included[$included->path] ??= $this->read($included, $inclusion->type);
+        $this->included[$included->path] ??= $this->read($included, $inclusion->type, $parent);
 
         if ($this->included[$included->path]->failure instanceof InvalidMjml) {
             throw InvalidMjml::failedInclude($inclusion);

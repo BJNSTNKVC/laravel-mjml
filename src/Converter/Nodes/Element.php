@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Nodes;
 
+use Illuminate\Support\Str;
+
 readonly class Element extends Node
 {
+    /**
+     * Pattern of the tags that are components.
+     */
+    private const string COMPONENT = '~^mj(?:ml$|-)~D';
+
     /**
      * Create a new element instance.
      *
@@ -23,6 +30,14 @@ readonly class Element extends Node
         int $line,
     ) {
         parent::__construct($line);
+    }
+
+    /**
+     * Whether it is a component rather than HTML.
+     */
+    public function isComponent(): bool
+    {
+        return Str::isMatch(self::COMPONENT, $this->tag);
     }
 
     /**

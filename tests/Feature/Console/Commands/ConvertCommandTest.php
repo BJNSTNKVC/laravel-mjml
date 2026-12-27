@@ -275,6 +275,53 @@ class ConvertCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_names_the_components_the_app_does_not_have(): void
+    {
+        $chart = "<mjml>\n<mj-body><mj-chart type=\"bar\" /><mj-code /></mj-body></mjml>";
+
+        $this->write('orders.mjml', $chart);
+        $this->write('welcome.mjml', $chart);
+
+        [$status, $output] = $this->convert(['path' => ["{$this->folder}/emails"]]);
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Line 2 (mj-chart) — mj-chart is not part of MJML', $output);
+        $this->assertStringContainsString('The app has no Blade component yet for mj-chart and mj-code.', Str::squish($output));
+        $this->assertStringContainsString('<mj-chart type="bar" />', File::get("{$this->folder}/views/mail/welcome.blade.php"));
+    }
+
+    #[Test]
+    public function it_tells_that_there_is_nothing_to_fix(): void
+    {
+        $source = $this->write('welcome.mjml', Str::replace('John', '{{ name }}', self::EMAIL));
+
+        [, $output] = $this->convert(['path' => [$source]]);
+
+        $this->assertStringContainsString('Converted 1 email. There is nothing to fix.', $output);
+
+        [, $output] = $this->convert(['path' => [$source]]);
+
+        $this->assertStringNotContainsString('Converted', $output);
+    }
+
+    #[Test]
+    public function it_counts_the_files_with_something_to_fix(): void
+    {
+        $this->write('a.mjml', Str::replace('<mj-section>', '<mj-section colour="red">', self::EMAIL));
+        $this->write('b.mjml', Str::replace('John', '{{#if vip}}', self::EMAIL));
+        $this->write('c.mjml', Str::replace('</mj-body>', '<mj-include path="footer.mjml" /></mj-body>', self::EMAIL));
+        $this->write('d.mjml', self::EMAIL);
+        $this->write('footer.mjml', '<mj-text>John</mj-text>');
+        $this->write('unfinished.mjml', '<mjml');
+
+        [$status, $output] = $this->convert(['path' => ["{$this->folder}/emails"]]);
+
+        $this->assertSame(1, $status);
+        $this->assertStringContainsString('Converted 4 emails. Check what is listed below 4 files.', $output);
+        $this->assertStringNotContainsString('nothing to fix', $output);
+    }
+
+    #[Test]
     public function it_fails_when_a_file_an_email_includes_is_missing(): void
     {
         $source = $this->write('welcome.mjml', '<mjml><mj-include path="footer.mjml" /></mjml>');

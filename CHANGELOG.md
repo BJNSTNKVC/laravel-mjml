@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A command that converts an MJML file, or a folder of them, to Blade emails without overwriting existing ones.
 - Converted emails that still load the files they shared, with a warning about anything in those Blade can't fill in.
 - Converted emails whose placeholders become Blade variables, with a list of those to pass and of what isn't supported.
+- A list of what a conversion couldn't carry over, such as unknown components and attributes, with the line of each.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.

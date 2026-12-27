@@ -8,7 +8,6 @@ use Bjnstnkvc\Mjml\Exceptions\InvalidMarkup;
 use Bjnstnkvc\Mjml\Validation\Enums\ValidationLevel;
 use Bjnstnkvc\Mjml\View\Component;
 use Bjnstnkvc\Mjml\View\Placeholders;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
@@ -29,7 +28,7 @@ class Validator
         $problems = [...$found, ...self::problems($email)];
 
         if ($email->contents('mj-body') === []) {
-            $problems[] = Problem::with($email, 'mj-body is missing');
+            $problems[] = Problem::with($email, Message::missingBody());
         }
 
         self::report($problems);
@@ -99,12 +98,7 @@ class Validator
             return [];
         }
 
-        $names = Arr::join($attributes, ', ');
-        $message = count($attributes) === 1
-            ? "Attribute {$names} is illegal"
-            : "Attributes {$names} are illegal";
-
-        return [Problem::with($component, $message)];
+        return [Problem::with($component, Message::unknownAttributes($attributes))];
     }
 
     /**
@@ -119,7 +113,7 @@ class Validator
         }
 
         return Collection::make($component->elements())
-            ->map(fn (string $element): Problem => Problem::with($component, "Element {$element} doesn't exist or is not registered"))
+            ->map(fn (string $element): Problem => Problem::with($component, Message::unknownElement($element)))
             ->all();
     }
 
@@ -128,10 +122,7 @@ class Validator
      */
     private static function misplaced(Component $component, string $parent): Problem
     {
-        $tag = $component->componentName;
-        $parents = Arr::join(Nesting::parents($tag), ', ');
-
-        return Problem::with($component, "{$tag} cannot be used inside {$parent}, only inside: {$parents}");
+        return Problem::with($component, Message::misplaced($component->componentName, $parent));
     }
 
     /**

@@ -52,6 +52,18 @@ class ConvertCommand extends Command
     private bool $hasUnsupported = false;
 
     /**
+     * Tags in those emails that the app has no component for.
+     *
+     * @var list<string>
+     */
+    private array $missing = [];
+
+    /**
+     * Number of files with something to look at.
+     */
+    private int $flagged = 0;
+
+    /**
      * Execute the console command.
      *
      * @throws FileNotFoundException
@@ -65,6 +77,8 @@ class ConvertCommand extends Command
         $outcomes = [];
         $this->written = [];
         $this->hasUnsupported = false;
+        $this->missing = [];
+        $this->flagged = 0;
 
         foreach ($paths as $path) {
             $found = $this->sources($path);
@@ -83,7 +97,12 @@ class ConvertCommand extends Command
         $files->ensureDirectoryExists($folder);
 
         foreach (Converter::convert($files, $sources, $folder) as $conversion) {
-            $outcomes[] = $this->save($files, $conversion);
+            $outcome = $this->save($files, $conversion);
+            $outcomes[] = $outcome;
+
+            if ($outcome === Outcome::Failed || ($outcome !== Outcome::Skipped && $conversion->needsAttention())) {
+                $this->flagged++;
+            }
         }
 
         if (in_array(Outcome::Skipped, $outcomes, true)) {
@@ -94,7 +113,32 @@ class ConvertCommand extends Command
             $this->components->warn('Only variables are converted. Loops, conditions, filters and names Laravel uses itself are not supported yet, so emails show those as text.');
         }
 
+        if ($this->missing !== []) {
+            $tags = Collection::make($this->missing)->unique()->join(', ', ' and ');
+
+            $this->components->warn("The app has no Blade component yet for {$tags}. Emails with such a tag can't render until you add one or remove the tag.");
+        }
+
+        $this->summarize();
+
         return in_array(Outcome::Failed, $outcomes, true) ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Tell how many emails were written and what to look at.
+     */
+    private function summarize(): void
+    {
+        $count = count($this->written);
+        $written = "Converted {$count} ".Str::plural('email', $count);
+
+        if ($this->flagged > 0) {
+            $files = "{$this->flagged} ".Str::plural('file', $this->flagged);
+
+            $this->components->warn("{$written}. Check what is listed below {$files}.");
+        } elseif ($count > 0) {
+            $this->components->info("{$written}. There is nothing to fix.");
+        }
     }
 
     /**
@@ -165,6 +209,7 @@ class ConvertCommand extends Command
 
         $this->written[] = $target;
         $this->hasUnsupported = $this->hasUnsupported || $conversion->expressions !== [];
+        $this->missing = [...$this->missing, ...$conversion->missing];
 
         $this->describe($label, $target, self::details($conversion));
 
