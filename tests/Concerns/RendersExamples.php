@@ -7,8 +7,10 @@ namespace Bjnstnkvc\Mjml\Tests\Concerns;
 use Bjnstnkvc\Mjml\MjmlServiceProvider;
 use Bjnstnkvc\Mjml\Tests\Support\Markup;
 use Bjnstnkvc\Mjml\View\ComponentFinder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 
 trait RendersExamples
 {
@@ -35,7 +37,7 @@ trait RendersExamples
      */
     private function examples(string $path = ''): string
     {
-        return rtrim(dirname(__DIR__)."/Fixtures/Examples/{$path}", '/');
+        return Str::rtrim(dirname(__DIR__)."/Fixtures/Examples/{$path}", '/');
     }
 
     /**
@@ -49,24 +51,30 @@ trait RendersExamples
     /**
      * Cells of the texts in an email, without meaningless differences.
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     private function texts(string $html): array
     {
-        preg_match_all('~<td\s[^>]*>\s*<div\s+style="font-family:[^>]*>[^<]*</div>\s*</td>~', $html, $matches);
+        /** @var Collection<int, string> $cells */
+        $cells = Str::matchAll('~<td\s[^>]*>\s*<div\s+style="font-family:[^>]*>[^<]*</div>\s*</td>~', $html);
 
-        return array_map(Markup::normalize(...), $matches[0]);
+        return $cells
+            ->map(fn (string $cell): string => Markup::normalize($cell))
+            ->all();
     }
 
     /**
      * Widths of the images in an email.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     private function widths(string $html): array
     {
-        preg_match_all('~<img\b[^>]*\bwidth="(\d+)"~', $html, $matches);
+        /** @var Collection<int, string> $widths */
+        $widths = Str::matchAll('~<img\b[^>]*\bwidth="(\d+)"~', $html);
 
-        return array_map(intval(...), $matches[1]);
+        return $widths
+            ->map(fn (string $width): int => (int) $width)
+            ->all();
     }
 }

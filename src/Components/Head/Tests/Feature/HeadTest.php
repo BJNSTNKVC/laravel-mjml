@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Head\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -22,7 +23,7 @@ class HeadTest extends TestCase
             '~<!\[endif]-->\s*<base target="_blank">\s*</head>\s*<body~',
             $html,
         );
-        $this->assertSame(1, substr_count($html, '<base'));
+        $this->assertSame(1, Str::substrCount($html, '<base'));
     }
 
     #[Test]
@@ -53,7 +54,7 @@ class HeadTest extends TestCase
     {
         $html = $this->email("<x-mj-head>{$contents}</x-mj-head>");
 
-        $this->assertSame($count, substr_count($html, '<base>'));
+        $this->assertSame($count, Str::substrCount($html, '<base>'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 

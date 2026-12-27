@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Spacer\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Spacer\View\Components\Spacer;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,7 +20,7 @@ class SpacerTest extends TestCase
     {
         $this->assertSame(
             ['height' => '20px'],
-            array_filter($this->attributes(Spacer::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Spacer::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

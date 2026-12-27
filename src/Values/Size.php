@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Values;
 
 use Bjnstnkvc\Mjml\Enums\Unit;
 use Bjnstnkvc\Mjml\Helpers\Number;
+use Illuminate\Support\Str;
 
 readonly class Size
 {
@@ -45,9 +46,7 @@ readonly class Size
      */
     public static function parse(string $size, bool $decimals = false): self
     {
-        preg_match('~[\d.,]*(\D*)$~D', $size, $matches);
-
-        $written = ($matches[1] ?? '') ?: Unit::Pixel->value;
+        $written = Str::match('~[\d.,]*(\D*)$~D', $size) ?: Unit::Pixel->value;
         $unit = Unit::tryFrom($written);
 
         if ($unit === null) {
@@ -137,7 +136,7 @@ readonly class Size
      */
     public function token(): string
     {
-        $number = str_replace('.', '-', Number::write($this->value));
+        $number = Str::replace('.', '-', Number::write($this->value));
 
         return "{$this->unit->token()}-{$number}";
     }

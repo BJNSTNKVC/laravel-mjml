@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Helpers;
 
+use Illuminate\Support\Str;
+
 class Breakpoint
 {
     /**
@@ -11,10 +13,12 @@ class Breakpoint
      */
     public static function lower(string $breakpoint): string
     {
-        if (preg_match('~\d+~', $breakpoint, $matches) !== 1) {
+        $width = Str::match('~\d+~', $breakpoint);
+
+        if ($width === '') {
             return $breakpoint;
         }
 
-        return ((int) $matches[0] - 1).'px';
+        return ((int) $width - 1).'px';
     }
 }

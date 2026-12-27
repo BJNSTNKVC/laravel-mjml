@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Image\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Image\View\Components\Image;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -27,7 +28,7 @@ class ImageTest extends TestCase
                 'padding' => '10px 25px',
                 'target' => '_blank',
             ],
-            array_filter($this->attributes(Image::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Image::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

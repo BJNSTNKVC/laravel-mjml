@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Css;
 
+use Illuminate\Support\Str;
+
 class Rule
 {
     /**
@@ -51,10 +53,10 @@ class Rule
         $rules = [];
 
         foreach ($matches as $order => $match) {
-            $declarations = substr($match['declarations'] ?? '', 1, -1);
+            $declarations = Str::unwrap($match['declarations'] ?? '', '{', '}');
 
             foreach (Syntax::split($match['selectors'] ?? '', ',') as $selector) {
-                if (preg_match(self::STATE, $selector) === 1) {
+                if (Str::isMatch(self::STATE, $selector)) {
                     continue;
                 }
 

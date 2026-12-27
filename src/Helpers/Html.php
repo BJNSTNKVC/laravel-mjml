@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Helpers;
 
+use Illuminate\Support\Str;
+
 class Html
 {
+    /**
+     * Characters HTML and CSS see as spaces.
+     */
+    public const string SPACES = " \t\r\n\f";
+
     /**
      * Pattern of the parts an email consists of.
      */
@@ -75,7 +82,7 @@ class Html
      */
     private static function text(string $text): string
     {
-        return preg_replace(['~[ \t\f]*[\r\n][ \t\r\n\f]*~', '~[ \t\f]+~'], ["\n", ' '], $text) ?? $text;
+        return Str::replaceMatches(['~[ \t\f]*[\r\n][ \t\r\n\f]*~', '~[ \t\f]+~'], ["\n", ' '], $text) ?? $text;
     }
 
     /**
@@ -84,7 +91,7 @@ class Html
     private static function tag(string $tag): string
     {
         $collapsed = self::collapse($tag);
-        $filled = preg_replace(['~ (?:class|style)=""~i', '~ >$~'], ['', '>'], $collapsed) ?? $collapsed;
+        $filled = Str::replaceMatches(['~ (?:class|style)=""~i', '~ >$~'], ['', '>'], $collapsed) ?? $collapsed;
 
         return preg_replace_callback(
             '~(?<= style=")[^"]+(?=")~i',
@@ -100,13 +107,13 @@ class Html
     {
         $values = self::VALUES;
 
-        $compact = preg_replace(
+        $compact = Str::replaceMatches(
             ["~(?:{$values})(*SKIP)(*FAIL)|\s*([:;])\s*~s", "~(?:{$values})(*SKIP)(*FAIL)|\s+~s"],
             ['$1', ' '],
             $style,
         );
 
-        return trim($compact ?? $style);
+        return Str::trim($compact ?? $style, self::SPACES);
     }
 
     /**
@@ -116,6 +123,6 @@ class Html
     {
         $quoted = self::QUOTED;
 
-        return preg_replace("~(?:{$quoted})(*SKIP)(*FAIL)|\s+~s", ' ', $markup) ?? $markup;
+        return Str::replaceMatches("~(?:{$quoted})(*SKIP)(*FAIL)|\s+~s", ' ', $markup) ?? $markup;
     }
 }

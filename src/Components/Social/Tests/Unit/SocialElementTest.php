@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Social\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Social\View\Components\SocialElement;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -34,7 +35,7 @@ class SocialElementTest extends TestCase
                 'textPadding' => '4px 4px 4px 0',
                 'verticalAlign' => 'middle',
             ],
-            array_filter($this->attributes(SocialElement::resolve([])), is_string(...)),
+            Arr::where($this->attributes(SocialElement::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

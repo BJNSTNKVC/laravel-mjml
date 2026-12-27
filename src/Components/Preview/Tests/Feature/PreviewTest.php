@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Preview\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -25,7 +26,7 @@ class PreviewTest extends TestCase
             '~<body[^>]*>\s*'.preg_quote($this->hidden('Hello John Doe'), '~').'\s*<div lang=~',
             $html,
         );
-        $this->assertSame(1, substr_count($html, 'Hello John Doe'));
+        $this->assertSame(1, Str::substrCount($html, 'Hello John Doe'));
     }
 
     #[Test]
@@ -42,7 +43,7 @@ class PreviewTest extends TestCase
         $html = $this->email($head, ['text' => 'John & <b>Jane</b>']);
 
         $this->assertStringContainsString($this->hidden($expected), $html);
-        $this->assertSame(1, substr_count($html, 'display:none'));
+        $this->assertSame(1, Str::substrCount($html, 'display:none'));
     }
 
     #[Test]

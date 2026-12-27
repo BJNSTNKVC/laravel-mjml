@@ -9,6 +9,7 @@ use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Helpers\Number;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Override;
 
 class Hero extends BodyComponent
@@ -134,6 +135,6 @@ class Hero extends BodyComponent
 
         $image = "url('{$this->backgroundUrl}') no-repeat {$this->backgroundPosition} / cover";
 
-        return ltrim("{$this->backgroundColor} {$image}");
+        return Str::ltrim("{$this->backgroundColor} {$image}");
     }
 }

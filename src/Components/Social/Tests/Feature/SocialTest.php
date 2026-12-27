@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Social\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -24,8 +25,8 @@ class SocialTest extends TestCase
     {
         $html = $this->email('<x-mj-social><x-mj-social-element name="x" /><x-mj-social-element name="web" /></x-mj-social>');
 
-        $this->assertSame(2, substr_count($html, '<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="float:none;display:inline-table;">'));
-        $this->assertSame(2, preg_match_all('~<!--\[if mso \| IE]>(?:</td>)?(?:<table [^>]*><tr>)?<td><!\[endif]-->~', $html));
+        $this->assertSame(2, Str::substrCount($html, '<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="float:none;display:inline-table;">'));
+        $this->assertCount(2, Str::matchAll('~<!--\[if mso \| IE]>(?:</td>)?(?:<table [^>]*><tr>)?<td><!\[endif]-->~', $html));
     }
 
     #[Test]
@@ -85,7 +86,7 @@ class SocialTest extends TestCase
         $official = (string) file_get_contents("{$path}.html");
 
         $this->assertSameMarkup(
-            str_replace(self::OFFICIAL_ICONS, 'http://localhost/vendor/mjml/social/', $official),
+            Str::replace(self::OFFICIAL_ICONS, 'http://localhost/vendor/mjml/social/', $official),
             $this->html((string) file_get_contents("{$path}.mjml")),
         );
     }
@@ -123,7 +124,7 @@ class SocialTest extends TestCase
     {
         $html = $this->email("<x-mj-social>{$contents}</x-mj-social>");
 
-        $this->assertSame($count, substr_count($html, 'class="network"'));
+        $this->assertSame($count, Str::substrCount($html, 'class="network"'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 

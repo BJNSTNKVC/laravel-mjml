@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Wrapper\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Wrapper\View\Components\Wrapper;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +27,7 @@ class WrapperTest extends TestCase
                 'padding' => '20px 0',
                 'textAlign' => 'center',
             ],
-            array_filter($this->attributes(Wrapper::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Wrapper::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Preview\View\Components;
 use Bjnstnkvc\Mjml\View\HeadComponent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Override;
 
 class Preview extends HeadComponent
@@ -34,7 +35,7 @@ class Preview extends HeadComponent
      */
     public function hidden(): HtmlString
     {
-        $html = trim(parent::toHtml());
+        $html = Str::trim(parent::toHtml());
 
         return new HtmlString($html);
     }

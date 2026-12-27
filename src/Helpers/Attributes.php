@@ -55,6 +55,6 @@ class Attributes
      */
     private static function color(string $color): string
     {
-        return (string) preg_replace('~^#(\w)(\w)(\w)$~D', '#$1$1$2$2$3$3', $color);
+        return (string) Str::replaceMatches('~^#(\w)(\w)(\w)$~D', '#$1$1$2$2$3$3', $color);
     }
 }

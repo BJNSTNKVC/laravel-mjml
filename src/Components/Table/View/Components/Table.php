@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Helpers\Number;
 use Bjnstnkvc\Mjml\Values\Size;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Override;
 
 class Table extends BodyComponent
@@ -87,7 +88,7 @@ class Table extends BodyComponent
      */
     public function hasCellspacing(): bool
     {
-        $number = preg_replace('~[^\d.]~', '', $this->cellspacing);
+        $number = Str::replaceMatches('~[^\d.]~', '', $this->cellspacing);
 
         return (float) $number > 0;
     }

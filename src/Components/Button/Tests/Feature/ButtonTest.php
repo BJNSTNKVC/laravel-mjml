@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Button\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -280,9 +281,7 @@ class ButtonTest extends TestCase
      */
     private function cell(string $html): string
     {
-        preg_match('~<td [^>]*role="presentation"[^>]*>~', $html, $matches);
-
-        return $matches[0] ?? '';
+        return Str::match('~<td [^>]*role="presentation"[^>]*>~', $html);
     }
 
     /**
@@ -290,8 +289,6 @@ class ButtonTest extends TestCase
      */
     private function content(string $html): string
     {
-        preg_match('~<(?:a|p) [^>]*>~', $html, $matches);
-
-        return $matches[0] ?? '';
+        return Str::match('~<(?:a|p) [^>]*>~', $html);
     }
 }

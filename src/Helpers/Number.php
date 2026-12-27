@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Helpers;
 
+use Illuminate\Support\Str;
+
 class Number
 {
     /**
@@ -11,7 +13,7 @@ class Number
      */
     public static function parse(?string $value): ?int
     {
-        $isNumber = preg_match('~^\s*[+-]?\d~', (string) $value) === 1;
+        $isNumber = Str::isMatch('~^\s*[+-]?\d~', (string) $value);
 
         return $isNumber ? (int) $value : null;
     }
@@ -39,6 +41,6 @@ class Number
     {
         $number = (string) json_encode($value);
 
-        return (string) preg_replace('~\.0$~', '', $number);
+        return Str::chopEnd($number, '.0');
     }
 }

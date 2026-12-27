@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Social\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -41,6 +42,6 @@ class IconControllerTest extends TestCase
      */
     public static function networks(): array
     {
-        return array_map(fn (Network $network): array => [$network], array_column(Network::cases(), null, 'value'));
+        return Arr::mapWithKeys(Network::cases(), fn (Network $network): array => [$network->value => [$network]]);
     }
 }

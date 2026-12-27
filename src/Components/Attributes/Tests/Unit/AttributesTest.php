@@ -10,6 +10,7 @@ use Bjnstnkvc\Mjml\Components\Attributes\View\Components\MjClass;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
 use Illuminate\View\ComponentSlot;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -61,7 +62,7 @@ class AttributesTest extends TestCase
         $component = $class::resolve([]);
         $component->resolveView()(['slot' => new ComponentSlot('Lorem ipsum')]);
 
-        $this->assertSame('', trim($component->toHtml()));
+        $this->assertSame('', Str::trim($component->toHtml()));
     }
 
     /**

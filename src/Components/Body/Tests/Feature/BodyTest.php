@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Body\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -56,7 +57,7 @@ class BodyTest extends TestCase
     {
         $html = $this->html("<x-mjml><x-mj-body>{$contents}</x-mj-body></x-mjml>");
 
-        $this->assertSame($count, substr_count($html, '<hr>'));
+        $this->assertSame($count, Str::substrCount($html, '<hr>'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 
@@ -83,7 +84,7 @@ class BodyTest extends TestCase
             '~<body\s+id="inner"[^>]*>\s*<div[^>]*>Dolor sit amet</div>\s*<div\s+aria-label="Lorem ipsum"\s+lang="ar"\s+dir="rtl"[^>]*>\s*<p>Hello John Doe</p>~',
             $html,
         );
-        $this->assertSame(2, substr_count($html, '</body>'));
+        $this->assertSame(2, Str::substrCount($html, '</body>'));
     }
 
     #[Test]
@@ -106,7 +107,7 @@ class BodyTest extends TestCase
             ['value' => '"><script>'],
         );
 
-        $this->assertSame(4, substr_count($html, '&quot;&gt;&lt;script&gt;'));
+        $this->assertSame(4, Str::substrCount($html, '&quot;&gt;&lt;script&gt;'));
         $this->assertStringNotContainsString('<script>', $html);
     }
 

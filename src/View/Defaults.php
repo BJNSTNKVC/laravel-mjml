@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
-use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Defaults
 {
@@ -99,7 +99,7 @@ class Defaults
     {
         $attributes = [];
 
-        foreach (explode(' ', $classes) as $class) {
+        foreach (Str::of($classes)->explode(' ') as $class) {
             $own = $this->classes[$class] ?? [];
             $before = $attributes['cssClass'] ?? '';
             $added = $own['cssClass'] ?? '';
@@ -124,7 +124,8 @@ class Defaults
      */
     private function nested(string $classes, string $tag): array
     {
-        return Collection::make(explode(' ', $classes))
+        return Str::of($classes)
+            ->explode(' ')
             ->flatMap(fn (string $class): array => $this->nested[$class][$tag] ?? [])
             ->all();
     }

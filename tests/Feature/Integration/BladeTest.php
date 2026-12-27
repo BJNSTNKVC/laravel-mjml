@@ -9,6 +9,7 @@ use Bjnstnkvc\Mjml\Tests\Fixtures\Blade\Wrap;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -46,7 +47,7 @@ class BladeTest extends TestCase
     #[DataProvider('emails')]
     public function it_lays_out_an_email_with_the_tags_of_mjml(string $email): void
     {
-        $this->assertEmail(str_replace('x-mj', 'mj', $email));
+        $this->assertEmail(Str::replace('x-mj', 'mj', $email));
     }
 
     #[Test]

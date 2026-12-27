@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Navbar\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Illuminate\Support\Collection;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -177,7 +178,7 @@ class NavbarTest extends TestCase
     /**
      * Number of links shown in each row of a navbar.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     private function rows(Browser $browser, string $navbar): array
     {
@@ -188,7 +189,10 @@ class NavbarTest extends TestCase
                 .map((link) => Math.round(link.getBoundingClientRect().top));
             JS)[0];
 
-        return array_values(array_count_values($tops));
+        return Collection::make($tops)
+            ->countBy()
+            ->values()
+            ->all();
     }
 
     /**

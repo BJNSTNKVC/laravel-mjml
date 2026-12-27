@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Group\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -40,9 +41,9 @@ class GroupTest extends TestCase
             "<x-mjml><x-mj-body><x-mj-section padding=\"0\" {$attributes}>{$contents}</x-mj-section></x-mj-body></x-mjml>",
         );
 
-        preg_match_all('~vertical-align:top;width:([^;"]+%)[;"]~', $html, $matches);
+        $widths = Str::matchAll('~vertical-align:top;width:([^;"]+%)[;"]~', $html);
 
-        $this->assertSame($expected, implode(', ', $matches[1]));
+        $this->assertSame($expected, $widths->implode(', '));
     }
 
     #[Test]
@@ -102,9 +103,9 @@ class GroupTest extends TestCase
     {
         $html = $this->email("<x-mj-group>{$contents}</x-mj-group>");
 
-        preg_match_all('~<div\s+class="([^"]+) mj-outlook-group-fix"~', $html, $matches);
+        $classes = Str::matchAll('~<div\s+class="([^"]+) mj-outlook-group-fix"~', $html);
 
-        $this->assertSame("mj-column-per-100, {$expected}", implode(', ', $matches[1]));
+        $this->assertSame("mj-column-per-100, {$expected}", $classes->implode(', '));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 
@@ -149,9 +150,9 @@ class GroupTest extends TestCase
     {
         $html = $this->html("<x-mjml><x-mj-body width=\"500px\"><x-mj-section>{$contents}</x-mj-section></x-mj-body></x-mjml>");
 
-        preg_match_all('~<img [^>]*width="(\d+)">~', $html, $matches);
+        $widths = Str::matchAll('~<img [^>]*width="(\d+)">~', $html);
 
-        $this->assertSame($expected, implode(', ', $matches[1]));
+        $this->assertSame($expected, $widths->implode(', '));
     }
 
     /**

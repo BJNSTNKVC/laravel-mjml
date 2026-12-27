@@ -150,6 +150,7 @@ class MatcherTest extends TestCase
             'position among descendants' => [':nth-child(1 of .wide .last)', ['five']],
 
             'value in any case' => ['[title="one" i]', ['one']],
+            'value with an accent in another case' => ['[title="É" i]', []],
             'value in any case without quotes' => ['[title^=ONE I]', ['one', 'three', 'seven']],
             'value that has no case' => ['[align=center]', ['seven']],
             'value of a type' => ['input[type="CHECKBOX"]', ['nine']],
@@ -243,7 +244,7 @@ class MatcherTest extends TestCase
         $document = new DOMDocument;
         $document->load(__DIR__.'/../../../Fixtures/selectors.html');
 
-        $nodes = array_values(iterator_to_array($document->getElementsByTagName('*')));
+        $nodes = iterator_to_array($document->getElementsByTagName('*'), false);
 
         return Collection::make((new Matcher($nodes))->select($selector))
             ->map(fn (DOMElement $node): string => $node->getAttribute('id'))

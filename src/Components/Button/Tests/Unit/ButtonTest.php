@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Button\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Button\View\Components\Button;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -35,7 +36,7 @@ class ButtonTest extends TestCase
                 'textTransform' => 'none',
                 'verticalAlign' => 'middle',
             ],
-            array_filter($this->attributes(Button::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Button::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

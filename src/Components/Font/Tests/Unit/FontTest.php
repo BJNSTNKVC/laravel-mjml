@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Font\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Font\View\Components\Font;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Str;
 use Illuminate\View\ComponentSlot;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -46,7 +47,7 @@ class FontTest extends TestCase
         $font = Font::resolve(['name' => 'Raleway', 'href' => 'https://example.com/raleway.css']);
         $font->resolveView()(['slot' => new ComponentSlot('Lorem ipsum')]);
 
-        $this->assertSame('', trim($font->toHtml()));
+        $this->assertSame('', Str::trim($font->toHtml()));
     }
 
     /**

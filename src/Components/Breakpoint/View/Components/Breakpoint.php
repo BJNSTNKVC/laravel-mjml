@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Breakpoint\View\Components;
 
 use Bjnstnkvc\Mjml\View\HeadComponent;
+use Illuminate\Support\Str;
 
 class Breakpoint extends HeadComponent
 {
@@ -24,12 +25,8 @@ class Breakpoint extends HeadComponent
      */
     public function screen(): ?string
     {
-        $width = trim($this->width ?? '');
+        $width = Str::of($this->width ?? '')->trim()->match('~^(\d+(?:\.\d+)?)(?:px)?$~Di');
 
-        if (preg_match('~^(\d+(?:\.\d+)?)(?:px)?$~Di', $width, $matches) !== 1) {
-            return null;
-        }
-
-        return "{$matches[1]}px";
+        return $width->isEmpty() ? null : "{$width}px";
     }
 }

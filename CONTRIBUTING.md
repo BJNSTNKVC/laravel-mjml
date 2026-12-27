@@ -152,6 +152,30 @@ in the full framework, and they hide what a class depends on. Use the first of t
 Components can't have anything injected, as the parameters of their constructor are their attributes. `env()` in the
 config, and `blank()` and `filled()`, which only look at the value they are given, are fine.
 
+## Strings and arrays
+
+Code and tests use Laravel's `Str` and `Arr` helpers wherever one does the same as a function of PHP. Two or more steps in
+a row are chained on `Str::of()` or a collection, so they read in the order they happen:
+
+```php
+return Str::of($value)
+    ->replaceMatches('~[ \t\r\n\f]+~', ' ')
+    ->trim(' ')
+    ->toString();
+```
+
+Some of the helpers do more than the function they look like:
+
+- `Str::trim()` also removes non-breaking and invisible spaces. Pass it `Html::SPACES` for contents and CSS, where those
+  have to stay. `Str::squish()` can't keep them, so use `Str::replaceMatches()` instead.
+- `Str::lower()` also changes accented letters, which CSS never does when it ignores the case of a value.
+- `Str::length()`, `Str::substr()` and `Str::substrCount()` count characters, while the offsets of `preg_match()` are bytes.
+
+Functions without a helper stay, such as `in_array()` and `preg_match()` with several groups. So does
+`preg_replace_callback()`, as Larastan can't tell what `Str::replaceMatches()` passes to its callback.
+
+Only use helpers that exist in Laravel 12.0, the oldest version the package supports.
+
 ## Components
 
 Everything about a component lives in its own folder in `src/Components`, named after its tag without `mj-`. Child tags

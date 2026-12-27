@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -140,9 +141,9 @@ class LaravelMailTest extends TestCase
     {
         $html = (string) $this->get('/logo')->assertOk()->getContent();
 
-        preg_match('~<img [^>]*src="data:image/png;base64,([^"]+)"~', $html, $image);
+        $image = Str::match('~<img [^>]*src="data:image/png;base64,([^"]+)"~', $html);
 
-        $this->assertSame(self::LOGO, preg_replace('~\s~', '', $image[1] ?? ''));
+        $this->assertSame(self::LOGO, Str::replaceMatches('~\s~', '', $image));
     }
 
     #[Test]

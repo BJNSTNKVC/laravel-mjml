@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\HtmlAttributes\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ class HtmlAttributesTest extends TestCase
         $html = $this->email($this->attributes('.name', 'data-id', '42'));
 
         $this->assertStringContainsString('Hello <b class="name" data-id="42">John Doe</b><br>', $html);
-        $this->assertSame(1, substr_count($html, 'data-id'));
+        $this->assertSame(1, Str::substrCount($html, 'data-id'));
     }
 
     #[Test]
@@ -45,10 +46,10 @@ class HtmlAttributesTest extends TestCase
     {
         $html = $this->email($this->attributes('table, td', 'data-id', '42'));
 
-        preg_match_all('~<!--\[if mso \| IE]>.*?<!\[endif]-->~s', $html, $outlook);
+        $outlook = Str::matchAll('~<!--\[if mso \| IE]>.*?<!\[endif]-->~s', $html);
 
-        $this->assertNotEmpty($outlook[0]);
-        $this->assertStringNotContainsString('data-id', implode('', $outlook[0]));
+        $this->assertNotEmpty($outlook);
+        $this->assertStringNotContainsString('data-id', $outlook->implode(''));
     }
 
     #[Test]
@@ -57,7 +58,7 @@ class HtmlAttributesTest extends TestCase
         $contents = '<p class="name">1<p>2<br><img src="a.png" alt=""><span></span> &nbsp; &copy;';
 
         $this->assertSame(
-            str_replace('<p class="name">', '<p class="name" data-id="42">', $this->email('', $contents)),
+            Str::replace('<p class="name">', '<p class="name" data-id="42">', $this->email('', $contents)),
             $this->email($this->attributes('.name', 'data-id', '42'), $contents),
         );
     }

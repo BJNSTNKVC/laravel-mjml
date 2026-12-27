@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Table\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -228,8 +229,9 @@ class TableTest extends TestCase
      */
     private function table(string $html): string
     {
-        preg_match('~<table [^>]*table-layout:[^>]*>~', $html, $matches);
-
-        return (string) preg_replace(['~\s+~', '~ >$~'], [' ', '>'], $matches[0] ?? '');
+        return Str::of($html)
+            ->match('~<table [^>]*table-layout:[^>]*>~')
+            ->replaceMatches(['~\s+~', '~ >$~'], [' ', '>'])
+            ->toString();
     }
 }

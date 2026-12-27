@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Column\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Illuminate\Support\Arr;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -92,7 +93,7 @@ class ColumnTest extends TestCase
             $this->viewport($browser, $width)->visit('/');
 
             foreach ($expected as $id => $box) {
-                $this->assertSame($box, array_slice($this->box($browser, "#{$id}"), 0, 2), "#{$id}");
+                $this->assertSame($box, Arr::take($this->box($browser, "#{$id}"), 2), "#{$id}");
             }
         });
     }

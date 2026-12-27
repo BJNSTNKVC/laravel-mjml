@@ -11,6 +11,7 @@ use Bjnstnkvc\Mjml\View\BodyComponent;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Override;
 
 class Carousel extends BodyComponent
@@ -207,7 +208,7 @@ class Carousel extends BodyComponent
      */
     private static function following(string $element, int $between, string $target): string
     {
-        return "{$element} ".str_repeat('+ * ', $between)."+ {$target}";
+        return "{$element} ".Str::repeat('+ * ', $between)."+ {$target}";
     }
 
     /**

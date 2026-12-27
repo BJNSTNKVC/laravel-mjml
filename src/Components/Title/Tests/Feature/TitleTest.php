@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Title\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -21,7 +22,7 @@ class TitleTest extends TestCase
 
         $this->assertStringContainsString('<title>Hello John Doe</title>', $html);
         $this->assertStringContainsString('<div aria-label="Hello John Doe" ', $html);
-        $this->assertSame(2, substr_count($html, 'Hello John Doe'));
+        $this->assertSame(2, Str::substrCount($html, 'Hello John Doe'));
     }
 
     #[Test]

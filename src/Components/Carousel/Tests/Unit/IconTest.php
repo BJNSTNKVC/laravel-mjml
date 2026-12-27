@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Carousel\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Carousel\Enums\Icon;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -36,7 +37,7 @@ class IconTest extends TestCase
         $path = Icon::PACKAGE_FOLDER."/{$icon->value}.png";
         $size = getimagesize($path) ?: [];
 
-        $this->assertSame([192, 192, IMAGETYPE_PNG], array_slice($size, 0, 3));
+        $this->assertSame([192, 192, IMAGETYPE_PNG], Arr::take($size, 3));
         $this->assertLessThan(self::LARGEST, filesize($path));
     }
 }

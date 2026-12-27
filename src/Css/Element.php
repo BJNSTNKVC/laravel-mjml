@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Css;
 
 use Bjnstnkvc\Mjml\Helpers\Attributes;
+use Bjnstnkvc\Mjml\Helpers\Html;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -95,7 +97,7 @@ class Element
         foreach ($matches as $match) {
             $value = $match['double'] ?? $match['single'] ?? $match['bare'] ?? '';
 
-            $attributes[strtolower((string) $match['name'])] ??= Attributes::decode($value);
+            $attributes[Str::lower((string) $match['name'])] ??= Attributes::decode($value);
         }
 
         return array_replace($attributes, $this->added);
@@ -106,7 +108,7 @@ class Element
      */
     public function set(string $name, string $value): void
     {
-        $key = strtolower($name);
+        $key = Str::lower($name);
 
         $this->added[$key] = $value;
         $this->names[$key] = $name;
@@ -155,9 +157,9 @@ class Element
         foreach ($declarations as $declaration) {
             $name = $declaration->name;
             $current = $this->declarations[$name] ?? [];
-            $last = end($current);
+            $last = Arr::last($current);
 
-            if ($last !== false && $last->weight > $declaration->weight) {
+            if ($last !== null && $last->weight > $declaration->weight) {
                 continue;
             }
 
@@ -192,12 +194,12 @@ class Element
     {
         $style = Collection::make($this->declarations)
             ->flatMap(fn (array $declarations): array => $declarations)
-            ->reject(fn (Declaration $declaration): bool => $declaration->name === 'content' || str_starts_with($declaration->name, '--'))
+            ->reject(fn (Declaration $declaration): bool => $declaration->name === 'content' || Str::startsWith($declaration->name, '--'))
             ->sort(fn (Declaration $a, Declaration $b): int => $a->weight <=> $b->weight)
             ->map(fn (Declaration $declaration): string => "{$declaration->name}: {$this->resolve($declaration->value)};")
             ->implode(' ');
 
-        return $style === '' ? null : str_replace('"', "'", $style);
+        return $style === '' ? null : Str::replace('"', "'", $style);
     }
 
     /**
@@ -215,7 +217,7 @@ class Element
             return Str::replaceFirst('px', '', $value);
         }
 
-        return $this->name !== 'img' && str_contains($value, '%') ? $value : null;
+        return $this->name !== 'img' && Str::contains($value, '%') ? $value : null;
     }
 
     /**
@@ -238,7 +240,7 @@ class Element
                 continue;
             }
 
-            $attributes[$attribute] = (string) preg_replace('~^url\(\s*(["\']?)([^"\']+?)\1\s*\)$~D', '$2', $value);
+            $attributes[$attribute] = (string) Str::replaceMatches('~^url\(\s*(["\']?)([^"\']+?)\1\s*\)$~D', '$2', $value);
         }
 
         return $attributes;
@@ -261,7 +263,7 @@ class Element
     {
         $declarations = $this->declarations[$property] ?? [];
 
-        return $declarations === [] ? null : end($declarations)->value;
+        return Arr::last($declarations)?->value;
     }
 
     /**
@@ -279,7 +281,7 @@ class Element
 
                 return match (true) {
                     $variable !== null => $this->resolve($variable, [...$seen, $name]),
-                    isset($match[2]) => $this->resolve(trim($match[2]), [...$seen, $name]),
+                    isset($match[2]) => $this->resolve(Str::trim($match[2], Html::SPACES), [...$seen, $name]),
                     default => $match[0],
                 };
             },
@@ -308,7 +310,7 @@ class Element
         $written = (string) preg_replace_callback(
             self::ATTRIBUTE,
             function (array $match) use ($escaped): string {
-                $key = strtolower($match['name']);
+                $key = Str::lower($match['name']);
                 $name = $this->names[$key] ?? $key;
 
                 return $escaped->has($key) ? "{$name}=\"{$escaped->pull($key)}\"" : $match[0];
@@ -324,11 +326,11 @@ class Element
             })
             ->implode('');
 
-        $name = substr($this->tag, 0, strlen($this->name) + 1);
-        $open = (string) preg_replace('~(?<![^\s"\'])/$~D', '', $written);
+        $name = Str::substr($this->tag, 0, Str::length($this->name) + 1);
+        $open = (string) Str::replaceMatches('~(?<![^\s"\'])/$~D', '', $written);
         $slash = $open === $written ? '' : ' /';
 
-        return $name.rtrim($open)."{$added}{$slash}>";
+        return $name.Str::rtrim($open, Html::SPACES)."{$added}{$slash}>";
     }
 
     /**
@@ -336,6 +338,6 @@ class Element
      */
     private function written(): string
     {
-        return substr($this->tag, strlen($this->name) + 1, -1);
+        return (string) Str::replaceMatches('~^<[\w:-]+|>$~D', '', $this->tag);
     }
 }

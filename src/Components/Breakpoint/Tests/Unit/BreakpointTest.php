@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Breakpoint\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Breakpoint\View\Components\Breakpoint;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Str;
 use Illuminate\View\ComponentSlot;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -37,7 +38,7 @@ class BreakpointTest extends TestCase
         $breakpoint = Breakpoint::resolve(['width' => '320px']);
         $breakpoint->resolveView()(['slot' => new ComponentSlot('Lorem ipsum')]);
 
-        $this->assertSame('', trim($breakpoint->toHtml()));
+        $this->assertSame('', Str::trim($breakpoint->toHtml()));
     }
 
     /**

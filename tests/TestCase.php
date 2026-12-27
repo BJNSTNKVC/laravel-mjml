@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Tests\Concerns\LoadsThePackage;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase as Testbench;
 use Override;
 
@@ -36,6 +37,6 @@ abstract class TestCase extends Testbench
      */
     protected function html(string $blade, array $data = []): string
     {
-        return trim(Blade::render($blade, $data, deleteCachedView: true));
+        return Str::trim(Blade::render($blade, $data, deleteCachedView: true));
     }
 }

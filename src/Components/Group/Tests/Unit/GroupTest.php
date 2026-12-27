@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Group\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Group\View\Components\Group;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,7 +20,7 @@ class GroupTest extends TestCase
     {
         $this->assertSame(
             ['direction' => 'ltr'],
-            array_filter($this->attributes(Group::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Group::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

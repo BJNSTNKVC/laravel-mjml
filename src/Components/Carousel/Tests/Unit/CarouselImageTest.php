@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Carousel\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Carousel\View\Components\CarouselImage;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -23,7 +24,7 @@ class CarouselImageTest extends TestCase
                 'alt' => '',
                 'target' => '_blank',
             ],
-            array_filter($this->attributes(CarouselImage::resolve([])), is_string(...)),
+            Arr::where($this->attributes(CarouselImage::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

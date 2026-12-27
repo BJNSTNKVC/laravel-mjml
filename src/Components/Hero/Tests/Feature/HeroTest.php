@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Hero\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -55,8 +56,8 @@ class HeroTest extends TestCase
     {
         $html = $this->email("<x-mj-hero {$attributes} />");
 
-        $this->assertSame($count, substr_count($html, "<td style=\"width:0.01%;{$padding}mso-padding-bottom-alt:0;\"></td>"));
-        $this->assertStringNotContainsString('NAN', strtoupper($html));
+        $this->assertSame($count, Str::substrCount($html, "<td style=\"width:0.01%;{$padding}mso-padding-bottom-alt:0;\"></td>"));
+        $this->assertStringNotContainsString('NAN', Str::upper($html));
     }
 
     #[Test]
@@ -99,7 +100,7 @@ class HeroTest extends TestCase
     {
         $html = $this->email("<x-mj-hero>{$contents}</x-mj-hero>");
 
-        $this->assertSame($count, substr_count($html, 'class="row"'));
+        $this->assertSame($count, Str::substrCount($html, 'class="row"'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 

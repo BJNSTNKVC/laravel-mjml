@@ -12,6 +12,7 @@ use Bjnstnkvc\Mjml\Converter\Parser;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Validation\Problem;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -78,15 +79,15 @@ class ParserTest extends TestCase
         $this->expectException(InvalidMjml::class);
         $this->expectExceptionMessage('The file is too large or too complex to read.');
 
-        Parser::parse('<!--'.str_repeat('- ', 3_000_000).'-->');
+        Parser::parse('<!--'.Str::repeat('- ', 3_000_000).'-->');
     }
 
     #[Test]
     public function it_reads_large_files(): void
     {
-        $text = str_repeat("Lorem <b>ipsum</b> &amp; dolor - sit < amet\n", 10_000).'.';
-        $image = 'data:image/png;base64,'.str_repeat('A', 1_000_000);
-        $unclosed = str_repeat('<p>Lorem', 10_000);
+        $text = Str::repeat("Lorem <b>ipsum</b> &amp; dolor - sit < amet\n", 10_000).'.';
+        $image = 'data:image/png;base64,'.Str::repeat('A', 1_000_000);
+        $unclosed = Str::repeat('<p>Lorem', 10_000);
 
         $this->assertEquals(
             [
@@ -214,7 +215,7 @@ class ParserTest extends TestCase
                 'Line 1 (mj-text) — </mj-text> closes nothing',
                 'Line 1 (mj-image) — mj-image is never closed',
             ]],
-            'several lines' => [str_repeat("</mj-text>\n", 2).str_repeat("\n", 8).'<mj-column>', [
+            'several lines' => [Str::repeat("</mj-text>\n", 2).Str::repeat("\n", 8).'<mj-column>', [
                 'Line 1 (mj-text) — </mj-text> closes nothing',
                 'Line 2 (mj-text) — </mj-text> closes nothing',
                 'Line 11 (mj-column) — mj-column is never closed',

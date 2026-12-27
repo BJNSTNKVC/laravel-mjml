@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\View;
 use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Helpers\Shorthand;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
@@ -125,7 +126,7 @@ abstract class BodyComponent extends Component
             }
         }
 
-        return implode(' ', $declarations);
+        return Arr::join($declarations, ' ');
     }
 
     /**
@@ -133,7 +134,7 @@ abstract class BodyComponent extends Component
      */
     public function outlookClass(): string
     {
-        return (string) preg_replace('~\S+~', '$0-outlook', $this->value('css-class'));
+        return (string) Str::replaceMatches('~\S+~', '$0-outlook', $this->value('css-class'));
     }
 
     /**

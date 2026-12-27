@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Carousel\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -31,8 +32,8 @@ class CarouselTest extends TestCase
             '~<input checked="checked" class="mj-carousel-radio mj-carousel-([0-9a-f]{16})-radio mj-carousel-\1-radio-1" id="mj-carousel-\1-radio-1" name="mj-carousel-radio-\1" style="display:none;mso-hide:all;" type="radio">~',
             $html,
         );
-        $this->assertSame(2, substr_count($html, 'type="radio"'));
-        $this->assertSame(1, substr_count($html, 'checked="checked"'));
+        $this->assertSame(2, Str::substrCount($html, 'type="radio"'));
+        $this->assertSame(1, Str::substrCount($html, 'checked="checked"'));
     }
 
     #[Test]
@@ -67,9 +68,9 @@ class CarouselTest extends TestCase
     #[DataProvider('thumbnails')]
     public function it_shows_thumbnails(string $attributes, int $count, string $display): void
     {
-        preg_match_all('~<a class="mj-carousel-thumbnail [^>]*;display:([a-z-]+);~', $this->email($this->carousel($attributes)), $matches);
+        $displays = Str::matchAll('~<a class="mj-carousel-thumbnail [^>]*;display:([a-z-]+);~', $this->email($this->carousel($attributes)));
 
-        $this->assertSame(array_fill(0, $count, $display), $matches[1]);
+        $this->assertSame(array_fill(0, $count, $display), $displays->all());
     }
 
     #[Test]
@@ -77,8 +78,8 @@ class CarouselTest extends TestCase
     {
         $html = $this->email($this->carousel());
 
-        $this->assertSame(2, substr_count($html, '<img alt="previous" src="http://localhost/vendor/mjml/carousel/previous.png" '));
-        $this->assertSame(2, substr_count($html, '<img alt="next" src="http://localhost/vendor/mjml/carousel/next.png" '));
+        $this->assertSame(2, Str::substrCount($html, '<img alt="previous" src="http://localhost/vendor/mjml/carousel/previous.png" '));
+        $this->assertSame(2, Str::substrCount($html, '<img alt="next" src="http://localhost/vendor/mjml/carousel/next.png" '));
     }
 
     #[Test]
@@ -86,8 +87,8 @@ class CarouselTest extends TestCase
     {
         $html = $this->email($this->carousel('icon-width="20px" left-icon="/left.png" right-icon="/right.png"'));
 
-        $this->assertSame(2, substr_count($html, 'src="/left.png" style="display:block;width:20px;height:auto;" width="20"'));
-        $this->assertSame(2, substr_count($html, 'src="/right.png" style="display:block;width:20px;height:auto;" width="20"'));
+        $this->assertSame(2, Str::substrCount($html, 'src="/left.png" style="display:block;width:20px;height:auto;" width="20"'));
+        $this->assertSame(2, Str::substrCount($html, 'src="/right.png" style="display:block;width:20px;height:auto;" width="20"'));
         $this->assertStringContainsString('-icons-cell { display: table-cell !important; width: 20px !important; }', $html);
     }
 
@@ -121,12 +122,13 @@ class CarouselTest extends TestCase
     {
         $html = $this->email($this->carousel().$this->carousel());
 
-        preg_match_all('~name="mj-carousel-radio-([^"]+)"~', $html, $radios);
-        preg_match_all('~\.mj-carousel-([0-9a-f]{16})-icons-cell \{ display: table-cell~', $html, $styles);
+        $radios = Str::matchAll('~name="mj-carousel-radio-([^"]+)"~', $html);
+        $styles = Str::matchAll('~\.mj-carousel-([0-9a-f]{16})-icons-cell \{ display: table-cell~', $html);
+        $ids = $radios->unique()->values();
 
-        $this->assertCount(4, $radios[1]);
-        $this->assertCount(2, array_unique($radios[1]));
-        $this->assertSame(array_values(array_unique($radios[1])), $styles[1]);
+        $this->assertCount(4, $radios);
+        $this->assertCount(2, $ids);
+        $this->assertSame($ids->all(), $styles->all());
     }
 
     #[Test]
@@ -156,7 +158,7 @@ class CarouselTest extends TestCase
         $official = (string) file_get_contents("{$path}.html");
 
         $this->assertSameMarkup(
-            strtr($official, self::ICONS),
+            Str::swap(self::ICONS, $official),
             $this->html((string) file_get_contents("{$path}.mjml")),
         );
     }
@@ -187,7 +189,7 @@ class CarouselTest extends TestCase
     {
         $html = $this->email("<x-mj-carousel>{$contents}</x-mj-carousel>");
 
-        $this->assertSame($count, substr_count($html, 'type="radio"'));
+        $this->assertSame($count, Str::substrCount($html, 'type="radio"'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 
@@ -348,6 +350,6 @@ class CarouselTest extends TestCase
      */
     private function withoutIds(string $html): string
     {
-        return (string) preg_replace('~[0-9a-f]{16}~', 'id', $html);
+        return (string) Str::replaceMatches('~[0-9a-f]{16}~', 'id', $html);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Css\Selectors;
 
 use Bjnstnkvc\Mjml\Exceptions\InvalidSelector;
+use Illuminate\Support\Str;
 
 class Series
 {
@@ -36,7 +37,7 @@ class Series
      */
     public static function parse(string $series): self
     {
-        $series = match (strtolower($series)) {
+        $series = match (Str::lower($series)) {
             'odd' => '2n+1',
             'even' => '2n',
             default => $series,

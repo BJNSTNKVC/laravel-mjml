@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Table\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Illuminate\Support\Arr;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -95,7 +96,7 @@ class TableTest extends TestCase
             $this->viewport($browser, $width)->visit('/');
 
             foreach ($expected as $selector => $box) {
-                $this->assertSame($box, array_slice($this->box($browser, "{$selector} table"), 0, 2), $selector);
+                $this->assertSame($box, Arr::take($this->box($browser, "{$selector} table"), 2), $selector);
             }
         });
     }
@@ -129,9 +130,9 @@ class TableTest extends TestCase
 
             $this->assertSame(
                 ['rgb(29, 53, 87)', 'Arial, sans-serif', '20px', '30px'],
-                array_map(fn (string $property): string => $this->style($browser, '.styled table td', $property), [
+                Arr::map([
                     'color', 'fontFamily', 'fontSize', 'lineHeight',
-                ]),
+                ], fn (string $property): string => $this->style($browser, '.styled table td', $property)),
             );
             $this->assertSame('5px solid rgb(255, 0, 0)', $this->style($browser, '.styled table', 'border'));
             $this->assertSame('rgb(0, 255, 0)', $this->style($browser, '.styled', 'backgroundColor'));

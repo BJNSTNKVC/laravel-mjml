@@ -18,7 +18,9 @@ use Bjnstnkvc\Mjml\Css\Selectors\Enums\PseudoClass;
 use Bjnstnkvc\Mjml\Css\Syntax;
 use Bjnstnkvc\Mjml\Enums\Direction;
 use Bjnstnkvc\Mjml\Exceptions\InvalidSelector;
+use Bjnstnkvc\Mjml\Helpers\Html;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Parser
 {
@@ -158,7 +160,7 @@ class Parser
         $start = $this->position;
         $match = $this->read(self::TAG);
 
-        $tag = strtolower(self::unescape($match['tag'] ?? '*'));
+        $tag = Str::lower(self::unescape($match['tag'] ?? '*'));
         $conditions = $this->inNamespace($match['namespace'] ?? '*') ? [] : [new NeverCondition];
 
         while (($added = $this->shorthand() ?? $this->attribute() ?? $this->pseudo()) !== null) {
@@ -217,11 +219,11 @@ class Parser
 
         $this->inNamespace($match['namespace'] ?? '*');
 
-        $name = strtolower(self::unescape($match['name'] ?? ''));
+        $name = Str::lower(self::unescape($match['name'] ?? ''));
         $operator = Operator::tryFrom($match['operator'] ?? '');
-        $value = isset($match['string']) ? substr($match['string'], 1, -1) : $match['word'] ?? '';
+        $value = isset($match['string']) ? Str::substr($match['string'], 1, -1) : $match['word'] ?? '';
 
-        $ignoresCase = match (strtolower($match['case'] ?? '')) {
+        $ignoresCase = match (Str::lower($match['case'] ?? '')) {
             'i' => true,
             's' => false,
             default => in_array($name, self::ANY_CASE, true),
@@ -243,7 +245,7 @@ class Parser
             return null;
         }
 
-        $name = strtolower(self::unescape($match['name'] ?? ''));
+        $name = Str::lower(self::unescape($match['name'] ?? ''));
 
         if ($match['colons'] === '::' || in_array($name, self::ELEMENTS, true)) {
             $isLast = $this->position === strlen($this->selector);
@@ -252,7 +254,9 @@ class Parser
         }
 
         if (isset($match['arguments'])) {
-            return [$this->pseudoFunction($name, trim(substr($match['arguments'], 1, -1)))];
+            $arguments = Str::of($match['arguments'])->unwrap('(', ')')->trim(Html::SPACES)->toString();
+
+            return [$this->pseudoFunction($name, $arguments)];
         }
 
         return $this->pseudoClass($name);
@@ -336,11 +340,11 @@ class Parser
      */
     private function direction(string $direction): Condition
     {
-        if (preg_match('~^'.self::NAME.'$~Di', $direction) !== 1) {
+        if (! Str::isMatch('~^'.self::NAME.'$~Di', $direction)) {
             $this->fail();
         }
 
-        $direction = Direction::tryFrom(strtolower($direction));
+        $direction = Direction::tryFrom(Str::lower($direction));
 
         return $direction === null ? new NeverCondition : new DirectionCondition($direction);
     }
@@ -358,7 +362,7 @@ class Parser
                     $this->fail();
                 }
 
-                return strtolower(self::unescape($match['name'] ?? substr($match['string'], 1, -1)));
+                return Str::lower(self::unescape($match['name'] ?? Str::substr($match['string'], 1, -1)));
             })
             ->all();
     }

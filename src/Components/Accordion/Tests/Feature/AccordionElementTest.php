@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Accordion\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -50,9 +51,9 @@ class AccordionElementTest extends TestCase
     {
         $html = $this->email("<x-mj-accordion-element>{$contents}</x-mj-accordion-element>");
 
-        $this->assertSame(1, substr_count($html, '<div class="mj-accordion-title">'));
-        $this->assertSame(1, substr_count($html, '<div class="mj-accordion-content">'));
-        $this->assertLessThan(strpos($html, '<div class="mj-accordion-content">'), strpos($html, '<div class="mj-accordion-title">'));
+        $this->assertSame(1, Str::substrCount($html, '<div class="mj-accordion-title">'));
+        $this->assertSame(1, Str::substrCount($html, '<div class="mj-accordion-content">'));
+        $this->assertLessThan(Str::position($html, '<div class="mj-accordion-content">'), Str::position($html, '<div class="mj-accordion-title">'));
     }
 
     #[Test]

@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Social\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -32,7 +33,7 @@ class NetworkTest extends TestCase
             $path = Network::PACKAGE_FOLDER."/{$network->icon()}.png";
             $size = getimagesize($path) ?: [];
 
-            $this->assertSame([192, 192, IMAGETYPE_PNG], array_slice($size, 0, 3));
+            $this->assertSame([192, 192, IMAGETYPE_PNG], Arr::take($size, 3));
             $this->assertLessThan(self::LARGEST, filesize($path));
         }
     }

@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Mjml\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -35,10 +36,10 @@ class MjmlTest extends TestCase
     {
         $html = $this->html('<x-mjml><x-mj-body><x-mj-section><x-mj-column /><x-mj-column /></x-mj-section></x-mj-body></x-mjml>');
 
-        preg_match_all('~<!--\[if mso \| IE]>(.*?)<!\[endif]-->~s', $html, $matches);
+        $markup = Str::matchAll('~<!--\[if mso \| IE]>(.*?)<!\[endif]-->~s', $html);
 
-        $this->assertCount(5, $matches[1]);
-        $this->assertDoesNotMatchRegularExpression('~>\s+<|\s{2}~', implode('', $matches[1]));
+        $this->assertCount(5, $markup);
+        $this->assertDoesNotMatchRegularExpression('~>\s+<|\s{2}~', $markup->implode(''));
     }
 
     #[Test]
@@ -85,7 +86,7 @@ class MjmlTest extends TestCase
     {
         $html = $this->html('<x-mjml><x-mj-body><x-mj-image /><x-mj-section><x-mj-column><x-mj-image /></x-mj-column></x-mj-section></x-mj-body></x-mjml>');
 
-        $this->assertSame(1, substr_count($html, 'table.mj-full-width-mobile'));
+        $this->assertSame(1, Str::substrCount($html, 'table.mj-full-width-mobile'));
         $this->assertStringContainsString('@media only screen and (max-width:479px)', $html);
     }
 
@@ -95,9 +96,9 @@ class MjmlTest extends TestCase
         $carousel = '<x-mj-carousel><x-mj-carousel-image /></x-mj-carousel>';
         $html = $this->html("<x-mjml><x-mj-body><x-mj-section><x-mj-column>{$carousel}{$carousel}</x-mj-column></x-mj-section></x-mj-body></x-mjml>");
 
-        preg_match_all('~\.mj-carousel-([0-9a-f]{16})-icons-cell \{~', $html, $matches);
+        $ids = Str::matchAll('~\.mj-carousel-([0-9a-f]{16})-icons-cell \{~', $html);
 
-        $this->assertCount(2, array_unique($matches[1]));
+        $this->assertCount(2, $ids->unique());
     }
 
     #[Test]
@@ -183,7 +184,7 @@ class MjmlTest extends TestCase
     {
         $html = $this->html('<x-mjml :lang="$value" :dir="$value" />', ['value' => '"><script>']);
 
-        $this->assertSame(2, substr_count($html, '="&quot;&gt;&lt;script&gt;"'));
+        $this->assertSame(2, Str::substrCount($html, '="&quot;&gt;&lt;script&gt;"'));
         $this->assertStringNotContainsString('<script>', $html);
     }
 

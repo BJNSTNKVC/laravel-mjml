@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Image\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -63,7 +64,7 @@ class ImageTest extends TestCase
     {
         $html = $this->email("<x-mj-image {$attribute} width=\"100px\" />");
 
-        $this->assertSame($expected ? 2 : 0, substr_count($html, 'class="mj-full-width-mobile"'));
+        $this->assertSame($expected ? 2 : 0, Str::substrCount($html, 'class="mj-full-width-mobile"'));
     }
 
     #[Test]
@@ -176,7 +177,7 @@ class ImageTest extends TestCase
             '~<style type="text/css">\s*@media only screen and \(max-width:479px\) \{\s*table\.mj-full-width-mobile \{ width: 100% !important; }\s*td\.mj-full-width-mobile \{ width: auto !important; }\s*}\s*</style>~',
             $html,
         );
-        $this->assertSame(1, substr_count($html, 'table.mj-full-width-mobile'));
+        $this->assertSame(1, Str::substrCount($html, 'table.mj-full-width-mobile'));
     }
 
     #[Test]
@@ -293,8 +294,6 @@ class ImageTest extends TestCase
      */
     private function image(string $html): string
     {
-        preg_match('~<img [^>]*>~', $html, $matches);
-
-        return $matches[0] ?? '';
+        return Str::match('~<img [^>]*>~', $html);
     }
 }

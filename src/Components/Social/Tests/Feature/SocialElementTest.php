@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Social\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -53,7 +54,7 @@ class SocialElementTest extends TestCase
 
         $link = 'href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https://example.com&amp;title=&amp;summary=&amp;source="';
 
-        $this->assertSame(2, substr_count($html, $link));
+        $this->assertSame(2, Str::substrCount($html, $link));
     }
 
     #[Test]
@@ -121,7 +122,7 @@ class SocialElementTest extends TestCase
     {
         $html = $this->email('<x-mj-social-element alt="John Doe" href="https://example.com" name="web" rel="noopener" sizes="20px" srcset="https://example.com/large.png 2x" target="_self" title="Jane Doe">Lorem ipsum</x-mj-social-element>');
 
-        $this->assertSame(2, substr_count($html, '<a href="https://example.com" rel="noopener" target="_self"'));
+        $this->assertSame(2, Str::substrCount($html, '<a href="https://example.com" rel="noopener" target="_self"'));
         $this->assertStringContainsString('<img alt="John Doe" title="Jane Doe" ', $html);
         $this->assertStringContainsString(' sizes="20px" srcset="https://example.com/large.png 2x">', $html);
     }
@@ -203,8 +204,6 @@ class SocialElementTest extends TestCase
      */
     private function after(string $text, string $html): string
     {
-        $position = (int) strpos($html, $text);
-
-        return substr($html, $position);
+        return Str::after($html, $text);
     }
 }

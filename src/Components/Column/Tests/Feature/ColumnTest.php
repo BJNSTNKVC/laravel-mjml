@@ -6,7 +6,9 @@ namespace Bjnstnkvc\Mjml\Components\Column\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -73,9 +75,9 @@ class ColumnTest extends TestCase
     {
         $html = $this->html("<x-mjml><x-mj-body><x-mj-section gutter=\"20px\">{$contents}</x-mj-section></x-mj-body></x-mjml>");
 
-        preg_match_all('~<div\s+class="([^"]+) mj-outlook-group-fix"~', $html, $matches);
+        $classes = Str::matchAll('~<div\s+class="([^"]+) mj-outlook-group-fix"~', $html);
 
-        $this->assertSame($expected, implode(', ', $matches[1]));
+        $this->assertSame($expected, $classes->implode(', '));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 
@@ -110,9 +112,9 @@ class ColumnTest extends TestCase
     {
         $html = $this->html("<x-mjml><x-mj-body width=\"500px\"><x-mj-section>{$columns}</x-mj-section></x-mj-body></x-mjml>");
 
-        preg_match_all('~<img [^>]*width="(\d+)">~', $html, $matches);
+        $widths = Str::matchAll('~<img [^>]*width="(\d+)">~', $html);
 
-        $this->assertSame($expected, implode(', ', $matches[1]));
+        $this->assertSame($expected, $widths->implode(', '));
     }
 
     /**
@@ -146,8 +148,8 @@ class ColumnTest extends TestCase
         $three = ['mj-column-per-31-111111 mj-column-gutter-3-1-per-3-333333', 'mj-column-per-31-111111 mj-column-gutter-3-2-per-3-333333', 'mj-column-per-31-111111 mj-column-gutter-3-3-per-3-333333'];
 
         return [
-            'in a loop' => ["@foreach([1, 2, 3] as \$item) {$column} @endforeach", implode(', ', $three)],
-            'behind a condition' => ["{$column} @if(false) {$column} @endif {$column} {$column}", implode(', ', $three)],
+            'in a loop' => ["@foreach([1, 2, 3] as \$item) {$column} @endforeach", Arr::join($three, ', ')],
+            'behind a condition' => ["{$column} @if(false) {$column} @endif {$column} {$column}", Arr::join($three, ', ')],
             'between comments' => [
                 "{$column} <!-- Lorem ipsum --> {$column}",
                 'mj-column-per-47-777778 mj-column-gutter-3-1-per-3-333333, mj-column-per-47-777778 mj-column-gutter-3-3-per-3-333333',
@@ -167,7 +169,7 @@ class ColumnTest extends TestCase
 
         return [
             'shared' => ["<x-mj-column>{$image}</x-mj-column><x-mj-column>{$image}</x-mj-column>", '250, 250'],
-            'shared unevenly' => [str_repeat("<x-mj-column>{$image}</x-mj-column>", 3), '166, 166, 166'],
+            'shared unevenly' => [Str::repeat("<x-mj-column>{$image}</x-mj-column>", 3), '166, 166, 166'],
             'in percent' => ["<x-mj-column width=\"30%\">{$image}</x-mj-column>", '150'],
             'in pixels' => ["<x-mj-column width=\"120px\">{$image}</x-mj-column>", '120'],
             'padding' => ["<x-mj-column padding=\"10px 20px\" padding-left=\"5px\">{$image}</x-mj-column>", '475'],

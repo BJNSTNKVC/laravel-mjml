@@ -10,11 +10,13 @@ use Bjnstnkvc\Mjml\Validation\Problem;
 use Closure;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Mail\Message;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use Illuminate\View\ViewException;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Override;
@@ -65,7 +67,7 @@ class ValidatorTest extends TestCase
 
         $this->assertIsArray($official);
         $this->assertCount(10, $official);
-        $this->assertEqualsCanonicalizing($official, str_replace(" of {$path}", '', $problems));
+        $this->assertEqualsCanonicalizing($official, Str::replace(" of {$path}", '', $problems));
     }
 
     #[Test]
@@ -78,7 +80,7 @@ class ValidatorTest extends TestCase
                 "Line 9 of {$views}/invalid.blade.php (mj-text) — Attribute colour is illegal",
                 "Line 5 of {$views}/components/notice.blade.php (mj-text) — Attribute size is illegal",
             ],
-            str_replace(self::FIXTURES.'/views', (string) $views, $this->problems(fn (): string => $this->email('invalid')->render())),
+            Str::replace(self::FIXTURES.'/views', (string) $views, $this->problems(fn (): string => $this->email('invalid')->render())),
         );
     }
 
@@ -223,7 +225,7 @@ class ValidatorTest extends TestCase
 
             $this->assertInstanceOf(InvalidMarkup::class, $exception);
 
-            return array_map(fn (Problem $problem): string => $problem->toString(), $exception->problems);
+            return Arr::map($exception->problems, fn (Problem $problem): string => $problem->toString());
         }
 
         return [];

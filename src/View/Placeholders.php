@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\View;
 
 use Bjnstnkvc\Mjml\Validation\Validator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use LogicException;
 
 class Placeholders
@@ -67,7 +69,7 @@ class Placeholders
         $parts = [];
 
         // The pattern captures the IDs, so every second piece is one.
-        foreach (preg_split('~'.self::PATTERN.'~', $html, flags: PREG_SPLIT_DELIM_CAPTURE) ?: [] as $index => $piece) {
+        foreach (Str::of($html)->split('~'.self::PATTERN.'~', flags: PREG_SPLIT_DELIM_CAPTURE) as $index => $piece) {
             if ($piece !== '') {
                 $parts[] = $index % 2 === 1 ? $this->find($piece) : $piece;
             }
@@ -83,7 +85,7 @@ class Placeholders
     {
         preg_match_all('~<!--.*?-->|'.self::PATTERN.'~s', $html, $matches);
 
-        return implode('', $matches[0]);
+        return Arr::join($matches[0], '');
     }
 
     /**
@@ -93,11 +95,12 @@ class Placeholders
      */
     public static function elements(string $html): array
     {
-        $markup = (string) preg_replace('~<!--.*?-->|'.self::PATTERN.'~s', '', $html);
+        /** @var Collection<int, string> $tags */
+        $tags = Str::of($html)
+            ->replaceMatches('~<!--.*?-->|'.self::PATTERN.'~s', '')
+            ->matchAll('~<([a-z][\w:-]*)~i');
 
-        preg_match_all('~<([a-z][\w:-]*)~i', $markup, $matches);
-
-        return Collection::make($matches[1])
+        return $tags
             ->unique()
             ->values()
             ->all();

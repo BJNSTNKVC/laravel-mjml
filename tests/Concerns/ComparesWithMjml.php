@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Concerns;
 
 use Bjnstnkvc\Mjml\Tests\Support\Markup;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
 
 trait ComparesWithMjml
 {
@@ -14,7 +15,7 @@ trait ComparesWithMjml
      */
     protected function assertMatchesMjml(string $fixture): void
     {
-        $official = (string) preg_replace('~\.mjml$~', '.html', $fixture);
+        $official = Str::replaceEnd('.mjml', '.html', $fixture);
 
         $this->assertFileExists($official, 'Generate the official output with "npm run fixtures".');
 

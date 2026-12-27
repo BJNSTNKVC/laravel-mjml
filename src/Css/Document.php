@@ -10,6 +10,7 @@ use DOMDocument;
 use DOMElement;
 use DOMNode;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Document
 {
@@ -89,7 +90,7 @@ class Document
 
         foreach ($matches as $match) {
             if ($match['tag'] !== null) {
-                $current = $this->open($document, $current, $match['tag'], strtolower((string) $match['name']));
+                $current = $this->open($document, $current, $match['tag'], Str::lower((string) $match['name']));
                 $this->parts[] = (string) $match['contents'];
 
                 continue;
@@ -98,8 +99,8 @@ class Document
             $this->parts[] = (string) $match[0];
 
             if ($match['closed'] !== null) {
-                $current = self::close($current, strtolower($match['closed']));
-            } elseif (! str_starts_with((string) $match[0], '<!')) {
+                $current = self::close($current, Str::lower($match['closed']));
+            } elseif (! Str::startsWith((string) $match[0], '<!')) {
                 // Only ":empty" looks at text, and whether there is any is all it asks. We
                 // will leave a space instead of the text itself, which spares us from
                 // finding out what the document makes of its entities and encoding.
@@ -138,7 +139,7 @@ class Document
         foreach ($this->matcher->select($selector) as $node) {
             $this->element($node)?->set($name, $value);
 
-            self::describe($node, strtolower($name), $value);
+            self::describe($node, Str::lower($name), $value);
         }
     }
 
@@ -157,7 +158,7 @@ class Document
      */
     private static function describe(DOMElement $node, string $name, string $value): void
     {
-        if (preg_match('~^(?!xmlns(?:$|:))[a-z_][\w.:-]*$~D', $name) === 1) {
+        if (Str::isMatch('~^(?!xmlns(?:$|:))[a-z_][\w.:-]*$~D', $name)) {
             $node->setAttribute($name, $value);
         }
     }

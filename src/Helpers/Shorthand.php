@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Helpers;
 
 use Bjnstnkvc\Mjml\Enums\Side;
+use Illuminate\Support\Str;
 
 class Shorthand
 {
@@ -23,7 +24,7 @@ class Shorthand
      */
     public static function side(string $value, Side $side): int
     {
-        $values = array_slice(preg_split('~\s+~', trim($value)) ?: [], 0, 4);
+        $values = Str::of($value)->trim()->split('~\s+~')->take(4)->all();
 
         $position = self::SIDES[count($values)][$side->value];
 
@@ -35,8 +36,6 @@ class Shorthand
      */
     public static function border(string $value): int
     {
-        preg_match('~(?:^| )(\d+)~', $value, $matches);
-
-        return (int) ($matches[1] ?? 0);
+        return (int) Str::match('~(?:^| )(\d+)~', $value);
     }
 }

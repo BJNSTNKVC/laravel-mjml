@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Raw\View\Components;
 
+use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Override;
 
 class Raw extends BodyComponent
@@ -36,7 +38,7 @@ class Raw extends BodyComponent
     #[Override]
     public function toHtml(): string
     {
-        return rtrim(parent::toHtml());
+        return Str::rtrim(parent::toHtml(), Html::SPACES);
     }
 
     /**
