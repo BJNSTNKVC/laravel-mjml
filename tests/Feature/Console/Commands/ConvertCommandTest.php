@@ -1,0 +1,247 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bjnstnkvc\Mjml\Tests\Feature\Console\Commands;
+
+use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
+use Override;
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Finder\SplFileInfo;
+
+class ConvertCommandTest extends TestCase
+{
+    /**
+     * Email with nothing wrong in it.
+     */
+    private const string EMAIL = '<mjml><mj-body><mj-section><mj-column><mj-text>Hello John</mj-text></mj-column></mj-section></mj-body></mjml>';
+
+    /**
+     * Folder with the MJML files and the views.
+     */
+    private string $folder;
+
+    /**
+     * Create the folder and use the views in it.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->folder = sys_get_temp_dir().'/mjml-'.bin2hex(random_bytes(8));
+
+        File::makeDirectory("{$this->folder}/emails", recursive: true);
+        Config::set('view.paths', ["{$this->folder}/views"]);
+        View::addLocation("{$this->folder}/views");
+    }
+
+    /**
+     * Remove the folder.
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->folder);
+
+        parent::tearDown();
+    }
+
+    #[Test]
+    public function it_converts_a_file_to_an_email_that_renders(): void
+    {
+        $source = $this->write('welcome.mjml', self::EMAIL);
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        /** @var view-string $view */
+        $view = 'mail.welcome';
+
+        $this->assertSame(0, $status);
+        $this->assertSame(['mail/welcome.blade.php'], $this->views());
+        $this->assertStringContainsString("{$this->folder}/views/mail/welcome.blade.php", $output);
+        $this->assertStringContainsString('Hello John</div>', View::make($view)->render());
+    }
+
+    #[Test]
+    public function it_converts_a_folder_and_those_in_it(): void
+    {
+        $this->write('welcome.mjml', self::EMAIL);
+        $this->write('orders/shipped.MJML', self::EMAIL);
+        $this->write('orders/notes.txt', self::EMAIL);
+        $this->write('node_modules/mjml/test.mjml', self::EMAIL);
+
+        [$status] = $this->convert(['path' => ["{$this->folder}/emails/"]]);
+
+        $this->assertSame(0, $status);
+        $this->assertSame(['mail/orders/shipped.blade.php', 'mail/welcome.blade.php'], $this->views());
+    }
+
+    #[Test]
+    public function it_converts_several_files(): void
+    {
+        $paths = [$this->write('welcome.mjml', self::EMAIL), $this->write('goodbye.mjml', self::EMAIL)];
+
+        [$status] = $this->convert(['path' => $paths]);
+
+        $this->assertSame(0, $status);
+        $this->assertSame(['mail/goodbye.blade.php', 'mail/welcome.blade.php'], $this->views());
+    }
+
+    #[Test]
+    public function it_gives_an_email_a_name_laravel_can_find(): void
+    {
+        $this->convert(['path' => [$this->write('welcome.v2.mjml', self::EMAIL)]]);
+
+        $this->assertSame(['mail/welcome-v2.blade.php'], $this->views());
+        $this->assertTrue(View::exists('mail.welcome-v2'));
+    }
+
+    #[Test]
+    public function it_converts_nothing_when_a_path_has_no_mjml_files(): void
+    {
+        $email = $this->write('welcome.mjml', self::EMAIL);
+        $paths = [$this->write('notes.txt', self::EMAIL), "{$this->folder}/missing.mjml", "{$this->folder}/empty"];
+
+        File::makeDirectory("{$this->folder}/empty");
+
+        foreach ($paths as $path) {
+            [$status, $output] = $this->convert(['path' => [$email, $path]]);
+
+            $this->assertSame(1, $status);
+            $this->assertStringContainsString("There are no MJML files at {$path}.", $output);
+        }
+
+        $this->assertSame([], $this->views());
+    }
+
+    #[Test]
+    public function it_writes_to_another_folder(): void
+    {
+        $source = $this->write('welcome.mjml', self::EMAIL);
+
+        $this->convert(['path' => [$source], '--output' => "{$this->folder}/views/emails/"]);
+
+        $this->assertSame(['emails/welcome.blade.php'], $this->views());
+    }
+
+    #[Test]
+    public function it_only_overwrites_an_email_when_forced(): void
+    {
+        $source = $this->write('welcome.mjml', self::EMAIL);
+        $view = "{$this->folder}/views/mail/welcome.blade.php";
+
+        File::ensureDirectoryExists(dirname($view));
+        File::put($view, 'Edited');
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('ALREADY EXISTS', $output);
+        $this->assertStringContainsString('Use --force to overwrite them.', $output);
+        $this->assertSame('Edited', File::get($view));
+
+        [$status, $output] = $this->convert(['path' => [$source], '--force' => true]);
+
+        $this->assertSame(0, $status);
+        $this->assertStringNotContainsString('ALREADY EXISTS', $output);
+        $this->assertStringStartsWith('<mjml>', File::get($view));
+    }
+
+    #[Test]
+    public function it_overwrites_an_email_each_time_it_is_forced(): void
+    {
+        $source = $this->write('welcome.mjml', self::EMAIL);
+
+        $this->convert(['path' => [$source], '--force' => true]);
+
+        [$status] = $this->convert(['path' => [$source], '--force' => true]);
+
+        $this->assertSame(0, $status);
+    }
+
+    #[Test]
+    public function it_never_writes_two_files_to_the_same_email(): void
+    {
+        $paths = [
+            $this->write('orders/shipped.mjml', Str::replace('John', 'Jane', self::EMAIL)),
+            $this->write('returns/shipped.mjml', self::EMAIL),
+        ];
+
+        [$status, $output] = $this->convert(['path' => $paths, '--force' => true]);
+
+        $this->assertSame(1, $status);
+        $this->assertStringContainsString('Another file was already converted to', $output);
+        $this->assertStringContainsString('Hello Jane', File::get("{$this->folder}/views/mail/shipped.blade.php"));
+    }
+
+    #[Test]
+    public function it_goes_on_after_a_file_it_cannot_convert(): void
+    {
+        $this->write('footer.mjml', '<mj-section></mj-section>');
+        $this->write('welcome.mjml', self::EMAIL);
+
+        [$status, $output] = $this->convert(['path' => ["{$this->folder}/emails"]]);
+
+        $this->assertSame(1, $status);
+        $this->assertStringContainsString('FAILED', $output);
+        $this->assertStringContainsString('The email is not in a single <mjml> tag', $output);
+        $this->assertSame(['mail/welcome.blade.php'], $this->views());
+    }
+
+    #[Test]
+    public function it_shows_the_mistakes_in_a_file(): void
+    {
+        $source = $this->write('welcome.mjml', "<mjml>\n<mj-body>\n</mj-wrapper></mj-body></mjml>");
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Line 3 (mj-wrapper) — </mj-wrapper> closes nothing', $output);
+    }
+
+    /**
+     * Write an MJML file and return its path.
+     */
+    private function write(string $name, string $mjml): string
+    {
+        $path = "{$this->folder}/emails/{$name}";
+
+        File::ensureDirectoryExists(dirname($path));
+        File::put($path, $mjml);
+
+        return $path;
+    }
+
+    /**
+     * Run the command and return its status and output.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @return array{int, string}
+     */
+    private function convert(array $parameters): array
+    {
+        $status = Artisan::call('mjml:convert', $parameters);
+
+        return [$status, Artisan::output()];
+    }
+
+    /**
+     * Paths of all views within their folder.
+     *
+     * @return list<string>
+     */
+    private function views(): array
+    {
+        $folder = "{$this->folder}/views";
+        $files = File::isDirectory($folder) ? File::allFiles($folder) : [];
+
+        return array_values(Arr::sort(Arr::map($files, fn (SplFileInfo $file): string => $file->getRelativePathname())));
+    }
+}

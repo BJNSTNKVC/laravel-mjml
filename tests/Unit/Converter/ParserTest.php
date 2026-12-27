@@ -83,6 +83,15 @@ class ParserTest extends TestCase
     }
 
     #[Test]
+    public function it_reports_a_file_in_another_encoding(): void
+    {
+        $this->expectException(InvalidMjml::class);
+        $this->expectExceptionMessage('The file is not saved as UTF-8.');
+
+        Parser::parse("<mj-text>Caf\xE9</mj-text>");
+    }
+
+    #[Test]
     public function it_reads_large_files(): void
     {
         $text = Str::repeat("Lorem <b>ipsum</b> &amp; dolor - sit < amet\n", 10_000).'.';
@@ -215,6 +224,7 @@ class ParserTest extends TestCase
                 'Line 1 (mj-text) — </mj-text> closes nothing',
                 'Line 1 (mj-image) — mj-image is never closed',
             ]],
+            'attribute with another name than blade can read' => ['<mj-image :src="$image" />', ["Line 1 (mj-image) — Attribute :src has a name Blade can't read, so it is left out"]],
             'several lines' => [Str::repeat("</mj-text>\n", 2).Str::repeat("\n", 8).'<mj-column>', [
                 'Line 1 (mj-text) — </mj-text> closes nothing',
                 'Line 2 (mj-text) — </mj-text> closes nothing',

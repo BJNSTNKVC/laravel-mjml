@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml;
 use Bjnstnkvc\Mjml\Components\Accordion\Enums\Icon as AccordionIcon;
 use Bjnstnkvc\Mjml\Components\Carousel\Enums\Icon as CarouselIcon;
 use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
+use Bjnstnkvc\Mjml\Console\Commands\ConvertCommand;
 use Bjnstnkvc\Mjml\Helpers\Tags;
 use Bjnstnkvc\Mjml\Validation\Validator;
 use Bjnstnkvc\Mjml\View\ComponentFinder;
@@ -41,6 +42,8 @@ class MjmlServiceProvider extends ServiceProvider
 
         Blade::components($components->classes());
         Blade::prepareStringsForCompilationUsing(fn (string $blade): string => Tags::prefix($blade));
+
+        $this->commands([ConvertCommand::class]);
 
         $this->publishes([__DIR__.'/../config/mjml.php' => $this->app->configPath('mjml.php')], 'mjml-config');
         $this->publishes([

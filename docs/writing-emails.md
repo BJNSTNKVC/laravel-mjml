@@ -18,6 +18,8 @@ in front they do exactly the same, and one email can use both:
 These work in every view of the app. To show them as text on a page, with an example of MJML for instance, put them in
 `@verbatim`. Those in Blade comments, in PHP and between `{{ }}` or `{!! !!}` are left alone too.
 
+Whole MJML files are best [converted](converting-mjml.md), as Blade is stricter about how tags are written.
+
 If another package in the app already renders MJML from views, it needs to find these tags as they were written. Turn
 them off in `.env`, and only the ones with `x-` belong to this package:
 

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Order confirmation -->
+<mjml lang=en>
+<mj-head>
+  <mj-title>Order &amp; delivery</mj-title>
+  <mj-attributes>
+    <mj-all font-family="'Open Sans', Arial, sans-serif" />
+    <mj-class name="muted" color="#888" font-size="11px"></mj-class>
+  </mj-attributes>
+  <mj-style inline>
+    .total td { border-top: 1px solid #ccc; }
+  </mj-style>
+  <mj-style>
+    @media only screen and (max-width: 479px) {
+      .wide { width: 100% !important; }
+    }
+  </mj-style>
+  <mj-html-attributes>
+    <mj-selector path=".total td">
+      <mj-html-attribute name="data-id">42</mj-html-attribute>
+    </mj-selector>
+  </mj-html-attributes>
+</mj-head>
+<mj-body width="600px" background-color="#f4f4f4">
+  <!-- Header -->
+  <mj-section background-color="#fff" css-class="header" full-width="full-width" padding="20px 0" text-align="left">
+      <mj-column width="50%"><mj-image src="https://example.com/logo.png?a=1&amp;b=2" alt="Freddie's &quot;shop&quot; \" width="100px"/></mj-column>
+      <mj-column width="50%">
+        <mj-text align="right"
+
+                 color="#1d3557">Hello <b>John</b>,<br />
+            thank you for your order.
+
+              Lorem ipsum
+            dolor sit amet.</mj-text>
+      </mj-column>
+  </mj-section>
+  <mj-raw><!-- Products --></mj-raw>
+  <mj-section css-class='total'>
+    <mj-column>
+      <mj-table>
+        <tr><td>Total</td><td>$10.00</td></tr>
+      </mj-table>
+      <mj-text mj-class="muted"><pre>
+John Doe
+  123 Main Street</pre></mj-text>
+      <mj-spacer height="10px">
+      </mj-spacer>
+      <mj-button href="https://example.com" background-color="#1d3557">Track it</mj-button>
+    </mj-column>
+  </mj-section>
+</mj-body>
+</mjml>
+<!-- The end -->

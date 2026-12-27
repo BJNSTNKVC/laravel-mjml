@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Converter;
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
+use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Validation\Problem;
 use Illuminate\Support\Arr;
@@ -67,6 +68,10 @@ class Parser
      */
     public static function parse(string $mjml): Document
     {
+        if (! mb_check_encoding($mjml, 'UTF-8')) {
+            throw InvalidMjml::wrongEncoding();
+        }
+
         return (new self)->document(Token::all($mjml));
     }
 
@@ -151,6 +156,8 @@ class Parser
         foreach (array_keys($attributes) as $name) {
             if (Str::contains((string) $name, ['"', "'"])) {
                 $this->report("Attribute {$name} has a quote in its name, so there is one missing or too many", $tag, $token->line);
+            } elseif (! Writer::accepts((string) $name)) {
+                $this->report("Attribute {$name} has a name Blade can't read, so it is left out", $tag, $token->line);
             }
         }
 
