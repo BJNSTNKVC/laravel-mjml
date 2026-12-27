@@ -26,6 +26,14 @@ readonly class Element extends Node
     }
 
     /**
+     * Copy the element with another value for an attribute.
+     */
+    public function withAttribute(string $name, string $value): self
+    {
+        return new self($this->tag, [...$this->attributes, $name => $value], $this->children, $this->html, $this->line);
+    }
+
+    /**
      * Copy the element with other nodes inside it.
      *
      * @param  list<Node>  $children

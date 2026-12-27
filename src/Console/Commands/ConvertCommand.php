@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Console\Commands;
 
 use Bjnstnkvc\Mjml\Console\Enums\Outcome;
-use Bjnstnkvc\Mjml\Converter\Parser;
-use Bjnstnkvc\Mjml\Converter\Writer;
+use Bjnstnkvc\Mjml\Converter\Converter;
+use Bjnstnkvc\Mjml\Converter\Values\Conversion;
+use Bjnstnkvc\Mjml\Converter\Values\Expression;
+use Bjnstnkvc\Mjml\Converter\Values\Source;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Validation\Problem;
 use Illuminate\Console\Command;
@@ -20,11 +22,6 @@ use Symfony\Component\Finder\Finder;
 
 class ConvertCommand extends Command
 {
-    /**
-     * Pattern of the end of an MJML file's name.
-     */
-    private const string EXTENSION = '~\.mjml$~iD';
-
     /**
      * Name, arguments and options of the command.
      *
@@ -51,6 +48,8 @@ class ConvertCommand extends Command
 
     /**
      * Execute the console command.
+     *
+     * @throws FileNotFoundException
      */
     public function handle(Filesystem $files): int
     {
@@ -72,7 +71,12 @@ class ConvertCommand extends Command
             $sources = [...$sources, ...$found];
         }
 
-        $outcomes = Arr::map($sources, fn (string $name, string $source): Outcome => $this->convert($files, $source, $name));
+        $folder = $this->folder();
+
+        $files->ensureDirectoryExists($folder);
+
+        $conversions = Converter::convert($files, $sources, $folder);
+        $outcomes = Arr::map($conversions, fn (Conversion $conversion): Outcome => $this->save($files, $conversion));
 
         if (in_array(Outcome::Skipped, $outcomes, true)) {
             $this->components->warn('Emails that already exist were left as they are. Use --force to overwrite them.');
@@ -82,14 +86,14 @@ class ConvertCommand extends Command
     }
 
     /**
-     * Names of the MJML files at a path, by path.
+     * MJML files at a path.
      *
-     * @return array<string, string>
+     * @return list<Source>
      */
     private function sources(string $path): array
     {
         if (is_file($path)) {
-            return Str::isMatch(self::EXTENSION, $path) ? [$path => basename($path)] : [];
+            return Str::isMatch(Source::EXTENSION, $path) ? [Source::in(dirname($path), $path)] : [];
         }
 
         if (! is_dir($path)) {
@@ -100,79 +104,92 @@ class ConvertCommand extends Command
             ->files()
             ->in($path)
             ->exclude('node_modules')
-            ->name(self::EXTENSION)
+            ->name(Source::EXTENSION)
             ->sortByName();
 
-        $names = [];
+        $sources = [];
 
         foreach ($files as $file) {
-            $names[$file->getPathname()] = $file->getRelativePathname();
+            $sources[] = Source::in($path, $file->getPathname());
         }
 
-        return $names;
+        return $sources;
     }
 
     /**
-     * Convert an MJML file and tell how it went.
-     *
-     * @throws FileNotFoundException
+     * Write the email a file became and tell how it went.
      */
-    private function convert(Filesystem $files, string $source, string $name): Outcome
+    private function save(Filesystem $files, Conversion $conversion): Outcome
     {
-        $target = $this->target($name);
+        $label = $conversion->source->label();
+        $target = "{$this->folder()}/{$conversion->source->name()}.blade.php";
+
+        if ($conversion->blade === null && ! $conversion->failure instanceof InvalidMjml) {
+            $this->describe($label, '<fg=gray>LOADED BY EMAILS</>', self::details($conversion));
+
+            return Outcome::Kept;
+        }
 
         if (in_array($target, $this->written, true)) {
-            $this->describe($source, '<fg=red>FAILED</>', ["Another file was already converted to {$target}."]);
+            $this->describe($label, '<fg=red>FAILED</>', ["Another file was already converted to {$target}."]);
 
             return Outcome::Failed;
         }
 
         if ($files->exists($target) && $this->option('force') !== true) {
-            $this->describe($source, '<fg=yellow>ALREADY EXISTS</>');
+            $this->describe($label, '<fg=yellow>ALREADY EXISTS</>');
 
             return Outcome::Skipped;
         }
 
-        try {
-            $document = Parser::parse($files->get($source));
-            $blade = Writer::write($document);
-        } catch (InvalidMjml $exception) {
-            $this->describe($source, '<fg=red>FAILED</>', [$exception->getMessage()]);
+        if ($conversion->blade === null) {
+            $this->describe($label, '<fg=red>FAILED</>', self::details($conversion));
 
             return Outcome::Failed;
         }
 
         $files->ensureDirectoryExists(dirname($target));
-        $files->put($target, $blade);
+        $files->put($target, $conversion->blade);
 
         $this->written[] = $target;
 
-        $problems = Collection::make($document->problems)
-            ->map(fn (Problem $problem): string => $problem->toString())
-            ->all();
-
-        $this->describe($source, $target, $problems);
+        $this->describe($label, $target, self::details($conversion));
 
         return Outcome::Converted;
     }
 
     /**
-     * Path of the email an MJML file becomes.
+     * Folder the emails are written to.
      */
-    private function target(string $name): string
+    private function folder(): string
     {
         $output = $this->option('output');
-        $folder = is_string($output) && filled($output) ? Str::rtrim($output, '/\\') : App::viewPath('mail');
 
-        // Laravel reads each dot in the name of a view as a folder, so it could not
-        // find an email with one in the name of its file. We will put hyphens in
-        // their place, which keeps the name as close as possible to its own.
-        $view = Str::of($name)
-            ->replaceMatches(self::EXTENSION, '')
-            ->replace('.', '-')
-            ->toString();
+        return is_string($output) && filled($output) ? Str::rtrim($output, '/\\') : App::viewPath('mail');
+    }
 
-        return "{$folder}/{$view}.blade.php";
+    /**
+     * What there is to know about a file.
+     *
+     * @return list<string>
+     */
+    private static function details(Conversion $conversion): array
+    {
+        $details = Collection::make([$conversion->failure?->getMessage()])
+            ->merge(Arr::map($conversion->problems, fn (Problem $problem): string => $problem->toString()))
+            ->merge(Arr::map($conversion->expressions, fn (Expression $expression): string => self::warning($expression)))
+            ->filter(fn (?string $detail): bool => $detail !== null);
+
+        return array_values($details->all());
+    }
+
+    /**
+     * Tell that an expression stays as it is.
+     */
+    private static function warning(Expression $expression): string
+    {
+        return "Line {$expression->line} has {$expression->text}, which emails show as it is. "
+            .'Turn this file into a Blade partial to fill it in.';
     }
 
     /**

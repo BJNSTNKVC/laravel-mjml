@@ -41,6 +41,16 @@ readonly class Document
     }
 
     /**
+     * Copy the document with other nodes.
+     *
+     * @param  list<Node>  $nodes
+     */
+    public function withNodes(array $nodes): self
+    {
+        return new self($nodes, $this->problems);
+    }
+
+    /**
      * Whether the file holds parts of an email without <mjml>.
      */
     public function isPartial(): bool

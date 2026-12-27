@@ -501,6 +501,16 @@ Lines are indented by their depth, and an opening tag longer than 120 characters
 moves along as a block, unless it has a `<pre>` or `white-space` in it. A test converts the fixtures of all components
 and compares how they render before and after, so new components are covered on their own.
 
+## Converting files
+
+`Bjnstnkvc\Mjml\Converter\Converter::convert()` takes the files to convert, reads those they include and returns a
+`Conversion` for each, with the contents of the email or the reason it failed. It writes nothing, so the command decides
+what is overwritten. The value objects it works with are in `Converter/Values`.
+
+Files that others include stay as they are, and `Source::pathFrom()` leads each `<mj-include>` to its file from the
+folder of the new view. The converter only reads them to report mistakes and what Blade would have to fill in, which
+`Expression` finds.
+
 ## Comparing with MJML
 
 Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with
