@@ -1,0 +1,273 @@
+{
+    "tag": "mjml",
+    "line": 4,
+    "attributes": {
+        "lang": "en",
+        "owa": "desktop"
+    },
+    "content": "",
+    "children": [
+        {
+            "tag": "mj-head",
+            "line": 5,
+            "attributes": {},
+            "content": "",
+            "children": [
+                {
+                    "tag": "mj-title",
+                    "line": 6,
+                    "attributes": {},
+                    "content": "Freddie &amp; friends",
+                    "children": []
+                },
+                {
+                    "tag": "mj-preview",
+                    "line": 7,
+                    "attributes": {},
+                    "content": "Lorem ipsum &ndash; dolor&nbsp;sit",
+                    "children": []
+                },
+                {
+                    "tag": "mj-attributes",
+                    "line": 8,
+                    "attributes": {},
+                    "content": "",
+                    "children": [
+                        {
+                            "tag": "mj-all",
+                            "line": 9,
+                            "attributes": {
+                                "font-family": "\"Open Sans\", Arial"
+                            },
+                            "content": "",
+                            "children": []
+                        },
+                        {
+                            "tag": "mj-text",
+                            "line": 10,
+                            "attributes": {
+                                "padding": "0"
+                            },
+                            "content": "",
+                            "children": []
+                        },
+                        {
+                            "tag": "mj-class",
+                            "line": 11,
+                            "attributes": {
+                                "name": "blue",
+                                "color": "#00f"
+                            },
+                            "content": "",
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "tag": "mj-style",
+                    "line": 13,
+                    "attributes": {
+                        "inline": ""
+                    },
+                    "content": "td > a { color: blue; }\n      /* No </style> or <mj-text> in here */",
+                    "children": []
+                },
+                {
+                    "tag": "mj-html-attributes",
+                    "line": 17,
+                    "attributes": {},
+                    "content": "",
+                    "children": [
+                        {
+                            "tag": "mj-selector",
+                            "line": 18,
+                            "attributes": {
+                                "path": ".header > td"
+                            },
+                            "content": "",
+                            "children": [
+                                {
+                                    "tag": "mj-html-attribute",
+                                    "line": 19,
+                                    "attributes": {
+                                        "name": "data-id"
+                                    },
+                                    "content": "42",
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "tag": "mj-raw",
+                    "line": 22,
+                    "attributes": {},
+                    "content": "<!--[if mso]><style>td { padding: 0 }</style><![endif]-->\n      <!--[if !mso]><!--><meta name=\"color-scheme\" content=\"light\"><!--<![endif]-->",
+                    "children": []
+                }
+            ]
+        },
+        {
+            "tag": "mj-body",
+            "line": 27,
+            "attributes": {},
+            "content": "",
+            "children": [
+                {
+                    "tag": "mj-raw",
+                    "line": 28,
+                    "attributes": {},
+                    "content": "<!-- A comment with <mj-text>, \"quotes\" and -- dashes -->",
+                    "children": []
+                },
+                {
+                    "tag": "mj-section",
+                    "line": 29,
+                    "attributes": {
+                        "background-color": "#fff",
+                        "css-class": "header wide",
+                        "full-width": ""
+                    },
+                    "content": "",
+                    "children": [
+                        {
+                            "tag": "mj-column",
+                            "line": 34,
+                            "attributes": {},
+                            "content": "",
+                            "children": [
+                                {
+                                    "tag": "mj-image",
+                                    "line": 35,
+                                    "attributes": {
+                                        "src": "https://example.com/?a=1&b=2&amp;c=3",
+                                        "alt": "1 > 0 < 2"
+                                    },
+                                    "content": "",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-image",
+                                    "line": 36,
+                                    "attributes": {
+                                        "src": "https://example.com/image.png"
+                                    },
+                                    "content": "",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-spacer",
+                                    "line": 37,
+                                    "attributes": {},
+                                    "content": "",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-divider",
+                                    "line": 37,
+                                    "attributes": {},
+                                    "content": "",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-text",
+                                    "line": 38,
+                                    "attributes": {},
+                                    "content": "<p>Hello John,<br>5 < 6 & 7 &gt; 6\n          <p>Unclosed <b>and <i>crossed</b></i> &copy; ünïcödé\n          <a href=\"https://example.com?q=</mj-text>\">Link</a>",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-text",
+                                    "line": 43,
+                                    "attributes": {},
+                                    "content": "",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-text",
+                                    "line": 44,
+                                    "attributes": {},
+                                    "content": "",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-raw",
+                                    "line": 45,
+                                    "attributes": {},
+                                    "content": "{{#if a < b}}<tr><td>{% if a > b %}",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-raw",
+                                    "line": 46,
+                                    "attributes": {},
+                                    "content": "<script>if (a < b) { write(\"</mj-raw>\"); }</script>",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-table",
+                                    "line": 47,
+                                    "attributes": {},
+                                    "content": "<tr><td>1<td>2</table>",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-button",
+                                    "line": 48,
+                                    "attributes": {
+                                        "href": "{{ url }}"
+                                    },
+                                    "content": "Text with <mj-raw>another</mj-raw> in it",
+                                    "children": []
+                                },
+                                {
+                                    "tag": "mj-chart",
+                                    "line": 49,
+                                    "attributes": {
+                                        "type": "bar"
+                                    },
+                                    "content": "",
+                                    "children": [
+                                        {
+                                            "tag": "mj-bar",
+                                            "line": 49,
+                                            "attributes": {
+                                                "value": "1"
+                                            },
+                                            "content": "",
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "tag": "mj-section",
+                    "line": 53,
+                    "attributes": {},
+                    "content": "",
+                    "children": [
+                        {
+                            "tag": "mj-column",
+                            "line": 54,
+                            "attributes": {},
+                            "content": "",
+                            "children": [
+                                {
+                                    "tag": "mj-text",
+                                    "line": 55,
+                                    "attributes": {},
+                                    "content": "Unclosed section and column",
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

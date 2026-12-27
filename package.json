@@ -2,7 +2,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "fixtures": "node tests/fixtures.js"
+        "fixtures": "node tests/Scripts/fixtures.js"
     },
     "devDependencies": {
         "mjml": "5.4.1"

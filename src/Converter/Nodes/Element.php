@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bjnstnkvc\Mjml\Converter\Nodes;
+
+readonly class Element extends Node
+{
+    /**
+     * Create a new element instance.
+     *
+     * @param  string  $tag  Name of the tag, in lower case.
+     * @param  array<array-key, string>  $attributes  Values as written, by name.
+     * @param  list<Node>  $children  Nodes directly inside it.
+     * @param  string|null  $html  Contents of a tag that holds HTML.
+     * @param  int  $line  Line of the file it starts on.
+     */
+    public function __construct(
+        public string $tag,
+        public array $attributes,
+        public array $children,
+        public ?string $html,
+        int $line,
+    ) {
+        parent::__construct($line);
+    }
+}
