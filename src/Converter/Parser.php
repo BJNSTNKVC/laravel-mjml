@@ -68,11 +68,29 @@ class Parser
      */
     public static function parse(string $mjml): Document
     {
-        if (! mb_check_encoding($mjml, 'UTF-8')) {
-            throw InvalidMjml::wrongEncoding();
-        }
+        self::checkEncoding($mjml);
 
         return (new self)->document(Token::all($mjml));
+    }
+
+    /**
+     * Read the contents of a file with CSS or HTML.
+     */
+    public static function code(string $contents): string
+    {
+        self::checkEncoding($contents);
+
+        return self::trim($contents);
+    }
+
+    /**
+     * Make sure that contents can be read.
+     */
+    private static function checkEncoding(string $contents): void
+    {
+        if (! mb_check_encoding($contents, 'UTF-8')) {
+            throw InvalidMjml::wrongEncoding();
+        }
     }
 
     /**

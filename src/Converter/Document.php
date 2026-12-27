@@ -39,4 +39,14 @@ readonly class Document
 
         return $email;
     }
+
+    /**
+     * Whether the file holds parts of an email without <mjml>.
+     */
+    public function isPartial(): bool
+    {
+        return Collection::make($this->nodes)
+            ->whereInstanceOf(Element::class)
+            ->doesntContain(fn (Element $element): bool => $element->tag === 'mjml');
+    }
 }

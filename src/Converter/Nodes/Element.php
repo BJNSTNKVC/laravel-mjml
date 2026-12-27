@@ -24,4 +24,14 @@ readonly class Element extends Node
     ) {
         parent::__construct($line);
     }
+
+    /**
+     * Copy the element with other nodes inside it.
+     *
+     * @param  list<Node>  $children
+     */
+    public function withChildren(array $children): self
+    {
+        return new self($this->tag, $this->attributes, $children, $this->html, $this->line);
+    }
 }

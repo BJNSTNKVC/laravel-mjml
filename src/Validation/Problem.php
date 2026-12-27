@@ -34,6 +34,16 @@ class Problem
     }
 
     /**
+     * Same problem, with the path of its file.
+     */
+    public function in(string $path): self
+    {
+        $name = Location::name($path);
+
+        return new self($this->message, $this->tag, "{$this->location} of {$name}");
+    }
+
+    /**
      * Write the problem as MJML does.
      */
     public function toString(): string

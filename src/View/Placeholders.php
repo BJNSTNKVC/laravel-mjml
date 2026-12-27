@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Bjnstnkvc\Mjml\Components\Include\View\Components\MjInclude;
 use Bjnstnkvc\Mjml\Validation\Validator;
+use Closure;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
@@ -50,7 +52,9 @@ class Placeholders
     public function fill(Component $root): HtmlString
     {
         try {
-            Validator::check($root);
+            $problems = $this->hasIncludes() ? Includes::settle($root, $this) : [];
+
+            Validator::check($root, $problems);
 
             return new HtmlString($root->place(Defaults::of($root))->toHtml());
         } finally {
@@ -79,6 +83,20 @@ class Placeholders
     }
 
     /**
+     * Replace the placeholders in markup.
+     *
+     * @param  Closure(Component, string): string  $replace
+     */
+    public function replace(string $html, Closure $replace): string
+    {
+        return (string) preg_replace_callback(
+            '~'.self::PATTERN.'~',
+            fn (array $match): string => $replace($this->find($match[1]), $match[0]),
+            $html,
+        );
+    }
+
+    /**
      * Leave only the components and comments of markup.
      */
     public static function strip(string $html): string
@@ -104,6 +122,14 @@ class Placeholders
             ->unique()
             ->values()
             ->all();
+    }
+
+    /**
+     * Whether any of the components waiting is an include.
+     */
+    private function hasIncludes(): bool
+    {
+        return Collection::make($this->components)->contains(fn (Component $component): bool => $component instanceof MjInclude);
     }
 
     /**
