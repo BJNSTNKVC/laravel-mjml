@@ -74,6 +74,14 @@ class InvalidMjml extends RuntimeException
     }
 
     /**
+     * Create an exception for an include of an invalid file.
+     */
+    public static function failedInclude(Inclusion $inclusion): self
+    {
+        return new self(self::describe($inclusion).', which could not be read.');
+    }
+
+    /**
      * Same exception, with the path of the file it is about.
      */
     public function in(string $path): self

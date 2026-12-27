@@ -25,6 +25,40 @@ Several files or folders at once work too:
 php artisan mjml:convert emails/welcome.mjml emails/goodbye.mjml
 ```
 
+## Shared files
+
+Files an email loads with [`<mj-include>`](../src/Components/Include/docs/README.md) stay as they are, so emails that
+shared a footer still do, and so do other tools that use it. Only the path changes, as it now starts at the folder of
+the Blade email:
+
+```html
+<!-- emails/welcome.mjml -->
+<mj-include path="./partials/footer.mjml" />
+```
+
+```blade
+{{-- resources/views/mail/welcome.blade.php --}}
+<mj-include path="../../../emails/partials/footer.mjml" />
+```
+
+Keep these files in the app, in the same place, on every server that renders the emails. Convert again with `--force`
+after moving them, or change the paths by hand.
+
+The command reads them to find mistakes, and lists them as `LOADED BY EMAILS`. So are files without `<mjml>`, which are
+no emails, and those with `<mjml>` that another email includes. Convert one of the latter alone to get an email of its
+own.
+
+Blade doesn't run in these files, so `{{ email }}` would reach readers like that. The command warns about it:
+
+```
+emails/partials/footer.mjml .......................................... LOADED BY EMAILS
+⇂ Line 3 has {{ email }}, which emails show as it is. Turn this file into a Blade partial to fill it in
+```
+
+To do so, copy its contents to a view, such as `mail/partials/footer.blade.php`, and put
+[`@include`](writing-emails.md#partials) in place of the `<mj-include>`. Leave the warning be when another service, such
+as the one that sends the emails, fills it in.
+
 ## Options
 
 | Option     | Description                                                       |
@@ -57,14 +91,12 @@ emails/welcome.mjml ................ resources/views/mail/welcome.blade.php
 ```
 
 The email is written all the same, contents included. A file is only left out, and marked as `FAILED`, when part of the
-email would be lost: when a tag never ends, when the file isn't saved as UTF-8 or when it isn't a single `<mjml>` email.
-The others are still converted, and the command ends with an error code.
+email would be lost: when a tag never ends, when the file isn't saved as UTF-8, when there is more next to its `<mjml>`,
+or when a file it includes is missing or can't be read. The others are still converted, and the command ends with an
+error code.
 
 ## What to do by hand
 
-- [`<mj-include>`](../src/Components/Include/docs/README.md) stays as it is, but its path now starts at the folder of the
-  Blade email. Change the path or move the file, or put [`@include`](writing-emails.md#partials) in its place.
-  Files without `<mjml>`, which others include, can't be converted.
 - Placeholders of another template language stay as they are. Blade runs anything between `{{ }}` as PHP, so replace
   them before rendering the email, and only convert files you trust.
 - Components that aren't MJML's own stay too, and need a Blade component with the same name.

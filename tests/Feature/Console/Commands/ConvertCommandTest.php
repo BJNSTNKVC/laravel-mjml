@@ -184,7 +184,7 @@ class ConvertCommandTest extends TestCase
     #[Test]
     public function it_goes_on_after_a_file_it_cannot_convert(): void
     {
-        $this->write('footer.mjml', '<mj-section></mj-section>');
+        $this->write('goodbye.mjml', '<mjml></mjml><mj-section></mj-section>');
         $this->write('welcome.mjml', self::EMAIL);
 
         [$status, $output] = $this->convert(['path' => ["{$this->folder}/emails"]]);
@@ -204,6 +204,53 @@ class ConvertCommandTest extends TestCase
 
         $this->assertSame(0, $status);
         $this->assertStringContainsString('Line 3 (mj-wrapper) — </mj-wrapper> closes nothing', $output);
+    }
+
+    #[Test]
+    public function it_loads_the_files_an_email_includes(): void
+    {
+        $this->write('orders/shipped.mjml', '<mjml><mj-body><mj-include path="../partials/footer.mjml" /></mj-body></mjml>');
+        $footer = $this->write('partials/footer.mjml', "<mj-section><mj-column><mj-text>\nHello John</mj-text></mj-column></mj-wrapper></mj-section>");
+
+        [$status, $output] = $this->convert(['path' => ["{$this->folder}/emails"]]);
+
+        /** @var view-string $view */
+        $view = 'mail.orders.shipped';
+
+        $this->assertSame(0, $status);
+        $this->assertSame(['mail/orders/shipped.blade.php'], $this->views());
+        $this->assertStringContainsString("{$this->folder}/emails/partials/footer.mjml", $output);
+        $this->assertStringContainsString('LOADED BY EMAILS', $output);
+        $this->assertStringContainsString('</mj-wrapper> closes nothing', $output);
+        $this->assertStringContainsString('Hello John</div>', View::make($view)->render());
+
+        File::put($footer, '<mj-section><mj-column><mj-text>Hello Jane</mj-text></mj-column></mj-section>');
+
+        $this->assertStringContainsString('Hello Jane</div>', View::make($view)->render());
+    }
+
+    #[Test]
+    public function it_warns_about_expressions_that_stay_as_they_are(): void
+    {
+        $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-include path="footer.mjml" /></mj-body></mjml>');
+        $this->write('footer.mjml', "<mj-section>\n<mj-column><mj-text>Sent to {{ email }}</mj-text></mj-column></mj-section>");
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Line 2 has {{ email }}, which emails show as it is.', Str::squish($output));
+    }
+
+    #[Test]
+    public function it_fails_when_a_file_an_email_includes_is_missing(): void
+    {
+        $source = $this->write('welcome.mjml', '<mjml><mj-include path="footer.mjml" /></mjml>');
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        $this->assertSame(1, $status);
+        $this->assertStringContainsString('Line 1 includes footer.mjml, which does not exist', $output);
+        $this->assertSame([], $this->views());
     }
 
     /**
