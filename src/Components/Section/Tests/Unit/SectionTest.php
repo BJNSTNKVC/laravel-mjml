@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Section\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Section\View\Components\Section;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +27,7 @@ class SectionTest extends TestCase
                 'padding' => '20px 0',
                 'textAlign' => 'center',
             ],
-            array_filter($this->attributes(Section::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Section::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

@@ -9,6 +9,7 @@ use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
 use Bjnstnkvc\Mjml\Values\BackgroundPosition;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Override;
 
 class Section extends BodyComponent
@@ -137,7 +138,7 @@ class Section extends BodyComponent
         $image = "url('{$this->backgroundUrl}') {$position} / {$this->backgroundSize} {$this->backgroundRepeat}";
 
         return [
-            'background' => ltrim("{$this->backgroundColor} {$image}"),
+            'background' => Str::ltrim("{$this->backgroundColor} {$image}"),
             'background-position' => $position,
             'background-repeat' => $this->backgroundRepeat,
             'background-size' => $this->backgroundSize,
@@ -171,10 +172,10 @@ class Section extends BodyComponent
         $top = ($position->top() - $offset) / 100;
 
         $type = $this->backgroundRepeat === 'no-repeat' ? 'frame' : 'tile';
-        $scale = in_array($size, ['cover', 'contain'], true) ? '1,1' : str_replace(' ', ',', $size);
+        $scale = in_array($size, ['cover', 'contain'], true) ? '1,1' : Str::replace(' ', ',', $size);
         $aspect = match (true) {
             $size === 'cover' => 'atleast',
-            str_contains($size, ' ') => null,
+            Str::contains($size, ' ') => null,
             default => 'atmost',
         };
 

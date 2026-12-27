@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Support;
 
+use Bjnstnkvc\Mjml\Helpers\Html;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * @phpstan-type Part array{type: string, value: string, outlook: bool}
@@ -92,16 +95,16 @@ class Markup
             };
 
             if ($type === 'tag') {
-                $style = self::name($value) === 'style' && ! str_starts_with($value, '</');
+                $style = self::name($value) === 'style' && ! Str::startsWith($value, '</');
             }
 
-            if ($type === 'comment' && str_ends_with($value, '<![endif]-->')) {
+            if ($type === 'comment' && Str::endsWith($value, '<![endif]-->')) {
                 $outlook = false;
             }
 
             $parts[] = ['type' => $type, 'value' => $value, 'outlook' => $outlook];
 
-            if ($type === 'comment' && str_starts_with($value, '<!--[if') && str_ends_with($value, ']>')) {
+            if ($type === 'comment' && Str::startsWith($value, '<!--[if') && Str::endsWith($value, ']>')) {
                 $outlook = true;
             }
         }
@@ -116,13 +119,13 @@ class Markup
     {
         $name = self::name($tag);
 
-        if (str_starts_with($tag, '</') || str_starts_with($tag, '<!')) {
+        if (Str::startsWith($tag, ['</', '<!'])) {
             return self::collapse($tag);
         }
 
         preg_match_all(
             '~([^\s=/"\'>]+)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'>]+)))?~',
-            substr($tag, strlen($name) + 1, -1),
+            Str::substr($tag, Str::length($name) + 1, -1),
             $matches,
             PREG_SET_ORDER,
         );
@@ -144,17 +147,17 @@ class Markup
             $attributes[] = sprintf(' %s="%s"', $match[1], htmlspecialchars($value, ENT_COMPAT));
         }
 
-        sort($attributes);
-
         // Only Outlook's XML tags, such as <v:fill />, need the slash.
-        $slash = str_contains($name, ':') && str_ends_with($tag, '/>') ? ' /' : '';
+        $slash = Str::contains($name, ':') && Str::endsWith($tag, '/>') ? ' /' : '';
 
         // Browsers ignore the slash of a cell that closes itself, and end it where the
         // next cell starts. We will write out its closing tag here, since that is
         // how the components of the package print a cell without contents.
-        $end = $name === 'td' && str_ends_with($tag, '/>') ? "\n</td>" : '';
+        $end = $name === 'td' && Str::endsWith($tag, '/>') ? "\n</td>" : '';
 
-        return "<{$name}".implode('', $attributes)."{$slash}>{$end}";
+        $written = Arr::join(Arr::sort($attributes), '');
+
+        return "<{$name}{$written}{$slash}>{$end}";
     }
 
     /**
@@ -162,8 +165,9 @@ class Markup
      */
     private static function declarations(string $style): string
     {
-        return Collection::make(explode(';', $style))
-            ->map(fn (string $declaration): string => (string) preg_replace(['~^([^\s:]+)\s*:\s*~', '~\s+!~'], ['$1:', '!'], self::collapse($declaration)))
+        return Str::of($style)
+            ->explode(';')
+            ->map(fn (string $declaration): string => (string) Str::replaceMatches(['~^([^\s:]+)\s*:\s*~', '~\s+!~'], ['$1:', '!'], self::collapse($declaration)))
             ->filter(fn (string $declaration): bool => $declaration !== '')
             ->implode(';');
     }
@@ -173,9 +177,11 @@ class Markup
      */
     private static function css(string $css): string
     {
-        $css = (string) preg_replace(['~\s*([{};,>+\~])\s*~', '~:\s+~', '~;+}~', '~\s+!~'], ['$1', ':', '}', '!'], self::collapse($css));
-
-        return trim(str_replace(['{', '}'], ["{\n", "\n}\n"], $css));
+        return Str::of(self::collapse($css))
+            ->replaceMatches(['~\s*([{};,>+\~])\s*~', '~:\s+~', '~;+}~', '~\s+!~'], ['$1', ':', '}', '!'])
+            ->replace(['{', '}'], ["{\n", "\n}\n"])
+            ->trim(Html::SPACES)
+            ->toString();
     }
 
     /**
@@ -185,14 +191,14 @@ class Markup
      */
     private static function text(array $parts, int $index): string
     {
-        $text = (string) preg_replace('~[ \t\r\n\f]+~', ' ', $parts[$index]['value']);
+        $text = (string) Str::replaceMatches('~[ \t\r\n\f]+~', ' ', $parts[$index]['value']);
 
         if (! self::inline($parts, $index, -1)) {
-            $text = ltrim($text, ' ');
+            $text = Str::ltrim($text, ' ');
         }
 
         if (! self::inline($parts, $index, 1)) {
-            $text = rtrim($text, ' ');
+            $text = Str::rtrim($text, ' ');
         }
 
         return htmlspecialchars(html_entity_decode($text, ENT_QUOTES | ENT_HTML5), ENT_NOQUOTES);
@@ -230,7 +236,10 @@ class Markup
      */
     private static function name(string $tag): string
     {
-        return strtolower(substr(ltrim($tag, '</'), 0, strcspn(ltrim($tag, '</'), " \t\r\n\f/>")));
+        return Str::of($tag)
+            ->match('~^[</]*([^\s/>]*)~')
+            ->lower()
+            ->toString();
     }
 
     /**
@@ -238,6 +247,9 @@ class Markup
      */
     private static function collapse(string $value): string
     {
-        return trim((string) preg_replace('~[ \t\r\n\f]+~', ' ', $value));
+        return Str::of($value)
+            ->replaceMatches('~[ \t\r\n\f]+~', ' ')
+            ->trim(' ')
+            ->toString();
     }
 }

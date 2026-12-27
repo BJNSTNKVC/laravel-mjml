@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Navbar\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Navbar\View\Components\NavbarLink;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -29,7 +30,7 @@ class NavbarLinkTest extends TestCase
                 'textDecoration' => 'none',
                 'textTransform' => 'uppercase',
             ],
-            array_filter($this->attributes(NavbarLink::resolve([])), is_string(...)),
+            Arr::where($this->attributes(NavbarLink::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

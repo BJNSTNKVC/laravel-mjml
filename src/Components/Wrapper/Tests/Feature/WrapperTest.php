@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Wrapper\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -33,11 +34,11 @@ class WrapperTest extends TestCase
     {
         $html = $this->email("<x-mj-wrapper gap=\"10px\">{$contents}</x-mj-wrapper>");
 
-        preg_match_all('~<div class="(\w+)" style="[^"]*margin-top:10px;~', $html, $sections);
-        preg_match_all('~class="(\w+)-outlook" role="presentation" style="[^"]*padding-top:10px;~', $html, $tables);
+        $sections = Str::matchAll('~<div class="(\w+)" style="[^"]*margin-top:10px;~', $html);
+        $tables = Str::matchAll('~class="(\w+)-outlook" role="presentation" style="[^"]*padding-top:10px;~', $html);
 
-        $this->assertSame($expected, implode(', ', $sections[1]));
-        $this->assertSame($expected, implode(', ', $tables[1]));
+        $this->assertSame($expected, $sections->implode(', '));
+        $this->assertSame($expected, $tables->implode(', '));
     }
 
     #[Test]
@@ -56,7 +57,7 @@ class WrapperTest extends TestCase
         $section = '<x-mj-section background-color="#f4f4f4" />';
         $html = $this->email("<x-mj-wrapper {$attributes}>{$section}{$section}</x-mj-wrapper>");
 
-        $this->assertSame($count, substr_count($html, 'bgcolor="#f4f4f4"'));
+        $this->assertSame($count, Str::substrCount($html, 'bgcolor="#f4f4f4"'));
     }
 
     #[Test]
@@ -99,8 +100,8 @@ class WrapperTest extends TestCase
     {
         $html = $this->email("<x-mj-wrapper>{$contents}</x-mj-wrapper>");
 
-        $this->assertSame($count, substr_count($html, '<div class="row"'));
-        $this->assertSame($count, substr_count($html, '<td class="row-outlook" width="600px"'));
+        $this->assertSame($count, Str::substrCount($html, '<div class="row"'));
+        $this->assertSame($count, Str::substrCount($html, '<td class="row-outlook" width="600px"'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 

@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Css\Selectors\Enums;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\Condition;
 use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
 use DOMElement;
+use Illuminate\Support\Str;
 
 enum PseudoClass: string implements Condition
 {
@@ -71,7 +72,7 @@ enum PseudoClass: string implements Condition
             return $node->hasAttribute('selected');
         }
 
-        $type = strtolower($node->getAttribute('type'));
+        $type = Str::lower($node->getAttribute('type'));
 
         return $node->tagName === 'input' && in_array($type, ['checkbox', 'radio'], true) && $node->hasAttribute('checked');
     }

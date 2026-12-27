@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Css\Selectors\Enums\Combinator;
 use Bjnstnkvc\Mjml\Css\Selectors\Enums\Operator;
 use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
 use DOMElement;
+use Illuminate\Support\Str;
 
 class LanguageCondition implements Condition
 {
@@ -28,7 +29,7 @@ class LanguageCondition implements Condition
     {
         foreach ([$node, ...Combinator::Descendant->before($node)] as $element) {
             if ($element->hasAttribute('lang')) {
-                return $this->includes(strtolower($element->getAttribute('lang')));
+                return $this->includes(Str::lower($element->getAttribute('lang')));
             }
         }
 

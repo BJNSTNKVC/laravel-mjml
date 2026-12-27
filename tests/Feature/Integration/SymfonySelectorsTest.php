@@ -23,7 +23,7 @@ class SymfonySelectorsTest extends TestCase
 
         $path = (new CssSelectorConverter)->toXPath($selector);
         $expected = iterator_to_array((new DOMXPath($document))->query($path, $document) ?: []);
-        $nodes = array_values(iterator_to_array($document->getElementsByTagName('*')));
+        $nodes = iterator_to_array($document->getElementsByTagName('*'), false);
 
         $this->assertNotEmpty($expected);
         $this->assertSame($expected, (new Matcher($nodes))->select($selector));

@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Divider\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Divider\View\Components\Divider;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +27,7 @@ class DividerTest extends TestCase
                 'padding' => '10px 25px',
                 'width' => '100%',
             ],
-            array_filter($this->attributes(Divider::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Divider::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

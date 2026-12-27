@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Bjnstnkvc\Mjml\View\Component;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Override;
 
 class AccordionElement extends BodyComponent
@@ -84,7 +85,7 @@ class AccordionElement extends BodyComponent
             'iconWrappedUrl' => $this->iconWrappedUrl,
         ];
 
-        return array_filter($attributes, is_string(...));
+        return Arr::whereNotNull($attributes);
     }
 
     /**

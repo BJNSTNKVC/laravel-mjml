@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Social\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Social\View\Components\Social;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,7 +31,7 @@ class SocialTest extends TestCase
                 'padding' => '10px 25px',
                 'textDecoration' => 'none',
             ],
-            array_filter($this->attributes(Social::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Social::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

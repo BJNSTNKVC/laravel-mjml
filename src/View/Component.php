@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\View;
 
 use Bjnstnkvc\Mjml\Helpers\Attributes;
+use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Validation\Location;
 use Closure;
 use Illuminate\Contracts\Support\Htmlable;
@@ -87,7 +88,7 @@ abstract class Component extends BladeComponent implements Htmlable
         // the names they were written with. We will match the hyphenated ones to
         // parameters too, while anything written on the tag itself still wins.
         [$hyphenated, $written] = Collection::make($data)
-            ->partition(fn (mixed $value, string $name): bool => str_contains($name, '-'));
+            ->partition(fn (mixed $value, string $name): bool => Str::contains($name, '-'));
 
         $given = Collection::make(Attributes::normalize($hyphenated))
             ->merge(Attributes::normalize($written))
@@ -208,7 +209,7 @@ abstract class Component extends BladeComponent implements Htmlable
                 $part = $part->place($inner, $component);
                 $part->index = $index++;
             } else {
-                $index += preg_match_all('~<!--.*?-->~s', $part);
+                $index += Str::matchAll('~<!--.*?-->~s', $part)->count();
             }
 
             $parts[] = $part;
@@ -320,7 +321,7 @@ abstract class Component extends BladeComponent implements Htmlable
      */
     protected function content(): string
     {
-        return trim($this->slot());
+        return Str::trim($this->slot(), Html::SPACES);
     }
 
     /**

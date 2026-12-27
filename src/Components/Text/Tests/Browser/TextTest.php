@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Text\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Illuminate\Support\Arr;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -77,7 +78,7 @@ class TextTest extends TestCase
             $this->viewport($browser, $width)->visit('/');
 
             foreach ($expected as $selector => $box) {
-                $this->assertSame($box, array_slice($this->box($browser, "{$selector} > div"), 0, 2), $selector);
+                $this->assertSame($box, Arr::take($this->box($browser, "{$selector} > div"), 2), $selector);
             }
         });
     }
@@ -93,10 +94,10 @@ class TextTest extends TestCase
                     'center', 'rgb(255, 0, 0)', 'Arial, sans-serif', '20px', 'italic', '700', '2px', '30px',
                     'underline', 'uppercase',
                 ],
-                array_map(fn (string $property): string => $this->style($browser, '.styled > div', $property), [
+                Arr::map([
                     'textAlign', 'color', 'fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'letterSpacing',
                     'lineHeight', 'textDecorationLine', 'textTransform',
-                ]),
+                ], fn (string $property): string => $this->style($browser, '.styled > div', $property)),
             );
             $this->assertSame('rgb(244, 244, 244)', $this->style($browser, '.styled', 'backgroundColor'));
         });

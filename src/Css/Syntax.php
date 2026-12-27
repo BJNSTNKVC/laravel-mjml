@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Css;
 
+use Bjnstnkvc\Mjml\Helpers\Html;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Syntax
 {
@@ -33,7 +35,7 @@ class Syntax
      */
     public static function isSafe(string $value): bool
     {
-        return preg_match('~^'.self::VALUE.'$~D', $value) === 1;
+        return Str::isMatch('~^'.self::VALUE.'$~D', $value);
     }
 
     /**
@@ -57,11 +59,10 @@ class Syntax
     public static function pieces(string $css, string $character): array
     {
         $skipped = self::STRING.'|'.self::ARGUMENTS.'|'.self::ATTRIBUTE;
-        $pieces = preg_split("~(?:{$skipped})(*SKIP)(*FAIL)|{$character}~s", $css) ?: [];
 
-        return Collection::make($pieces)
-            ->map(fn (string $piece): string => trim($piece))
-            ->values()
+        return Str::of($css)
+            ->split("~(?:{$skipped})(*SKIP)(*FAIL)|{$character}~s")
+            ->map(fn (string $piece): string => Str::trim($piece, Html::SPACES))
             ->all();
     }
 
@@ -72,6 +73,6 @@ class Syntax
     {
         $string = self::STRING;
 
-        return (string) preg_replace("~(?:{$string})(*SKIP)(*FAIL)|/\*.*?(?:\*/|\z)~s", ' ', $css);
+        return (string) Str::replaceMatches("~(?:{$string})(*SKIP)(*FAIL)|/\*.*?(?:\*/|\z)~s", ' ', $css);
     }
 }

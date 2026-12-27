@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Accordion\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Accordion\View\Components\AccordionElement;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,7 +20,7 @@ class AccordionElementTest extends TestCase
     {
         $this->assertSame(
             [],
-            array_filter($this->attributes(AccordionElement::resolve([])), is_string(...)),
+            Arr::where($this->attributes(AccordionElement::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

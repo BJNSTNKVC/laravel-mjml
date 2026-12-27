@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Helpers;
 
+use Illuminate\Support\Str;
+
 class Outlook
 {
     /**
@@ -13,7 +15,7 @@ class Outlook
     {
         return preg_replace_callback(
             '~(<!--\[if\s[^\]]+]>)(.*?)(<!\[endif]-->)~su',
-            fn (array $match): string => $match[1].preg_replace(['~(^|>)\s+(<|$)~mu', '~\s{2,}~u'], ['$1$2', ' '], $match[2]).$match[3],
+            fn (array $match): string => $match[1].Str::replaceMatches(['~(^|>)\s+(<|$)~mu', '~\s{2,}~u'], ['$1$2', ' '], $match[2]).$match[3],
             $html,
         ) ?? $html;
     }
@@ -23,6 +25,6 @@ class Outlook
      */
     public static function merge(string $html): string
     {
-        return preg_replace('~<!\[endif]-->\s*?<!--\[if mso \| IE]>~u', '', $html) ?? $html;
+        return Str::replaceMatches('~<!\[endif]-->\s*?<!--\[if mso \| IE]>~u', '', $html) ?? $html;
     }
 }

@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Carousel\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Carousel\View\Components\Carousel;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -28,7 +29,7 @@ class CarouselTest extends TestCase
                 'tbSelectedBorderColor' => '#cccccc',
                 'thumbnails' => 'visible',
             ],
-            array_filter($this->attributes(Carousel::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Carousel::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

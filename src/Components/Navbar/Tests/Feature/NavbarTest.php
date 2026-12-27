@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Navbar\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ class NavbarTest extends TestCase
     {
         $html = $this->email('<x-mj-navbar><x-mj-navbar-link>Home</x-mj-navbar-link><x-mj-navbar-link>Shop</x-mj-navbar-link></x-mj-navbar>');
 
-        $this->assertSame(1, substr_count($html, '<div class="mj-inline-links">'));
+        $this->assertSame(1, Str::substrCount($html, '<div class="mj-inline-links">'));
         $this->assertStringContainsString('<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"><tr><td style="padding:15px 10px;"><![endif]-->', $html);
-        $this->assertSame(2, substr_count($html, '<td style="padding:15px 10px;"><![endif]-->'));
+        $this->assertSame(2, Str::substrCount($html, '<td style="padding:15px 10px;"><![endif]-->'));
         $this->assertStringContainsString('</td></tr></table><![endif]-->', $html);
     }
 
@@ -96,9 +97,9 @@ class NavbarTest extends TestCase
     {
         $html = $this->email('<x-mj-navbar hamburger="hamburger" /><x-mj-navbar hamburger="hamburger" />');
 
-        preg_match_all('~<input class="mj-menu-checkbox" id="([^"]+)"~', $html, $matches);
+        $ids = Str::matchAll('~<input class="mj-menu-checkbox" id="([^"]+)"~', $html);
 
-        $this->assertCount(2, array_unique($matches[1]));
+        $this->assertCount(2, $ids->unique());
     }
 
     #[Test]
@@ -114,9 +115,9 @@ class NavbarTest extends TestCase
     #[DataProvider('icons')]
     public function it_styles_the_icon(string $attribute, string $value, string $style): void
     {
-        preg_match('~<label [^>]*style="([^"]*)"~', $this->email("<x-mj-navbar hamburger=\"hamburger\" {$attribute}=\"{$value}\" />"), $matches);
+        $styles = Str::match('~<label [^>]*style="([^"]*)"~', $this->email("<x-mj-navbar hamburger=\"hamburger\" {$attribute}=\"{$value}\" />"));
 
-        $this->assertStringContainsString($style, $matches[1] ?? '');
+        $this->assertStringContainsString($style, $styles);
     }
 
     #[Test]
@@ -133,7 +134,7 @@ class NavbarTest extends TestCase
     {
         $html = $this->email('<x-mj-navbar /><x-mj-navbar />');
 
-        $this->assertSame(1, substr_count($html, 'noinput.mj-menu-checkbox'));
+        $this->assertSame(1, Str::substrCount($html, 'noinput.mj-menu-checkbox'));
         $this->assertStringContainsString('@media only screen and (max-width:479px) {', $html);
     }
 
@@ -168,7 +169,7 @@ class NavbarTest extends TestCase
     {
         $html = $this->email("<x-mj-navbar>{$contents}</x-mj-navbar>");
 
-        $this->assertSame($count, substr_count($html, 'class="mj-link link"'));
+        $this->assertSame($count, Str::substrCount($html, 'class="mj-link link"'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Values;
 
 use Bjnstnkvc\Mjml\Enums\Position;
+use Illuminate\Support\Str;
 
 readonly class BackgroundPosition
 {
@@ -26,9 +27,9 @@ readonly class BackgroundPosition
      */
     public static function parse(string $position): self
     {
-        $values = explode(' ', $position);
+        $values = Str::of($position)->explode(' ');
 
-        return match (count($values)) {
+        return match ($values->count()) {
             1 => self::single($values[0]),
             2 => self::pair($values[0], $values[1]),
             default => new self(Position::Center->value, Position::Top->value),
@@ -108,7 +109,7 @@ readonly class BackgroundPosition
      */
     private static function percentage(string $value): ?int
     {
-        $isPercentage = preg_match('~^\d+(\.\d+)?%$~D', $value) === 1;
+        $isPercentage = Str::isMatch('~^\d+(\.\d+)?%$~D', $value);
 
         return $isPercentage ? (int) $value : null;
     }

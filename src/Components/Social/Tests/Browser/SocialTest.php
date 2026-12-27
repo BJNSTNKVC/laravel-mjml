@@ -6,6 +6,8 @@ namespace Bjnstnkvc\Mjml\Components\Social\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Components\Social\Enums\Network;
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -72,7 +74,7 @@ class SocialTest extends TestCase
             /** @var list<int> $tops */
             $tops = $browser->script("return [...document.querySelectorAll('.row img')].map((icon) => icon.getBoundingClientRect().top);")[0];
 
-            $this->assertSame($rows, array_values(array_count_values($tops)));
+            $this->assertSame($rows, Collection::make($tops)->countBy()->values()->all());
             $this->assertSame($width, $browser->script('return document.documentElement.scrollWidth;')[0]);
         });
     }
@@ -87,9 +89,9 @@ class SocialTest extends TestCase
             [$left, $top] = $this->box($browser, '.list .first');
 
             $this->assertSame([5, 5, 30, 30], $this->distance($this->box($browser, '.first img'), $left, $top));
-            $this->assertSame([0, 40], array_slice($this->distance($this->box($browser, '.second'), $left, $top), 0, 2));
+            $this->assertSame([0, 40], Arr::take($this->distance($this->box($browser, '.second'), $left, $top), 2));
             $this->assertSame([5, 60, 30, 30], $this->distance($this->box($browser, '.second img'), $left, $top));
-            $this->assertSame([0, 110], array_slice($this->distance($this->box($browser, '.third'), $left, $top), 0, 2));
+            $this->assertSame([0, 110], Arr::take($this->distance($this->box($browser, '.third'), $left, $top), 2));
         });
     }
 

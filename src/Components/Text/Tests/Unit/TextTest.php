@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Text\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Text\View\Components\Text;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +27,7 @@ class TextTest extends TestCase
                 'lineHeight' => '1',
                 'padding' => '10px 25px',
             ],
-            array_filter($this->attributes(Text::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Text::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

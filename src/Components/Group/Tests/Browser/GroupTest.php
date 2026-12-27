@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Group\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Illuminate\Support\Arr;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -98,7 +99,7 @@ class GroupTest extends TestCase
             $this->viewport($browser, $width)->visit('/');
 
             foreach ($expected as $id => $box) {
-                $this->assertSame($box, array_slice($this->box($browser, "#{$id}"), 0, 2), "#{$id}");
+                $this->assertSame($box, Arr::take($this->box($browser, "#{$id}"), 2), "#{$id}");
             }
 
             foreach (['one' => 'two', 'narrow' => 'wide', 'left' => 'right'] as $id => $neighbour) {

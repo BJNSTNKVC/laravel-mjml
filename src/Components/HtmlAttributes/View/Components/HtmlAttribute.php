@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\HtmlAttributes\View\Components;
 
 use Bjnstnkvc\Mjml\Helpers\Attributes;
 use Bjnstnkvc\Mjml\View\HeadComponent;
+use Illuminate\Support\Str;
 
 class HtmlAttribute extends HeadComponent
 {
@@ -35,6 +36,6 @@ class HtmlAttribute extends HeadComponent
      */
     public function hasValidName(): bool
     {
-        return preg_match('~^[^\s"\'<>/=\x00-\x1F\x7F]+$~D', $this->name ?? '') === 1;
+        return Str::isMatch('~^[^\s"\'<>/=\x00-\x1F\x7F]+$~D', $this->name ?? '');
     }
 }

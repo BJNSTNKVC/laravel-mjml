@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Arr')
 {{ $start }}<!doctype html>
 <html
     lang="{{ $lang }}"
@@ -51,19 +52,19 @@
             <style type="text/css">
                 @@media only screen and (min-width:{{ $breakpoint }}) {
                     @foreach($queries as $rule => $classes)
-                        .{{ implode(', .', $classes) }} {{ $rule }}
+                        .{{ Arr::join($classes, ', .') }} {{ $rule }}
                     @endforeach
                 }
             </style>
             <style media="screen and (min-width:{{ $breakpoint }})">
                 @foreach($queries as $rule => $classes)
-                    .moz-text-html .{{ implode(', .moz-text-html .', $classes) }} {{ $rule }}
+                    .moz-text-html .{{ Arr::join($classes, ', .moz-text-html .') }} {{ $rule }}
                 @endforeach
             </style>
             @if($owa === 'desktop')
                 <style type="text/css">
                     @foreach($queries as $rule => $classes)
-                        [owa] .{{ implode(', .', $classes) }} {{ $rule }}
+                        [owa] .{{ Arr::join($classes, ', .') }} {{ $rule }}
                     @endforeach
                 </style>
             @endif

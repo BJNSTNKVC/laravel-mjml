@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Button\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Illuminate\Support\Arr;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -79,7 +80,7 @@ class ButtonTest extends TestCase
             $this->viewport($browser, $width)->visit('/');
 
             foreach ($expected as $selector => $box) {
-                $this->assertSame($box, array_slice($this->box($browser, "{$selector} table"), 0, 2), $selector);
+                $this->assertSame($box, Arr::take($this->box($browser, "{$selector} table"), 2), $selector);
             }
         });
     }
@@ -119,10 +120,10 @@ class ButtonTest extends TestCase
                     'rgb(29, 53, 87)', '8px', 'rgb(255, 255, 0)', '20px', 'italic', '700', '20px 30px', '2px', '30px',
                     'underline', 'uppercase',
                 ],
-                array_map(fn (string $property): string => $this->style($browser, '.styled a', $property), [
+                Arr::map([
                     'backgroundColor', 'borderRadius', 'color', 'fontSize', 'fontStyle', 'fontWeight', 'padding',
                     'letterSpacing', 'lineHeight', 'textDecorationLine', 'textTransform',
-                ]),
+                ], fn (string $property): string => $this->style($browser, '.styled a', $property)),
             );
             $this->assertSame('rgb(0, 255, 0)', $this->style($browser, '.styled', 'backgroundColor'));
             $this->assertSame('5px solid rgb(255, 0, 0)', $this->style($browser, '.bordered table td', 'border'));

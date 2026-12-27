@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\ComponentSlot;
@@ -36,13 +37,13 @@ class Slot extends ComponentSlot
     /**
      * Contents in order, each of them printable on its own.
      *
-     * @return list<HtmlString|Component>
+     * @return array<int, HtmlString|Component>
      */
     public function parts(): array
     {
-        return array_map(
-            fn (string|Component $part): HtmlString|Component => is_string($part) ? new HtmlString($part) : $part,
+        return Arr::map(
             $this->parts,
+            fn (string|Component $part): HtmlString|Component => is_string($part) ? new HtmlString($part) : $part,
         );
     }
 }

@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Carousel\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -162,6 +163,6 @@ class CarouselImageTest extends TestCase
      */
     private function withoutIds(string $html): string
     {
-        return (string) preg_replace('~[0-9a-f]{16}~', 'id', $html);
+        return (string) Str::replaceMatches('~[0-9a-f]{16}~', 'id', $html);
     }
 }

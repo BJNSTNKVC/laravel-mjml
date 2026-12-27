@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Navbar\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -32,9 +33,9 @@ class NavbarLinkTest extends TestCase
     #[DataProvider('styles')]
     public function it_styles_the_link(string $attribute, string $value, string $style): void
     {
-        preg_match('~<a [^>]*style="([^"]*)"~', $this->email("<x-mj-navbar-link {$attribute}=\"{$value}\">Shop</x-mj-navbar-link>"), $matches);
+        $styles = Str::match('~<a [^>]*style="([^"]*)"~', $this->email("<x-mj-navbar-link {$attribute}=\"{$value}\">Shop</x-mj-navbar-link>"));
 
-        $this->assertStringContainsString($style, $matches[1] ?? '');
+        $this->assertStringContainsString($style, $styles);
     }
 
     #[Test]

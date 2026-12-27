@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Font\View\Components;
 
 use Bjnstnkvc\Mjml\View\HeadComponent;
+use Illuminate\Support\Str;
 
 class Font extends HeadComponent
 {
@@ -26,7 +27,7 @@ class Font extends HeadComponent
      */
     public function url(): string
     {
-        $href = trim($this->href ?? '');
+        $href = Str::trim($this->href ?? '');
 
         // Entities mean nothing inside of a style tag, so the address can't be escaped
         // the way it is in an attribute. We will encode every character that could

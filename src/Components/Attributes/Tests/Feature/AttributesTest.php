@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Attributes\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -29,7 +30,7 @@ class AttributesTest extends TestCase
     {
         $html = $this->email('<x-mj-text css-class="quiet" />');
 
-        $this->assertSame(1, substr_count($html, 'quiet'));
+        $this->assertSame(1, Str::substrCount($html, 'quiet'));
         $this->assertStringContainsString('<td align="left" class="quiet"', $html);
     }
 

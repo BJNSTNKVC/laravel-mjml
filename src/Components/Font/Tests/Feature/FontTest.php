@@ -6,7 +6,9 @@ namespace Bjnstnkvc\Mjml\Components\Font\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -54,7 +56,7 @@ class FontTest extends TestCase
             </x-mjml>
             BLADE, ['name' => $name, 'family' => $family]);
 
-        $this->assertSame(2, substr_count($html, 'https://example.com/font.css'));
+        $this->assertSame(2, Str::substrCount($html, 'https://example.com/font.css'));
     }
 
     #[Test]
@@ -302,12 +304,13 @@ class FontTest extends TestCase
     /**
      * Addresses of the fonts an email links to.
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     private function addresses(string $html): array
     {
-        preg_match_all('~<link href="([^"]*)"~', $html, $matches);
+        /** @var Collection<int, string> $addresses */
+        $addresses = Str::matchAll('~<link href="([^"]*)"~', $html);
 
-        return $matches[1];
+        return $addresses->all();
     }
 }

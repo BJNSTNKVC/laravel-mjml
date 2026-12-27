@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Section\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -64,8 +65,8 @@ class SectionTest extends TestCase
     {
         $html = $this->email("<x-mj-section>{$contents}</x-mj-section>");
 
-        $this->assertSame($count, preg_match_all('~<div\s+class="mj-column-per-~', $html));
-        $this->assertSame($count, preg_match_all('~<td\s+style="vertical-align:top;~', $html));
+        $this->assertCount($count, Str::matchAll('~<div\s+class="mj-column-per-~', $html));
+        $this->assertCount($count, Str::matchAll('~<td\s+style="vertical-align:top;~', $html));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 

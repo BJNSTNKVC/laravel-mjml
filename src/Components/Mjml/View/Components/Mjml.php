@@ -222,10 +222,10 @@ class Mjml extends Component
      */
     private static function families(string $body, string $css): string
     {
-        preg_match_all('~"[^"]*?font-family:([^"]*)(?=")~i', $body, $written);
-        preg_match_all('~font-family\s*:([^;}]*)~i', $css, $added);
+        $written = Str::matchAll('~"[^"]*?font-family:([^"]*)(?=")~i', $body);
+        $added = Str::matchAll('~font-family\s*:([^;}]*)~i', $css);
 
-        $families = implode("\n", [...$written[1], ...$added[1]]);
+        $families = $written->concat($added)->implode("\n");
 
         return Attributes::decode($families);
     }

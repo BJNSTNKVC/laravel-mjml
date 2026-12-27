@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Hero\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Hero\View\Components\Hero;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +27,7 @@ class HeroTest extends TestCase
                 'padding' => '0px',
                 'verticalAlign' => 'top',
             ],
-            array_filter($this->attributes(Hero::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Hero::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

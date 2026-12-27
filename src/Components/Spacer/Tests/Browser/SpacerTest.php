@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Spacer\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
+use Illuminate\Support\Arr;
 use Laravel\Dusk\Browser;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -54,7 +55,7 @@ class SpacerTest extends TestCase
             $this->viewport($browser, $width)->visit('/');
 
             foreach ($expected as $selector => $size) {
-                $this->assertSame($size, array_slice($this->box($browser, $selector), 0, 2), $selector);
+                $this->assertSame($size, Arr::take($this->box($browser, $selector), 2), $selector);
             }
         });
     }

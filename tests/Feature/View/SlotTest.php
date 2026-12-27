@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Image;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\View\Slot;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 
 class SlotTest extends TestCase
@@ -19,7 +20,7 @@ class SlotTest extends TestCase
 
         $slot = new Slot('One, placeholder, two', ['One', new Image, 'two']);
 
-        $this->assertSame('One<img width="600">two', preg_replace('~\s+(?=two)~', '', $slot->toHtml()));
+        $this->assertSame('One<img width="600">two', Str::replaceMatches('~\s+(?=two)~', '', $slot->toHtml()));
     }
 
     #[Test]

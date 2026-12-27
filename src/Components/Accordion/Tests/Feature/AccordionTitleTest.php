@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Accordion\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -32,9 +33,9 @@ class AccordionTitleTest extends TestCase
     #[DataProvider('styles')]
     public function it_styles_the_cell(string $attribute, string $value, string $style): void
     {
-        preg_match('~<td class="cell" style="([^"]*)"~', $this->email("<x-mj-accordion-title css-class=\"cell\" {$attribute}=\"{$value}\">Lorem ipsum</x-mj-accordion-title>"), $matches);
+        $styles = Str::match('~<td class="cell" style="([^"]*)"~', $this->email("<x-mj-accordion-title css-class=\"cell\" {$attribute}=\"{$value}\">Lorem ipsum</x-mj-accordion-title>"));
 
-        $this->assertStringContainsString($style, $matches[1] ?? '');
+        $this->assertStringContainsString($style, $styles);
     }
 
     #[Test]

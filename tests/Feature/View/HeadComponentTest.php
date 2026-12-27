@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\View\HeadComponent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\View as Views;
+use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -38,6 +39,6 @@ class HeadComponentTest extends TestCase
             }
         };
 
-        $this->assertSame('<ul>Lorem ipsum</ul>', trim($component->toHtml()));
+        $this->assertSame('<ul>Lorem ipsum</ul>', Str::trim($component->toHtml()));
     }
 }

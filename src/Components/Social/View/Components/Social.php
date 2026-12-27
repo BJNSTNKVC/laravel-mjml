@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Social\View\Components;
 use Bjnstnkvc\Mjml\Concerns\LeavesOutText;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Override;
 
 class Social extends BodyComponent
@@ -104,6 +105,6 @@ class Social extends BodyComponent
             'textPadding' => $this->textPadding,
         ];
 
-        return array_filter($attributes, is_string(...));
+        return Arr::whereNotNull($attributes);
     }
 }

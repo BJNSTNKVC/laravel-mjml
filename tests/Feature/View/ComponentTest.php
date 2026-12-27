@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Tests\Concerns\RendersExamples;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Section;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ class ComponentTest extends TestCase
     {
         $this->assertSame(
             '<main>One<img width="600"><b>Two</b><img width="600">Three</main>',
-            str_replace("\n", '', $this->html('<x-mjml>One<x-mj-image /><b>Two</b><x-mj-image />Three</x-mjml>')),
+            Str::replace("\n", '', $this->html('<x-mjml>One<x-mj-image /><b>Two</b><x-mj-image />Three</x-mjml>')),
         );
     }
 

@@ -46,14 +46,16 @@ class Location
      */
     private function path(string $compiled): ?string
     {
-        if (preg_match('~/\*\*PATH (.+) ENDPATH\*\*/ \?>\s*$~D', $compiled, $match) !== 1) {
+        $path = Str::match('~/\*\*PATH (.+) ENDPATH\*\*/ \?>\s*$~D', $compiled);
+
+        if ($path === '') {
             return null;
         }
 
         // Blade saves markup it renders from a string next to the compiled views and
         // removes it again later on. A path in there means nothing to a developer,
         // so we will treat the component as one that is not in a file at all.
-        return dirname($match[1]) === dirname($this->file) ? null : $match[1];
+        return dirname($path) === dirname($this->file) ? null : $path;
     }
 
     /**
@@ -62,8 +64,7 @@ class Location
     private function sourceLine(string $tag, string $compiled, string $source): ?int
     {
         $name = "->withName('{$tag}')";
-        $lines = explode("\n", $compiled);
-        $before = implode("\n", array_slice($lines, 0, $this->line));
+        $before = Str::of($compiled)->explode("\n")->take($this->line)->implode("\n");
         $blade = $this->withoutUncompiled(Tags::prefix($source));
 
         // Compiled views have more lines than the ones they are made from, although
@@ -71,12 +72,15 @@ class Location
         // come first, and then look up the tag with that number in the view.
         preg_match_all("~<\s*x[-:]{$tag}(?=[\s/>])~", $blade, $tags, PREG_OFFSET_CAPTURE);
 
-        $offset = $tags[0][substr_count($before, $name) - 1][1] ?? null;
+        $offset = $tags[0][Str::substrCount($before, $name) - 1][1] ?? null;
 
-        if ($offset === null || count($tags[0]) !== substr_count($compiled, $name)) {
+        if ($offset === null || count($tags[0]) !== Str::substrCount($compiled, $name)) {
             return null;
         }
 
+        // The pattern gives us an offset in bytes, which the string helper of Laravel
+        // could take for a number of characters. We will leave this one to PHP, so
+        // accented letters further up in the view never lead to the wrong line.
         return substr_count($blade, "\n", 0, $offset) + 1;
     }
 
@@ -87,7 +91,7 @@ class Location
     {
         return (string) preg_replace_callback(
             '~\{\{--.*?--}}|(?<!@)@verbatim.*?@endverbatim|(?<!@)@php.*?@endphp~s',
-            fn (array $match): string => (string) preg_replace('~[^\n]~', ' ', $match[0]),
+            fn (array $match): string => (string) Str::replaceMatches('~[^\n]~', ' ', $match[0]),
             $source,
         );
     }

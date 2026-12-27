@@ -61,7 +61,7 @@ class PlaceholdersTest extends TestCase
     {
         $image = $this->render(new Image);
 
-        $this->assertSame(2, substr_count($this->render(new Mjml, $image.$image), '<img'));
+        $this->assertSame(2, Str::substrCount($this->render(new Mjml, $image.$image), '<img'));
     }
 
     #[Test]

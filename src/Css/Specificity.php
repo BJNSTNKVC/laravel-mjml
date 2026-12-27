@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Css;
 
+use Illuminate\Support\Str;
+
 class Specificity
 {
     /**
@@ -36,16 +38,16 @@ class Specificity
         // The values of attributes and the arguments of pseudo-classes can look like
         // selectors of their own. We will take them out before counting, except for
         // those of ":not", as what it excludes adds to how specific it is.
-        $plain = (string) preg_replace(
+        $plain = (string) Str::replaceMatches(
             ['~\[[^]]*]~', '~(:(?!not\()[\w-]+)'.Syntax::ARGUMENTS.'~i', '~:not\(~i'],
             ['[]', '$1', '('],
             $selector,
         );
 
         return new self(
-            (int) preg_match_all("~#{$name}~", $plain),
-            (int) preg_match_all("~\.{$name}|\[~", $plain),
-            (int) preg_match_all("~[.#]{$name}(*SKIP)(*FAIL)|{$name}~", $plain),
+            Str::matchAll("~#{$name}~", $plain)->count(),
+            Str::matchAll("~\.{$name}|\[~", $plain)->count(),
+            Str::matchAll("~[.#]{$name}(*SKIP)(*FAIL)|{$name}~", $plain)->count(),
         );
     }
 

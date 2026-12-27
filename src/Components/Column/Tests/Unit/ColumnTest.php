@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Column\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Column\View\Components\Column;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,7 +20,7 @@ class ColumnTest extends TestCase
     {
         $this->assertSame(
             ['direction' => 'ltr', 'verticalAlign' => 'top'],
-            array_filter($this->attributes(Column::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Column::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

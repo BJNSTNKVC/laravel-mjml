@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Divider\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -65,7 +66,7 @@ class DividerTest extends TestCase
     {
         $markup = '<x-mj-divider border-color="#f00" border-style="dashed" border-width="1px" />';
 
-        $this->assertSame(2, substr_count($this->email($markup), 'border-top:dashed 1px #ff0000;'));
+        $this->assertSame(2, Str::substrCount($this->email($markup), 'border-top:dashed 1px #ff0000;'));
     }
 
     #[Test]
@@ -74,7 +75,7 @@ class DividerTest extends TestCase
         $markup = '<x-mj-divider :width="$width" />';
         $data = ['width' => '200px'];
 
-        $this->assertSame(2, substr_count($this->email($markup, $data), 'margin:0px auto;width:200px;'));
+        $this->assertSame(2, Str::substrCount($this->email($markup, $data), 'margin:0px auto;width:200px;'));
         $this->assertStringContainsString('width="200px"', $this->outlook($markup, $data));
     }
 
@@ -188,8 +189,6 @@ class DividerTest extends TestCase
      */
     private function outlook(string $contents, array $data = []): string
     {
-        preg_match('~</p>\s*<!--\[if mso \| IE]>(.*?)<!\[endif]-->~s', $this->email($contents, $data), $matches);
-
-        return $matches[1] ?? '';
+        return Str::match('~</p>\s*<!--\[if mso \| IE]>(.*?)<!\[endif]-->~s', $this->email($contents, $data));
     }
 }

@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Navbar\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Navbar\View\Components\Navbar;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -31,7 +32,7 @@ class NavbarTest extends TestCase
                 'icoTextDecoration' => 'none',
                 'icoTextTransform' => 'uppercase',
             ],
-            array_filter($this->attributes(Navbar::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Navbar::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

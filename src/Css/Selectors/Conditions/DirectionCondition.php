@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Css\Selectors\Enums\Combinator;
 use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
 use Bjnstnkvc\Mjml\Enums\Direction;
 use DOMElement;
+use Illuminate\Support\Str;
 
 class DirectionCondition implements Condition
 {
@@ -27,7 +28,7 @@ class DirectionCondition implements Condition
     public function matches(DOMElement $node, Matcher $matcher): bool
     {
         foreach ([$node, ...Combinator::Descendant->before($node)] as $element) {
-            $value = strtolower($element->getAttribute('dir'));
+            $value = Str::lower($element->getAttribute('dir'));
 
             if ($value === 'auto') {
                 return false;

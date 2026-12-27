@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Helpers\Number;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Override;
 
 class CarouselImage extends BodyComponent
@@ -87,7 +88,7 @@ class CarouselImage extends BodyComponent
      */
     public function thumbnailClass(): string
     {
-        return (string) preg_replace('~\S+~', '$0-thumbnail', (string) $this->cssClass);
+        return (string) Str::replaceMatches('~\S+~', '$0-thumbnail', (string) $this->cssClass);
     }
 
     /**

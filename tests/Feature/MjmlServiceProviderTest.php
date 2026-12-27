@@ -81,7 +81,7 @@ class MjmlServiceProviderTest extends TestCase
         $this->assertTrue(View::exists('mjml::panel-item'));
         $this->assertSame(
             '<main><ul><li>John Doe</li></ul></main>',
-            preg_replace('~\s+(?=<)|(?<=>)\s+~', '', Blade::render(
+            Str::replaceMatches('~\s+(?=<)|(?<=>)\s+~', '', Blade::render(
                 '<x-mjml><x-mj-panel><x-mj-panel-item>John Doe</x-mj-panel-item></x-mj-panel></x-mjml>',
                 deleteCachedView: true,
             )),

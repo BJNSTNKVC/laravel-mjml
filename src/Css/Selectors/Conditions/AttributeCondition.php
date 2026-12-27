@@ -42,6 +42,9 @@ class AttributeCondition implements Condition
 
         $value = $node->getAttribute($this->name);
 
+        // CSS only treats the letters from A to Z alike when it ignores the case. We will
+        // leave this to PHP, since the string helper of Laravel would lower accented
+        // letters as well, and then match elements that no browser would select.
         return $this->ignoresCase
             ? $this->operator->compares(strtolower($value), strtolower($this->value))
             : $this->operator->compares($value, $this->value);

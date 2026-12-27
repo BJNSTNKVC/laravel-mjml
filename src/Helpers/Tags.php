@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Helpers;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 
 class Tags
 {
@@ -30,6 +31,6 @@ class Tags
         // Blade also compiles what a component returns as a string, once the inside
         // of it has rendered. The placeholders in there are not components, so we
         // will leave them out, or Blade would look for a class to go with them.
-        return preg_replace('~(?:'.self::SKIPPED.')(*SKIP)(*FAIL)|'.self::TAG.'~s', '<$1x-', $blade) ?? $blade;
+        return Str::replaceMatches('~(?:'.self::SKIPPED.')(*SKIP)(*FAIL)|'.self::TAG.'~s', '<$1x-', $blade) ?? $blade;
     }
 }

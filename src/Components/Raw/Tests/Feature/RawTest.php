@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -58,7 +59,7 @@ class RawTest extends TestCase
 
         $html = $this->html("<x-mjml><x-mj-body><x-mj-section>{$column}<x-mj-raw><!-- Lorem ipsum --></x-mj-raw>{$column}</x-mj-section></x-mj-body></x-mjml>");
 
-        $this->assertSame(2, substr_count($html, 'class="mj-column-per-50 mj-outlook-group-fix"'));
+        $this->assertSame(2, Str::substrCount($html, 'class="mj-column-per-50 mj-outlook-group-fix"'));
     }
 
     #[Test]
@@ -144,7 +145,7 @@ class RawTest extends TestCase
             </x-mjml>
             BLADE);
 
-        $this->assertSame(5, substr_count($html, '<hr>'));
+        $this->assertSame(5, Str::substrCount($html, '<hr>'));
     }
 
     /**
@@ -158,6 +159,7 @@ class RawTest extends TestCase
             'text' => ['Lorem ipsum'],
             'tracking pixel' => ['<img src="https://example.com/open.gif?id=1&amp;b=2" alt="" width="1" height="1" />'],
             'entities' => ['&copy; John&nbsp;Doe &lt;john@example.com&gt;'],
+            'spaces that do not break' => ["John\u{a0}Doe\u{a0}"],
             'unclosed tag' => ['<div class="intro">'],
             'script' => ["<script>\n    let name = 'John   Doe';\n</script>"],
             'comment for Outlook' => ['<!--[if mso]><p>Hello Outlook</p><![endif]-->'],

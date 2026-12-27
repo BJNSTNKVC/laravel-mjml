@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Table\Tests\Unit;
 
 use Bjnstnkvc\Mjml\Components\Table\View\Components\Table;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -31,7 +32,7 @@ class TableTest extends TestCase
                 'tableLayout' => 'auto',
                 'width' => '100%',
             ],
-            array_filter($this->attributes(Table::resolve([])), is_string(...)),
+            Arr::where($this->attributes(Table::resolve([])), fn (mixed $value): bool => is_string($value)),
         );
     }
 

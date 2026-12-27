@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Accordion\Tests\Feature;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -82,7 +83,7 @@ class AccordionTest extends TestCase
     {
         $html = $this->email($this->accordion().$this->accordion());
 
-        $this->assertSame(1, substr_count($html, '@goodbye { @gmail }'));
+        $this->assertSame(1, Str::substrCount($html, '@goodbye { @gmail }'));
         $this->assertStringNotContainsString('@goodbye', $this->email('<x-mj-text>Lorem ipsum</x-mj-text>'));
     }
 
@@ -94,7 +95,7 @@ class AccordionTest extends TestCase
         $official = (string) file_get_contents("{$path}.html");
 
         $this->assertSameMarkup(
-            strtr($official, self::ICONS),
+            Str::swap(self::ICONS, $official),
             $this->html((string) file_get_contents("{$path}.mjml")),
         );
     }
@@ -123,7 +124,7 @@ class AccordionTest extends TestCase
     {
         $html = $this->email("<x-mj-accordion>{$contents}</x-mj-accordion>");
 
-        $this->assertSame($count, substr_count($html, 'class="element"'));
+        $this->assertSame($count, Str::substrCount($html, 'class="element"'));
         $this->assertStringNotContainsString('mj-placeholder', $html);
     }
 

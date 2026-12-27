@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Css\Selectors\Enums;
 
+use Illuminate\Support\Str;
+
 enum Operator: string
 {
     case Equals = '=';
@@ -23,7 +25,7 @@ enum Operator: string
         }
 
         if ($this === self::StartsWithWord) {
-            return $actual === $expected || str_starts_with($actual, "{$expected}-");
+            return $actual === $expected || Str::startsWith($actual, "{$expected}-");
         }
 
         if ($expected === '') {
@@ -31,10 +33,10 @@ enum Operator: string
         }
 
         return match ($this) {
-            self::HasWord => in_array($expected, (array) preg_split('~\s+~', $actual), true),
-            self::StartsWith => str_starts_with($actual, $expected),
-            self::EndsWith => str_ends_with($actual, $expected),
-            self::Contains => str_contains($actual, $expected),
+            self::HasWord => Str::of($actual)->split('~\s+~')->containsStrict($expected),
+            self::StartsWith => Str::startsWith($actual, $expected),
+            self::EndsWith => Str::endsWith($actual, $expected),
+            self::Contains => Str::contains($actual, $expected),
         };
     }
 }
