@@ -38,6 +38,14 @@ class DocumentTest extends TestCase
     }
 
     #[Test]
+    public function it_knows_a_partial(): void
+    {
+        $this->assertTrue(Parser::parse('<mj-section></mj-section>')->isPartial());
+        $this->assertTrue(Parser::parse('')->isPartial());
+        $this->assertFalse(Parser::parse('<mjml></mjml>')->isPartial());
+    }
+
+    #[Test]
     #[DataProvider('withoutEmail')]
     public function it_reports_a_file_that_is_not_one_email(string $mjml): void
     {

@@ -1,0 +1,5 @@
+<!-- Items -->
+<mj-table>
+  <tr><td>Lorem ipsum</td><td>$10.00</td></tr>
+</mj-table>
+<mj-divider border-color="#cccccc" border-width="1px" />

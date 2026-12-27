@@ -1,0 +1,13 @@
+<mjml>
+  <mj-head>
+    <mj-preview>Lorem ipsum dolor sit amet</mj-preview>
+    <mj-style>.header { border-radius: 4px; }</mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section css-class="header" background-color="#1d3557">
+      <mj-column>
+        <mj-include path="brand/logo.mjml" />
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

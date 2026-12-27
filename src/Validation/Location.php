@@ -13,14 +13,40 @@ class Location
     /**
      * Create a new location instance.
      *
-     * @param  string  $file  Compiled view the component is in.
-     * @param  int  $line  Line in the compiled view.
+     * @param  string  $file  File the component is in.
+     * @param  int  $line  Line in that file.
+     * @param  bool  $isCompiled  Whether the file is a compiled view.
      */
     public function __construct(
         private readonly string $file,
         private readonly int $line,
+        private readonly bool $isCompiled = true,
     ) {
         //
+    }
+
+    /**
+     * Place in a file that is not a view.
+     */
+    public static function inFile(string $file, int $line): self
+    {
+        return new self($file, $line, isCompiled: false);
+    }
+
+    /**
+     * Path of a file, as shown to developers.
+     */
+    public static function name(string $path): string
+    {
+        return Str::after($path, App::basePath().DIRECTORY_SEPARATOR);
+    }
+
+    /**
+     * Path of the view, before it was compiled.
+     */
+    public function view(): ?string
+    {
+        return $this->isCompiled ? $this->path(self::read($this->file)) : $this->file;
     }
 
     /**
@@ -28,6 +54,10 @@ class Location
      */
     public function toString(string $tag): string
     {
+        if (! $this->isCompiled) {
+            return $this->file === '' ? '' : "Line {$this->line} of ".self::name($this->file);
+        }
+
         $compiled = self::read($this->file);
         $path = $this->path($compiled);
 
@@ -35,7 +65,7 @@ class Location
             return '';
         }
 
-        $name = Str::after($path, App::basePath().DIRECTORY_SEPARATOR);
+        $name = self::name($path);
         $line = $this->sourceLine($tag, $compiled, self::read($path));
 
         return $line === null ? $name : "Line {$line} of {$name}";

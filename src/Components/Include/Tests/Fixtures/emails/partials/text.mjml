@@ -1,0 +1,7 @@
+<mj-section>
+  <mj-column>
+    <!-- <mj-text>Lorem</mj-text> {{ $name }} -->
+    <mj-text css-class="a &amp; b">Hello {{ $name }}, @if(true) {!! phpinfo() !!} <?php echo 1 ?> @endif</mj-text>
+    <mj-button href="https://example.com?a=1&amp;b={{ id }}">Track &amp; trace</mj-button>
+  </mj-column>
+</mj-section>

@@ -1,0 +1,9 @@
+<mjml>
+  <mj-head>
+    <mj-title>Settings</mj-title>
+    <mj-breakpoint width="320px" />
+    <mj-attributes>
+      <mj-text font-size="16px" color="#333333" />
+    </mj-attributes>
+  </mj-head>
+</mjml>

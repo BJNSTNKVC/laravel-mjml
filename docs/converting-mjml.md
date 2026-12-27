@@ -62,7 +62,8 @@ The others are still converted, and the command ends with an error code.
 
 ## What to do by hand
 
-- `<mj-include>` stays as it is, and Blade can't render it. Put [`@include`](writing-emails.md#partials) in its place.
+- [`<mj-include>`](../src/Components/Include/docs/README.md) stays as it is, but its path now starts at the folder of the
+  Blade email. Change the path or move the file, or put [`@include`](writing-emails.md#partials) in its place.
   Files without `<mjml>`, which others include, can't be converted.
 - Placeholders of another template language stay as they are. Blade runs anything between `{{ }}` as PHP, so replace
   them before rendering the email, and only convert files you trust.

@@ -1,0 +1,5 @@
+<mj-section>
+  <mj-column>
+    <mj-text mj-class="muted" align="center">123 Main Street</mj-text>
+  </mj-column>
+</mj-section>

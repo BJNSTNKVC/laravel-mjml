@@ -7,8 +7,7 @@ out exactly as if they were written by hand.
 ## Tags
 
 The components go by the tags MJML gives them, so an email from its documentation or editor works in a view as it is.
-Only `<mj-include>` has no component, as [`@include`](#partials) takes its place. With the `x-` of other Blade components
-in front they do exactly the same, and one email can use both:
+With the `x-` of other Blade components in front they do exactly the same, and one email can use both:
 
 ```blade
 <mj-text>Hello {{ $name }},</mj-text>
@@ -89,7 +88,8 @@ Then include it wherever it belongs:
 </mj-body>
 ```
 
-`@include` takes the place of MJML's `<mj-include>`.
+A part that has to stay an MJML, CSS or HTML file, as something else uses it too, can be loaded with
+[`<mj-include>`](../src/Components/Include/docs/README.md) instead.
 
 ## Components of your own
 

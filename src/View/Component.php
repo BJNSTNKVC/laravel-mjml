@@ -290,6 +290,24 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
+     * Remember the place this component was written in.
+     */
+    public function writtenAt(Location $location): void
+    {
+        $this->location = $location;
+    }
+
+    /**
+     * Change the contents, as Blade rendered them.
+     *
+     * @param  Closure(string): string  $change
+     */
+    public function rewrite(Closure $change): void
+    {
+        $this->viewData['slot'] = new ComponentSlot($change($this->slot()));
+    }
+
+    /**
      * First component with a tag directly inside this one.
      */
     protected function child(string $tag): ?self

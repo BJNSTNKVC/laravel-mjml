@@ -17,14 +17,16 @@ class Validator
 {
     /**
      * Check the components of an email before it renders.
+     *
+     * @param  list<Problem>  $found  Problems found in it before.
      */
-    public static function check(Component $email): void
+    public static function check(Component $email, array $found = []): void
     {
         if (self::level()->isSkip()) {
             return;
         }
 
-        $problems = self::problems($email);
+        $problems = [...$found, ...self::problems($email)];
 
         if ($email->contents('mj-body') === []) {
             $problems[] = Problem::with($email, 'mj-body is missing');
