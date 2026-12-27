@@ -94,33 +94,26 @@ jobs:
         run: composer test:coverage
 
   browser:
-    name: Browser (PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }})
+    name: Browser ${{ matrix.part }} of 2 (PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     strategy:
       fail-fast: false
       matrix:
+        php: ['8.3', '8.5']
+        part: [1, 2]
         include:
           - php: '8.3'
             laravel: '12'
           - php: '8.5'
             laravel: '13'
 
-    services:
-      selenium:
-        image: selenium/standalone-chromium:4.52.0
-        ports:
-          - 4444:4444
-        options: >-
-          --shm-size=2g
-          --add-host=host.docker.internal:host-gateway
-
     env:
-      DUSK_DRIVER_URL: http://localhost:4444
-      DUSK_SERVE_HOST: 0.0.0.0
+      DUSK_DRIVER_URL: http://127.0.0.1:9515
+      DUSK_SERVE_HOST: 127.0.0.1
       DUSK_SERVE_PORT: 8001
-      DUSK_SERVE_URL: http://host.docker.internal:8001
+      DUSK_SERVE_URL: http://127.0.0.1:8001
 
     steps:
       - name: Check out the code
@@ -151,17 +144,25 @@ jobs:
       - name: Show the resolved Laravel version
         run: composer show laravel/framework | grep -E '^(name|versions)'
 
-      - name: Wait for Selenium
-        run: timeout 60 bash -c 'until curl -sf http://localhost:4444/status | jq -e .value.ready > /dev/null; do sleep 1; done'
+      - name: Show the installed Chrome version
+        run: google-chrome --version
 
-      - name: Run the Browser suite
-        run: composer test:browser
+      - name: Start ChromeDriver
+        run: |
+          nohup "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /dev/null 2>&1 &
+          timeout 30 bash -c 'until curl -sf "$DUSK_DRIVER_URL/status" > /dev/null; do sleep 1; done'
+
+      - name: Run this part of the Browser suite
+        run: |
+          files=$(vendor/bin/phpunit --testsuite=Browser --list-test-files | awk '$1 == "-" && ++n % 2 == ${{ matrix.part }} % 2 { print $2 }')
+          echo "$files"
+          composer test:browser -- $files
 
       - name: Upload browser failure output
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-php-${{ matrix.php }}-laravel-${{ matrix.laravel }}
+          name: browser-php-${{ matrix.php }}-laravel-${{ matrix.laravel }}-part-${{ matrix.part }}
           path: |
             tests/Browser/screenshots
             tests/Browser/console

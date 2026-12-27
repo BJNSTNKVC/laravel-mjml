@@ -78,6 +78,9 @@ docker compose exec php composer test:browser
 The tests with coverage fail unless every line in `src` is covered. Browse the report in `build/coverage/index.html` to
 see what is missing.
 
+In the `test:coverage` script, keep `--parallel`, `--coverage` and `--min` in front of every other option. Testbench stops
+reading at the first option it doesn't know, so the check would pass whatever the coverage is.
+
 Browser tests need the browser container running.
 
 ## Folders

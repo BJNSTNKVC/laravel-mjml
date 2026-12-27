@@ -30,6 +30,7 @@
         "symfony/finder": "^7.2|^8.0"
     },
     "require-dev": {
+        "brianium/paratest": "^7.20",
         "larastan/larastan": "^3.15",
         "laravel/pint": "^1.32",
         "nunomaduro/collision": "~8.9.0",
@@ -44,10 +45,10 @@
             "@php vendor/bin/testbench package:discover --ansi"
         ],
         "test": [
-            "@php vendor/bin/phpunit --testsuite=Package"
+            "@php vendor/bin/testbench package:test --parallel --testsuite=Package"
         ],
         "test:coverage": [
-            "@php vendor/bin/testbench package:test --coverage --min=100 --testsuite=Package --coverage-html=build/coverage"
+            "@php vendor/bin/testbench package:test --parallel --coverage --min=100 --testsuite=Package --coverage-html=build/coverage"
         ],
         "test:browser": [
             "Composer\\Config::disableProcessTimeout",
