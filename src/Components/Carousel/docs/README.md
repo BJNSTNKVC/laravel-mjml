@@ -3,6 +3,10 @@
 The Carousel component shows several images in the place of one. Readers go through them with arrows or thumbnails, and
 clients that can't do that show the first one.
 
+| Desktop                                                                                    | Phone                                       |
+|--------------------------------------------------------------------------------------------|---------------------------------------------|
+| ![Three photos with thumbnails, and two on a dark background, desktop](images/desktop.png) | ![The same photos, phone](images/phone.png) |
+
 ## Usage
 
 Put it in a [Column](../../Column/docs/README.md) component, with a `<mj-carousel-image>` for each image:
