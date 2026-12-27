@@ -1,0 +1,29 @@
+<mjml lang="{{ locale }}">
+  <mj-head>
+    <mj-title>Order {{ order.number }} &amp; delivery</mj-title>
+    <mj-preview>Hello {{first_name}}, {{{ intro }}}</mj-preview>
+    <mj-style>
+      @import url("https://example.com/{{ theme }}.css");
+      @media only screen and (max-width: 479px) { .{{ class }} { color: {{ color }}} }
+    </mj-style>
+    <mj-raw><!-- {{ note }} @if --></mj-raw>
+  </mj-head>
+  <mj-body css-class="{{ class }}">
+    <!-- {{ campaign }} -->
+    <mj-section css-class="{{#if vip}}vip{{/if}}">
+      <mj-column>
+        <mj-image src="{{ image.url }}" alt="{{ name | upper }}" href="https://example.com/{{ id }}?a=1&amp;b={{{ token }}}" />
+        <mj-text>Hello {{ first_name | default: 'John' }},<br />{{#if vip}}welcome back{{else}}welcome{{/if}}</mj-text>
+        <mj-text>
+          <a href="{{ link }}" title="{!! $title !!}">{{ user@example.com }}</a>
+          {% if total %}*|TOTAL|*{% endif %} [[ total ]]
+          john@{{ domain }} {{ an unfinished one, @if(true) @johndoe @endif @@media
+        </mj-text>
+        <mj-button href="{{ url }}">Go to {!! $shop !!}</mj-button>
+      </mj-column>
+    </mj-section>
+    <mj-raw>{{#each products}}</mj-raw>
+    <mj-raw><p class="{{ class }}">{{ name }}</p></mj-raw>
+    <mj-raw>{{/each}}</mj-raw>
+  </mj-body>
+</mjml>

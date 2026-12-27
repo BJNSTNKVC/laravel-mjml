@@ -11,10 +11,13 @@ use Bjnstnkvc\Mjml\Converter\Values\Conversion;
 use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Inclusion;
 use Bjnstnkvc\Mjml\Converter\Values\Source;
+use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Converter
 {
@@ -95,12 +98,55 @@ class Converter
     {
         $document = Parser::parse($contents);
         $linked = $document->withNodes($this->link($source, $document->nodes));
+        $expressions = Expression::all($contents);
 
         if ($isIncluded || $document->isPartial()) {
-            return new Conversion($source, null, $document->problems, Expression::all($contents));
+            return new Conversion($source, null, $document->problems, $expressions);
         }
 
-        return new Conversion($source, Writer::write($linked), $document->problems);
+        $blade = Writer::write($linked);
+
+        return new Conversion(
+            source: $source,
+            blade: $blade,
+            problems: $document->problems,
+            expressions: self::unsupported($expressions),
+            variables: self::variables($expressions, $blade),
+        );
+    }
+
+    /**
+     * Expressions that are more than a variable.
+     *
+     * @param  list<Expression>  $expressions
+     * @return list<Expression>
+     */
+    private static function unsupported(array $expressions): array
+    {
+        $unsupported = Arr::where(
+            $expressions,
+            fn (Expression $expression): bool => ! $expression->variable instanceof Variable,
+        );
+
+        return array_values($unsupported);
+    }
+
+    /**
+     * Names of the variables an email fills in.
+     *
+     * @param  list<Expression>  $expressions
+     * @return list<string>
+     */
+    private static function variables(array $expressions, string $blade): array
+    {
+        $names = Collection::make($expressions)
+            ->map(fn (Expression $expression): ?Variable => $expression->variable)
+            ->whereNotNull()
+            ->filter(fn (Variable $variable): bool => Str::contains($blade, $variable->toBlade()))
+            ->map(fn (Variable $variable): string => $variable->name)
+            ->unique();
+
+        return array_values($names->all());
     }
 
     /**

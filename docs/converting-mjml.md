@@ -59,6 +59,54 @@ To do so, copy its contents to a view, such as `mail/partials/footer.blade.php`,
 [`@include`](writing-emails.md#partials) in place of the `<mj-include>`. Leave the warning be when another service, such
 as the one that sends the emails, fills it in.
 
+## Placeholders
+
+Files written for another template language have placeholders such as `{{ first_name }}`. Those become Blade variables,
+in text and in attributes alike:
+
+| In the MJML file                    | In the Blade email                                               |
+|-------------------------------------|------------------------------------------------------------------|
+| `{{ first_name }}`                  | `{{ $first_name }}`                                              |
+| `{{ order.number }}`                | `{{ data_get($order, 'number') }}`, for arrays and objects alike |
+| `{{{ intro }}}` or `{!! $intro !!}` | `{!! $intro !!}`, which prints HTML without escaping it          |
+
+The command tells which variables an email needs:
+
+```
+emails/welcome.mjml ................ resources/views/mail/welcome.blade.php
+⇂ Needs $first_name and $order
+```
+
+[Pass them to the view](sending-emails.md) when you send it. Laravel throws an error when one is missing, while a value
+that isn't in `$order` prints nothing:
+
+```php
+return new Content(
+    view: 'mail.welcome',
+    with: ['first_name' => $this->user->first_name, 'order' => $this->order],
+);
+```
+
+Only variables are converted. Loops, conditions, filters and the like stay as text, which readers would see, so the
+command lists them:
+
+```
+⇂ Line 7 has {{#if vip}}, which is not supported
+```
+
+They have an `@` in front in the email, or `&#123;` for their first brace in the attributes of a component. Replace them
+with [Blade](writing-emails.md), such as `@if($vip)`. Inside a loop, the names of its items need changing as well, as
+the command can't tell them from other variables. The names `app`, `component`, `message` and `this`, and those that
+start with `_`, are taken by PHP or Laravel, so rename these to something else.
+
+When the service that sends the emails fills in a placeholder itself, write it as `@{{ first_name }}` in the email.
+
+Nothing else in the file runs either. PHP tags, and words that Blade knows as a directive, such as `@if`, reach readers
+as text. Their first character is written as an echo, such as `{!! '@' !!}if`.
+
+An MJML file that already has more Blade in it than variables needs no converting. Rename it to `.blade.php` and put it
+with your views.
+
 ## Options
 
 | Option     | Description                                                       |
@@ -79,7 +127,8 @@ use the ones with `x-`. A few things are written differently, so the email stays
 
 - HTML comments stay, except those with components in them. These become Blade comments, and readers no longer get them.
 - Attributes without a value, such as `inline`, become `inline=""`.
-- MJML tags in the text of a component get `@verbatim` around them, as MJML doesn't render those either.
+- MJML tags in the text of a component get `@verbatim` around them, as MJML doesn't render those either. With variables
+  in the same text, their first character is written as an echo instead.
 
 ## Mistakes
 
@@ -97,6 +146,5 @@ error code.
 
 ## What to do by hand
 
-- Placeholders of another template language stay as they are. Blade runs anything between `{{ }}` as PHP, so replace
-  them before rendering the email, and only convert files you trust.
-- Components that aren't MJML's own stay too, and need a Blade component with the same name.
+- Loops, conditions and filters of another template language [stay as text](#placeholders).
+- Components that aren't MJML's own stay, and need a Blade component with the same name.
