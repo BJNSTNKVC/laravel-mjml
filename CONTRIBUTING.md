@@ -88,6 +88,7 @@ The folder of a class in `src` tells what kind of class it is:
 |--------------|----------------------------------------------------------------------------------------|
 | `Components` | The components, each in a [folder of its own](#components).                            |
 | `Concerns`   | Traits that components share.                                                          |
+| `Converter`  | Everything that reads MJML files to turn them into Blade emails.                       |
 | `Css`        | Everything that reads CSS, finds elements by selector and changes them.                |
 | `Enums`      | Enums used all over the package.                                                       |
 | `Exceptions` | Exceptions the package throws.                                                         |
@@ -98,7 +99,7 @@ The folder of a class in `src` tells what kind of class it is:
 
 Enums that belong to one part of the package go in an `Enums` folder in there, such as `Css/Selectors/Enums` and
 `Validation/Enums`. Outside of components, tests go in the same folder as the class, under `tests/Unit` or
-`tests/Feature`.
+`tests/Feature`. Scripts for development go in `tests/Scripts`, and follow the same code style as the PHP code.
 
 ## Methods
 
@@ -394,6 +395,36 @@ To fill them in, the component is created again with `resolve()`. Do the same in
 it is a parameter of the constructor. Which components go where is in `Bjnstnkvc\Mjml\Validation\Nesting`, which already
 lists every component of MJML.
 
+## Reading MJML files
+
+`Bjnstnkvc\Mjml\Converter\Parser::parse()` reads the contents of an MJML file without Node.js or an XML parser, as
+these files are rarely valid XML. It returns a `Document`, on which `email()` gives the `<mjml>` element. `$nodes` has
+everything outside of it too, which is what a partial without `<mjml>` consists of. A file is made of these nodes, in
+`Converter/Nodes`, which all know the `$line` they start on:
+
+| Class     | Description                                                                              |
+|-----------|------------------------------------------------------------------------------------------|
+| `Element` | Tag with `$attributes`, and either `$children` or, in tags like `<mj-text>`, `$html`.    |
+| `Text`    | Text directly inside a tag that takes components.                                        |
+| `Comment` | HTML comment outside of any `$html`.                                                     |
+
+Attributes, texts and HTML are kept as written, entities and placeholders included. Tags are read as MJML reads them.
+
+MJML hardly says anything about broken markup, not even in strict mode, and leaves out what it can't make sense of. The
+parser reports such mistakes, and throws when it would have to leave out part of the email:
+
+| Mistake                                                | MJML                    | Package                    |
+|--------------------------------------------------------|-------------------------|----------------------------|
+| Text without a closing tag, or with one in other case  | Leaves out its contents | Keeps them, and reports it |
+| Component that is never closed                         | Reads on                | Reads on, and reports it   |
+| Closing tag without an opening one                     | Skips it                | Skips it, and reports it   |
+| Quote in the name of an attribute                      | Unknown attribute       | Keeps it, and reports it   |
+| Tag that never ends, mostly because a quote is missing | Leaves out the rest     | Throws `InvalidMjml`       |
+| File without `<mjml>`, or with tags outside of it      | Throws, mostly          | `email()` throws too       |
+
+The reported ones are in `$problems` of the `Document`, as the `Problem` objects validation uses, with their line. HTML
+inside tags like `<mj-text>` isn't checked, as MJML doesn't change that either.
+
 ## Comparing with MJML
 
 Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with
@@ -421,6 +452,9 @@ Commit them along with the fixture, and never edit them by hand.
 
 Fixtures named `.invalid.mjml` hold markup MJML complains about. They get a `.txt` file with its warnings instead, which
 the tests of the validator compare with the package's own.
+
+Fixtures named `.parsed.mjml` are only read, not rendered. They get a `.json` file with the tags MJML finds in them,
+which the tests of the [converter](#reading-mjml-files) compare with the package's own.
 
 To move to a newer MJML, install it, generate the files again and review what changed with `git diff`:
 

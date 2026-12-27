@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bjnstnkvc\Mjml\Converter;
+
+use Bjnstnkvc\Mjml\Converter\Nodes\Element;
+use Bjnstnkvc\Mjml\Converter\Nodes\Node;
+use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
+use Bjnstnkvc\Mjml\Validation\Problem;
+use Illuminate\Support\Collection;
+
+readonly class Document
+{
+    /**
+     * Create a new document instance.
+     *
+     * @param  list<Node>  $nodes  Nodes that are in no other one.
+     * @param  array<int, Problem>  $problems  Mistakes the file can be read with.
+     */
+    public function __construct(
+        public array $nodes,
+        public array $problems = [],
+    ) {
+        //
+    }
+
+    /**
+     * Element that holds the whole email.
+     */
+    public function email(): Element
+    {
+        $elements = Collection::make($this->nodes)->whereInstanceOf(Element::class);
+        $email = $elements->first();
+
+        if ($email?->tag !== 'mjml' || $elements->count() > 1) {
+            throw InvalidMjml::withoutEmail();
+        }
+
+        return $email;
+    }
+}

@@ -12,6 +12,15 @@ use PHPUnit\Framework\TestCase;
 class HtmlTest extends TestCase
 {
     #[Test]
+    public function it_knows_which_tags_never_have_contents(): void
+    {
+        $this->assertTrue(Html::isVoid('br'));
+        $this->assertTrue(Html::isVoid('img'));
+        $this->assertFalse(Html::isVoid('p'));
+        $this->assertFalse(Html::isVoid('mj-image'));
+    }
+
+    #[Test]
     #[DataProvider('text')]
     #[DataProvider('tags')]
     #[DataProvider('inlineStyles')]

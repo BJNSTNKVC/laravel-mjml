@@ -37,6 +37,22 @@ class Html
     private const string VALUES = '\'[^\']*\'|&quot;.*?&quot;|&\#0?39;.*?&\#0?39;|&[^;\s]+;|\([^)]*\)';
 
     /**
+     * Tags that never have contents.
+     */
+    private const array VOID = [
+        'area', 'base', 'basefont', 'br', 'col', 'command', 'embed', 'frame', 'hr', 'img', 'input', 'isindex', 'keygen',
+        'link', 'meta', 'param', 'source', 'track', 'wbr',
+    ];
+
+    /**
+     * Whether a tag never has contents.
+     */
+    public static function isVoid(string $tag): bool
+    {
+        return in_array($tag, self::VOID, true);
+    }
+
+    /**
      * Remove the spaces from an email that readers never see.
      */
     public static function minify(string $html): string

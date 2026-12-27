@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Written by hand -->
+<!DOCTYPE mjml>
+<mjml lang="en" owa=desktop>
+  <mj-head>
+    <mj-title>Freddie &amp; friends</mj-title>
+    <mj-preview>Lorem ipsum &ndash; dolor&nbsp;sit</mj-preview>
+    <mj-attributes>
+      <mj-all font-family='"Open Sans", Arial' />
+      <mj-text padding = "0" />
+      <mj-class name="blue" color="#00f" color="#f00"/>
+    </mj-attributes>
+    <mj-style inline>
+      td > a { color: blue; }
+      /* No </style> or <mj-text> in here */
+    </mj-style>
+    <mj-html-attributes>
+      <mj-selector path=".header > td">
+        <mj-html-attribute name="data-id">42</mj-html-attribute>
+      </mj-selector>
+    </mj-html-attributes>
+    <mj-raw>
+      <!--[if mso]><style>td { padding: 0 }</style><![endif]-->
+      <!--[if !mso]><!--><meta name="color-scheme" content="light"><!--<![endif]-->
+    </mj-raw>
+  </mj-head>
+  <mj-body>
+    <!-- A comment with <mj-text>, "quotes" and -- dashes -->
+    <mj-Section
+      background-color="#fff"
+      css-class='header wide'
+      full-width
+    >
+      <mj-column>
+        <mj-image src="https://example.com/?a=1&b=2&amp;c=3" alt="1 > 0 < 2" />
+        <mj-image src=https://example.com/image.png></mj-image>
+        <mj-spacer/><mj-divider / >
+        <mj-text>
+          <p>Hello John,<br>5 < 6 & 7 &gt; 6
+          <p>Unclosed <b>and <i>crossed</b></i> &copy; ünïcödé
+          <a href="https://example.com?q=</mj-text>">Link</a>
+        </mj-text >
+        <mj-text></mj-text>
+        <mj-text />
+        <mj-raw>{{#if a < b}}<tr><td>{% if a > b %}</mj-raw>
+        <mj-raw><script>if (a < b) { write("</mj-raw>"); }</script></mj-raw>
+        <mj-table><tr><td>1<td>2</table></mj-table>
+        <mj-button href="{{ url }}">Text with <mj-raw>another</mj-raw> in it</mj-button>
+        <mj-chart type="bar"><mj-bar value="1" /></mj-chart>
+      </mj-column>
+    </mj-section>
+    </mj-wrapper>
+    <mj-section>
+      <mj-column>
+        <mj-text>Unclosed section and column</mj-text>
+  </mj-body>
+</mjml>
+<!-- The end -->

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Css;
 
 use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
+use Bjnstnkvc\Mjml\Helpers\Html;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -28,14 +29,6 @@ class Document
             | <
         ~isx
         REGEX;
-
-    /**
-     * Tags that never have contents.
-     */
-    private const array VOID = [
-        'area', 'base', 'basefont', 'br', 'col', 'command', 'embed', 'frame', 'hr', 'img', 'input', 'isindex', 'keygen',
-        'link', 'meta', 'param', 'source', 'track', 'wbr',
-    ];
 
     /**
      * Tags that end the paragraph before them.
@@ -193,7 +186,7 @@ class Document
         $this->parts[] = $element;
         $this->nodes[] = $node;
 
-        return in_array($name, self::VOID, true) ? $current : $node;
+        return Html::isVoid($name) ? $current : $node;
     }
 
     /**

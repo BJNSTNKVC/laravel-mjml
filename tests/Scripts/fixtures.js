@@ -1,0 +1,126 @@
+import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import mjml2html from 'mjml';
+import { components } from 'mjml-core';
+import parse from 'mjml-parser-xml';
+
+/**
+ * Pattern of the paths of all fixtures.
+ */
+const FIXTURES = '{src,tests}/**/Fixtures/**/*.mjml';
+
+/**
+ * Write what MJML makes of a fixture next to it.
+ *
+ * @param {string} fixture Path of the fixture.
+ */
+async function generate(fixture) {
+    const mjml = readFileSync(fixture, 'utf8');
+
+    if (fixture.endsWith('.invalid.mjml')) {
+        return write(fixture, 'txt', await warnings(mjml));
+    }
+
+    if (fixture.endsWith('.parsed.mjml')) {
+        return write(fixture, 'json', tree(mjml));
+    }
+
+    return write(fixture, 'html', await email(mjml));
+}
+
+/**
+ * Write a file with the name of a fixture.
+ *
+ * @param {string} fixture Path of the fixture.
+ * @param {string} extension Extension of the file.
+ * @param {string} contents Contents of the file.
+ */
+function write(fixture, extension, contents) {
+    const path = fixture.replace(/mjml$/, extension);
+
+    writeFileSync(path, contents);
+}
+
+/**
+ * Render an email.
+ *
+ * @param {string} mjml Contents of the fixture.
+ * @returns {Promise<string>}
+ */
+async function email(mjml) {
+    randomize();
+
+    const { html } = await mjml2html(mjml, { validationLevel: 'strict' });
+
+    return html;
+}
+
+/**
+ * Make random numbers the same on every run.
+ */
+function randomize() {
+    let seed = 1;
+
+    // MJML gives every navbar and carousel a random ID, which would change their
+    // files each time this script runs. We will replace the random numbers by a
+    // fixed series instead, so only real changes to the output ever show up.
+    Math.random = () => {
+        seed = (seed * 16807) % 2147483647;
+
+        return seed / 2147483647;
+    };
+}
+
+/**
+ * List the warnings about an email, one per line.
+ *
+ * @param {string} mjml Contents of the fixture.
+ * @returns {Promise<string>}
+ */
+async function warnings(mjml) {
+    const { errors } = await mjml2html(mjml);
+
+    return errors
+        .map(({ line, tagName, message }) => `Line ${line} (${tagName}) — ${message}\n`)
+        .join('');
+}
+
+/**
+ * Describe the tags of an email as JSON.
+ *
+ * @param {string} mjml Contents of the fixture.
+ * @returns {string}
+ */
+function tree(mjml) {
+    const root = parse(mjml, { components, convertBooleans: false });
+    const json = JSON.stringify(describe(root), null, 4);
+
+    return `${json}\n`;
+}
+
+/**
+ * Describe a tag and those inside it.
+ *
+ * @param {object} tag Tag as MJML describes it.
+ * @returns {object}
+ */
+function describe({ tagName, line, attributes, content = '', children = [] }) {
+    return {
+        tag: tagName,
+        line,
+        attributes,
+        content,
+        children: children.map((child) => describe(child)),
+    };
+}
+
+for (const fixture of globSync(FIXTURES).sort()) {
+    try {
+        await generate(fixture);
+
+        console.log(fixture);
+    } catch (error) {
+        console.error(`${fixture}: ${error.message}`);
+
+        process.exitCode = 1;
+    }
+}
