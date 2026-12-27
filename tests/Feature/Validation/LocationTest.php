@@ -95,6 +95,25 @@ class LocationTest extends TestCase
         $this->assertSame('', (new Location('', 0))->toString('mj-text'));
     }
 
+    #[Test]
+    public function it_knows_the_line_in_a_file_that_is_not_a_view(): void
+    {
+        $this->app?->setBasePath($this->folder);
+
+        $location = Location::inFile("{$this->folder}/partials/footer.mjml", 4);
+
+        $this->assertSame('Line 4 of partials/footer.mjml', $location->toString('mj-text'));
+        $this->assertSame('', Location::inFile('', 4)->toString('mj-text'));
+    }
+
+    #[Test]
+    public function it_finds_the_view_that_was_compiled(): void
+    {
+        $this->assertSame("{$this->folder}/email.blade.php", $this->location('', '')->view());
+        $this->assertSame('footer.mjml', Location::inFile('footer.mjml', 1)->view());
+        $this->assertNull((new Location(__FILE__, 1))->view());
+    }
+
     /**
      * Views with their second text on the third line.
      *
