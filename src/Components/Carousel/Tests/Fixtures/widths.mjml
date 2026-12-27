@@ -1,0 +1,23 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column width="33.33%">
+                <mj-carousel padding="0 10px">
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                    <mj-carousel-image src="https://example.com/two.jpg" />
+                </mj-carousel>
+            </mj-column>
+            <mj-column border="1px solid #cccccc" padding="10px" width="66.67%">
+                <mj-carousel>
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                </mj-carousel>
+            </mj-column>
+        </mj-section>
+        <mj-hero background-color="#1d3557" padding="20px">
+            <mj-carousel>
+                <mj-carousel-image src="https://example.com/one.jpg" />
+                <mj-carousel-image src="https://example.com/two.jpg" />
+            </mj-carousel>
+        </mj-hero>
+    </mj-body>
+</mjml>

@@ -1,0 +1,13 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-carousel>
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                    <mj-carousel-image src="https://example.com/two.jpg" />
+                    <mj-carousel-image src="https://example.com/three.jpg" />
+                </mj-carousel>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

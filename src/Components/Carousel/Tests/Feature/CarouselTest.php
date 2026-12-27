@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Components\Carousel\Tests\Feature;
 
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,16 @@ use PHPUnit\Framework\Attributes\Test;
 
 class CarouselTest extends TestCase
 {
+    use ComparesWithMjml;
+
+    /**
+     * Addresses of MJML's icons, with those of the package.
+     */
+    private const array ICONS = [
+        'https://i.imgur.com/xTh3hln.png' => 'http://localhost/vendor/mjml/carousel/previous.png',
+        'https://i.imgur.com/os7o9kz.png' => 'http://localhost/vendor/mjml/carousel/next.png',
+    ];
+
     #[Test]
     public function it_gives_each_image_a_radio_button(): void
     {
@@ -138,6 +149,19 @@ class CarouselTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $fixture): void
+    {
+        $path = __DIR__."/../Fixtures/{$fixture}";
+        $official = (string) file_get_contents("{$path}.html");
+
+        $this->assertSameMarkup(
+            strtr($official, self::ICONS),
+            $this->html((string) file_get_contents("{$path}.mjml")),
+        );
+    }
+
+    #[Test]
     #[DataProvider('others')]
     public function it_leaves_out_everything_but_images(string $contents): void
     {
@@ -242,6 +266,25 @@ class CarouselTest extends TestCase
             'icon width' => ['icon-width'],
             'hover color' => ['tb-hover-border-color'],
             'selected color' => ['tb-selected-border-color'],
+        ];
+    }
+
+    /**
+     * Fixtures compared with the output of MJML.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'no attributes' => ['defaults'],
+            'every attribute' => ['attributes'],
+            'thumbnails, and sizes in percent' => ['thumbnails'],
+            'one image, none and many' => ['amounts'],
+            'columns, a border and a hero' => ['widths'],
+            'attributes set in the head and passed on' => ['inherited'],
+            'empty attributes' => ['empty'],
+            'text, tags and entities' => ['contents'],
         ];
     }
 

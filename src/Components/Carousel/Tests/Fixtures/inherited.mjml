@@ -1,0 +1,27 @@
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all border-radius="8px" container-background-color="#eeeeee" padding="5px" />
+            <mj-carousel icon-width="20px" tb-border="1px solid #cccccc" tb-hover-border-color="#abc" />
+            <mj-carousel-image alt="A photo" tb-border-radius="3px" />
+            <mj-class name="round" border-radius="50%" css-class="round" />
+            <mj-class name="dark" css-class="dark" tb-selected-border-color="#1d3557" thumbnails="supported">
+                <mj-carousel-image href="https://example.com" />
+            </mj-class>
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-carousel>
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                    <mj-carousel-image mj-class="round" src="https://example.com/two.jpg" />
+                </mj-carousel>
+                <mj-carousel mj-class="dark" border-radius="1px">
+                    <mj-carousel-image src="https://example.com/one.jpg" />
+                    <mj-carousel-image src="https://example.com/two.jpg" tb-border="4px solid #000000" />
+                </mj-carousel>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>

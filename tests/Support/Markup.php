@@ -173,7 +173,7 @@ class Markup
      */
     private static function css(string $css): string
     {
-        $css = (string) preg_replace(['~\s*([{};,>\~])\s*~', '~:\s+~', '~;+}~', '~\s+!~'], ['$1', ':', '}', '!'], self::collapse($css));
+        $css = (string) preg_replace(['~\s*([{};,>+\~])\s*~', '~:\s+~', '~;+}~', '~\s+!~'], ['$1', ':', '}', '!'], self::collapse($css));
 
         return trim(str_replace(['{', '}'], ["{\n", "\n}\n"], $css));
     }

@@ -1,0 +1,12 @@
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-carousel border-radius="" css-class="" left-icon="" right-icon="" tb-border="" tb-border-radius="">
+                    <mj-carousel-image />
+                    <mj-carousel-image alt="" border-radius="" css-class="" href="" rel="" src="" target="" tb-border="" tb-border-radius="" thumbnails-src="" title="" />
+                </mj-carousel>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
