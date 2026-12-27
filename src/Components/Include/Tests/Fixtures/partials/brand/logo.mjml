@@ -1,0 +1,2 @@
+<mj-image src="https://example.com/logo.png" alt="Freddie" width="100px" />
+<mj-include path="../inline.css" type="css" css-inline="inline" />

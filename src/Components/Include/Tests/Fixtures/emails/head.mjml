@@ -1,0 +1,21 @@
+<mjml>
+  <mj-head>
+    <mj-include path="../partials/styles.css" type="css" />
+    <mj-attributes>
+      <mj-include path="partials/defaults.mjml" />
+      <mj-text color="#111111" />
+    </mj-attributes>
+    <mj-include path="../partials/banner.html" type="html" />
+    <mj-include path="../partials/settings.mjml" />
+    <mj-title>Welcome</mj-title>
+    <mj-style>.header { border-radius: 8px; }</mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-include path="../partials/header.mjml" />
+    <mj-section>
+      <mj-column>
+        <mj-text>Hello John</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

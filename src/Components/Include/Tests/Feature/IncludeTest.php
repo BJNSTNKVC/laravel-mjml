@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Components\Include\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Components\Spacer\View\Components\Spacer;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMarkup;
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\Validation\Validator;
 use Bjnstnkvc\Mjml\View\Placeholders;
@@ -23,6 +24,13 @@ use PHPUnit\Framework\Attributes\Test;
 
 class IncludeTest extends TestCase
 {
+    use ComparesWithMjml;
+
+    /**
+     * Folder with the emails and the files they include.
+     */
+    private const string FIXTURES = __DIR__.'/../Fixtures';
+
     /**
      * Folder with the views and the files they include.
      */
@@ -202,6 +210,17 @@ class IncludeTest extends TestCase
         Validator::sent($this->render([]), App::make(Placeholders::class));
     }
 
+    #[Test]
+    #[DataProvider('fixtures')]
+    public function it_matches_the_official_output(string $name): void
+    {
+        View::addExtension('mjml', 'blade');
+
+        $email = View::file(self::FIXTURES."/emails/{$name}.mjml")->render();
+
+        $this->assertSameMarkup(File::get(self::FIXTURES."/emails/{$name}.html"), $email);
+    }
+
     /**
      * Paths as written, and the files they are for.
      *
@@ -248,6 +267,20 @@ class IncludeTest extends TestCase
                 ['styles.css' => "\xE9"],
                 '{folder}/styles.css: The file is not saved as UTF-8.',
             ],
+        ];
+    }
+
+    /**
+     * Names of the emails.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function fixtures(): array
+    {
+        return [
+            'files of every type' => ['several'],
+            'files in the head' => ['head'],
+            'text that looks like blade' => ['text'],
         ];
     }
 

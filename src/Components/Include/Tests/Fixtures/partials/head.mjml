@@ -1,0 +1,5 @@
+<mj-head>
+  <mj-title>Your order</mj-title>
+  <mj-include path="./attributes.mjml" />
+  <mj-style>.items { color: #333333; }</mj-style>
+</mj-head>

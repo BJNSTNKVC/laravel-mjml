@@ -1,4 +1,5 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import mjml2html from 'mjml';
 import { components } from 'mjml-core';
 import parse from 'mjml-parser-xml';
@@ -7,6 +8,11 @@ import parse from 'mjml-parser-xml';
  * Pattern of the paths of all fixtures.
  */
 const FIXTURES = '{src,tests}/**/Fixtures/**/*.mjml';
+
+/**
+ * Pattern of the paths of files that are only included.
+ */
+const PARTIALS = '**/Fixtures/**/partials/**';
 
 /**
  * Write what MJML makes of a fixture next to it.
@@ -24,7 +30,7 @@ async function generate(fixture) {
         return write(fixture, 'json', tree(mjml));
     }
 
-    return write(fixture, 'html', await email(mjml));
+    return write(fixture, 'html', await email(mjml, fixture));
 }
 
 /**
@@ -44,12 +50,18 @@ function write(fixture, extension, contents) {
  * Render an email.
  *
  * @param {string} mjml Contents of the fixture.
+ * @param {string} fixture Path of the fixture.
  * @returns {Promise<string>}
  */
-async function email(mjml) {
+async function email(mjml, fixture) {
     randomize();
 
-    const { html } = await mjml2html(mjml, { validationLevel: 'strict' });
+    const { html } = await mjml2html(mjml, {
+        validationLevel: 'strict',
+        filePath: fixture,
+        ignoreIncludes: false,
+        includePath: resolve(dirname(fixture), '..'),
+    });
 
     return html;
 }
@@ -113,7 +125,7 @@ function describe({ tagName, line, attributes, content = '', children = [] }) {
     };
 }
 
-for (const fixture of globSync(FIXTURES).sort()) {
+for (const fixture of globSync(FIXTURES, { exclude: [PARTIALS] }).sort()) {
     try {
         await generate(fixture);
 
