@@ -109,7 +109,7 @@ class Button extends BodyComponent
 
         $width = Size::parse($this->width);
 
-        if (! $width->isKnown() || $width->unit->isPercent()) {
+        if ($width->isUnknown() || $width->unit->isPercent()) {
             return null;
         }
 

@@ -1,4 +1,3 @@
-@use('Bjnstnkvc\Mjml\View\BodyComponent')
 @php($padded = isset($padding) || isset($paddingBottom) || isset($paddingLeft) || isset($paddingRight) || isset($paddingTop))
 @php($table = [
     'background-color' => $backgroundColor,
@@ -70,7 +69,7 @@
     >
         <tbody>
             @foreach($slot->parts() as $part)
-                @if(! $part instanceof BodyComponent || $part->isRaw())
+                @if($slot->leavesAsIs($part))
                     {{ $part }}
                 @else
                     <tr>

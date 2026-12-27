@@ -24,7 +24,7 @@ class Tags
      */
     public static function prefix(string $blade): string
     {
-        if (! Config::boolean('mjml.tags')) {
+        if (self::disabled()) {
             return $blade;
         }
 
@@ -32,5 +32,13 @@ class Tags
         // of it has rendered. The placeholders in there are not components, so we
         // will leave them out, or Blade would look for a class to go with them.
         return Str::replaceMatches('~(?:'.self::SKIPPED.')(*SKIP)(*FAIL)|'.self::TAG.'~s', '<$1x-', $blade) ?? $blade;
+    }
+
+    /**
+     * Whether views can't use MJML's own tags.
+     */
+    public static function disabled(): bool
+    {
+        return ! Config::boolean('mjml.tags');
     }
 }

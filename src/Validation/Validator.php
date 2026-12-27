@@ -69,7 +69,7 @@ class Validator
         ];
 
         foreach ($children as $child) {
-            if (! Nesting::allows($tag, $child->componentName)) {
+            if (Nesting::forbids($tag, $child->componentName)) {
                 $problems[] = self::misplaced($child, $tag);
             }
         }
@@ -93,7 +93,7 @@ class Validator
         // The components for all tags and for classes take the attributes of every
         // other component, so theirs can't be checked. Neither can we tell what
         // a component that is not part of MJML does with the ones it is given.
-        if ($attributes === [] || ! Nesting::knows($component->componentName)) {
+        if ($attributes === [] || Nesting::lacks($component->componentName)) {
             return [];
         }
 
@@ -112,7 +112,7 @@ class Validator
      */
     private static function unknownElements(Component $component): array
     {
-        if (! Nesting::takesOnlyComponents($component->componentName)) {
+        if (Nesting::takesHtml($component->componentName)) {
             return [];
         }
 

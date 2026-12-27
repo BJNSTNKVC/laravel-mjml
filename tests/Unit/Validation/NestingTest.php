@@ -22,10 +22,19 @@ class NestingTest extends TestCase
     }
 
     #[Test]
+    public function it_lacks_the_tags_mjml_has_no_rules_for(): void
+    {
+        $this->assertTrue(Nesting::lacks('mj-all'));
+        $this->assertTrue(Nesting::lacks('mj-panel'));
+        $this->assertFalse(Nesting::lacks('mj-text'));
+    }
+
+    #[Test]
     #[DataProvider('pairs')]
     public function it_tells_where_a_tag_may_go(string $parent, string $child, bool $allowed): void
     {
         $this->assertSame($allowed, Nesting::allows($parent, $child));
+        $this->assertSame(! $allowed, Nesting::forbids($parent, $child));
     }
 
     #[Test]
@@ -41,6 +50,14 @@ class NestingTest extends TestCase
         $this->assertTrue(Nesting::takesOnlyComponents('mj-section'));
         $this->assertFalse(Nesting::takesOnlyComponents('mj-text'));
         $this->assertFalse(Nesting::takesOnlyComponents('mj-panel'));
+    }
+
+    #[Test]
+    public function it_tells_which_tags_take_html(): void
+    {
+        $this->assertTrue(Nesting::takesHtml('mj-text'));
+        $this->assertTrue(Nesting::takesHtml('mj-panel'));
+        $this->assertFalse(Nesting::takesHtml('mj-section'));
     }
 
     /**

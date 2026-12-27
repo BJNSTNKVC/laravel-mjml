@@ -1,4 +1,5 @@
 @php($wide = $fullWidth === 'full-width')
+@php($boxed = ! $wide)
 @php($rounded = filled($borderRadius))
 @php($innerBackground = $wide ? [] : $background)
 
@@ -35,10 +36,10 @@
     >
         <tr>
             <td style="line-height: 0px; font-size: 0px; mso-line-height-rule: exactly;">
-                @includeWhen(! $wide && isset($backgroundUrl), 'mjml::section-background')
+                @includeWhen($boxed && isset($backgroundUrl), 'mjml::section-background')
 <![endif]-->
 <div
-    @if(! $wide && isset($cssClass)) class="{{ $cssClass }}" @endif
+    @if($boxed && isset($cssClass)) class="{{ $cssClass }}" @endif
     style="{{ $styles([
         ...$innerBackground,
         'margin' => '0px auto',
@@ -53,7 +54,7 @@
     @endisset
     <table
         align="center"
-        @if(! $wide && isset($backgroundUrl)) background="{{ $backgroundUrl }}" @endif
+        @if($boxed && isset($backgroundUrl)) background="{{ $backgroundUrl }}" @endif
         border="0"
         cellpadding="0"
         cellspacing="0"
@@ -100,7 +101,7 @@
     @endisset
 </div>
 <!--[if mso | IE]>
-                @if(! $wide && isset($backgroundUrl))
+                @if($boxed && isset($backgroundUrl))
                     </v:textbox>
                     </v:rect>
                 @endif

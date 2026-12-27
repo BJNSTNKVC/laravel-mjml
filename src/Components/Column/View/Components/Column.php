@@ -148,7 +148,7 @@ class Column extends BodyComponent
 
         $gutter = $this->gutter();
 
-        if ($gutter instanceof Gutter && ! $this->isGrouped()) {
+        if ($gutter instanceof Gutter && $this->stacksOnPhones()) {
             $padding = $gutter->padding($size->unit)->toString();
 
             $queries[$gutter->class($size->unit)] = "{ padding: {$padding} !important; }";
@@ -194,7 +194,7 @@ class Column extends BodyComponent
      */
     private function phoneWidth(): string
     {
-        if (! $this->isGrouped()) {
+        if ($this->stacksOnPhones()) {
             return '100%';
         }
 
@@ -251,5 +251,13 @@ class Column extends BodyComponent
     private function isGrouped(): bool
     {
         return $this->parent instanceof Group;
+    }
+
+    /**
+     * Whether the column goes below its neighbours on phones.
+     */
+    private function stacksOnPhones(): bool
+    {
+        return ! $this->isGrouped();
     }
 }

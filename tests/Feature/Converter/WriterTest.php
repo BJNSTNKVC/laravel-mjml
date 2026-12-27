@@ -143,6 +143,7 @@ class WriterTest extends TestCase
     public function it_knows_which_attributes_blade_can_read(string $name, bool $isAccepted): void
     {
         $this->assertSame($isAccepted, Writer::accepts($name));
+        $this->assertSame(! $isAccepted, Writer::rejects($name));
     }
 
     /**

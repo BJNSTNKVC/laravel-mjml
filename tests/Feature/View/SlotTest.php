@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Feature\View;
 
+use Bjnstnkvc\Mjml\Components\Raw\View\Components\Raw;
+use Bjnstnkvc\Mjml\Components\Title\View\Components\Title;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components\Image;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\View\Slot;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -32,6 +35,17 @@ class SlotTest extends TestCase
 
         $this->assertSame('<b>One</b>', $text->toHtml());
         $this->assertSame($image, $component);
+    }
+
+    #[Test]
+    public function it_leaves_everything_but_components_of_the_body_as_it_is(): void
+    {
+        $slot = new Slot('', []);
+
+        $this->assertTrue($slot->leavesAsIs(new HtmlString('<!-- One -->')));
+        $this->assertTrue($slot->leavesAsIs(new Title));
+        $this->assertTrue($slot->leavesAsIs(new Raw));
+        $this->assertFalse($slot->leavesAsIs(new Image));
     }
 
     #[Test]

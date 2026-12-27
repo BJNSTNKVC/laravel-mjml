@@ -68,6 +68,14 @@ readonly class Size
     }
 
     /**
+     * Whether the size is in a unit MJML doesn't allow.
+     */
+    public function isUnknown(): bool
+    {
+        return ! $this->isKnown();
+    }
+
+    /**
      * Copy the size with another number.
      */
     public function with(float $value): self

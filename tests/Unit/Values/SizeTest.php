@@ -35,6 +35,7 @@ class SizeTest extends TestCase
     public function it_knows_the_units_of_mjml(string $size, bool $known): void
     {
         $this->assertSame($known, Size::parse($size)->isKnown());
+        $this->assertSame(! $known, Size::parse($size)->isUnknown());
     }
 
     #[Test]

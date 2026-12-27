@@ -156,7 +156,7 @@ class Parser
         foreach (array_keys($attributes) as $name) {
             if (Str::contains((string) $name, ['"', "'"])) {
                 $this->report("Attribute {$name} has a quote in its name, so there is one missing or too many", $tag, $token->line);
-            } elseif (! Writer::accepts((string) $name)) {
+            } elseif (Writer::rejects((string) $name)) {
                 $this->report("Attribute {$name} has a name Blade can't read, so it is left out", $tag, $token->line);
             }
         }
