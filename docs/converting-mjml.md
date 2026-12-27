@@ -132,19 +132,54 @@ use the ones with `x-`. A few things are written differently, so the email stays
 
 ## Mistakes
 
-MJML says little about broken markup. The command shows what it found below the name of the file, with the line in it:
+The command shows what needs a look below the name of each file, with the line in it. It ends with the number of files
+to check, or tells you that there is nothing to fix:
 
 ```
 emails/welcome.mjml ................ resources/views/mail/welcome.blade.php
+⇂ Line 9 (mj-section) — Attribute pading is illegal
 ⇂ Line 12 (mj-text) — mj-text is never closed, so MJML leaves out its contents
+⇂ Line 20 (mj-chart) — mj-chart is not part of MJML, and the app has no Blade component with that name
+
+ WARN  The app has no Blade component yet for mj-chart. Emails with such a tag can't render until you add one or remove the tag.
+
+ WARN  Converted 1 email. Check what is listed below 1 file.
 ```
 
-The email is written all the same, contents included. A file is only left out, and marked as `FAILED`, when part of the
-email would be lost: when a tag never ends, when the file isn't saved as UTF-8, when there is more next to its `<mjml>`,
-or when a file it includes is missing or can't be read. The others are still converted, and the command ends with an
-error code.
+| Found in the file              | In the email                                                             |
+|--------------------------------|--------------------------------------------------------------------------|
+| Attribute MJML doesn't know    | Stays, and does nothing. One with a name Blade can't read is left out.   |
+| Component MJML doesn't know    | Stays, and [needs a component](#components-mjml-doesnt-have) in the app. |
+| Component in the wrong place   | Stays, and may look different than you expect.                           |
+| HTML tag between components    | Stays, but readers never get it. Any components inside it still show.    |
+| Tag that isn't closed          | Is closed, and keeps its contents.                                       |
 
-## What to do by hand
+The email is written all the same. A file is only left out, and marked as `FAILED`, when part of the email would be lost:
+when a tag never ends, when the file isn't saved as UTF-8, when there is more next to its `<mjml>`, or when a file it
+includes is missing or can't be read. The others are still converted, and the command ends with an error code.
 
-- Loops, conditions and filters of another template language [stay as text](#placeholders).
-- Components that aren't MJML's own stay, and need a Blade component with the same name.
+Unknown attributes, misplaced components and HTML tags are also [reported](finding-mistakes.md) whenever the email
+renders, so those still there turn up in the log or in tests.
+
+## Components MJML doesn't have
+
+MJML can be extended with components from others, such as `<mj-chart>`. The package doesn't have those, so an email with
+one throws an error until you do one of these:
+
+- Remove the tag from the email, also from its `<mj-attributes>`.
+- Add a [component of your own](writing-emails.md#components-of-your-own) with the same name, such as
+  `resources/views/components/mj-chart.blade.php`. Put any HTML in it in
+  [`<mj-raw>`](../src/Components/Raw/docs/README.md), as columns only take components:
+
+```blade
+@props(['type'])
+
+<mj-raw>
+    <tr>
+        <td><img src="https://example.com/{{ $type }}.png" alt="" /></td>
+    </tr>
+</mj-raw>
+```
+
+The command doesn't report a component the app already has. Files loaded with `<mj-include>` only find class components
+that are registered with `Blade::component()`, and leave out all others.

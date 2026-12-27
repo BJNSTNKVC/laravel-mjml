@@ -258,16 +258,32 @@ abstract class Component extends BladeComponent implements Htmlable
      */
     public function unknownAttributes(): array
     {
+        /** @var iterable<string, mixed> $attributes */
+        $attributes = $this->attributes->getAttributes();
+
+        $names = Collection::make($attributes)
+            ->reject(fn (mixed $value): bool => $value === null)
+            ->keys()
+            ->all();
+
+        return static::unknown($names);
+    }
+
+    /**
+     * Names that aren't attributes of this component.
+     *
+     * @param  array<int, string>  $names
+     * @return array<int, string>
+     */
+    public static function unknown(array $names): array
+    {
         /** @var list<string> $parameters */
         $parameters = static::extractConstructorParameters();
         $known = [...$parameters, 'cssClass', 'mjClass'];
 
-        /** @var iterable<string, mixed> $attributes */
-        $attributes = $this->attributes->getAttributes();
-
-        return Collection::make($attributes)
-            ->reject(fn (mixed $value, string $name): bool => $value === null || in_array(Str::camel($name), $known, true))
-            ->keys()
+        return Collection::make($names)
+            ->reject(fn (string $name): bool => in_array(Str::camel($name), $known, true))
+            ->values()
             ->all();
     }
 

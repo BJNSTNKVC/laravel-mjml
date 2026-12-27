@@ -10,6 +10,7 @@ use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Source;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
+use Bjnstnkvc\Mjml\Validation\Problem;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -133,6 +134,31 @@ class ConverterTest extends TestCase
     }
 
     #[Test]
+    public function it_lists_all_mistakes_in_the_order_they_are_in_the_file(): void
+    {
+        [$conversion] = $this->convert([
+            'email.mjml' => "<mjml>\n<mj-body colour=\"red\">\n</mj-wrapper>\n<mj-chart />\n<mj-chart /></mj-body></mjml>",
+        ]);
+
+        $this->assertSame(['Line 2', 'Line 3', 'Line 4', 'Line 5'], Arr::pluck($conversion->problems, 'location'));
+        $this->assertSame(['mj-chart'], $conversion->missing);
+        $this->assertTrue($conversion->needsAttention());
+    }
+
+    /**
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('places')]
+    public function it_checks_where_an_included_file_ends_up(string $email, string $file, array $problems): void
+    {
+        $conversions = $this->convert(['email.mjml' => "<mjml><mj-body>{$email}</mj-body></mjml>", 'file.mjml' => $file]);
+
+        $this->assertSame([], $conversions[0]->problems);
+        $this->assertSame($problems, Arr::map($conversions[1]->problems, fn (Problem $problem): string => $problem->toString()));
+    }
+
+    #[Test]
     public function it_finds_the_expressions_in_emails_and_the_files_they_include(): void
     {
         $conversions = $this->convert([
@@ -221,6 +247,30 @@ class ConverterTest extends TestCase
                 ['email.mjml' => '<mjml><mj-include path="a/{{ b }} \'c\'.mjml" /></mjml>', "a/{{ b }} 'c'.mjml" => ''],
                 '<mj-include path="../../a/%7B%7B%20b%20%7D%7D%20%27c%27.mjml" />',
             ],
+        ];
+    }
+
+    /**
+     * Contents of an email, a file it includes and the mistakes in that.
+     *
+     * @return array<string, array{string, string, list<string>}>
+     */
+    public static function places(): array
+    {
+        $include = '<mj-include path="file.mjml" />';
+        $misplaced = 'Line 1 (mj-text) — mj-text cannot be used inside mj-section, only inside: mj-attributes, mj-column, mj-hero';
+
+        return [
+            'right place' => ["<mj-section>{$include}</mj-section>", '<mj-column></mj-column>', []],
+            'wrong place' => ["<mj-section>{$include}</mj-section>", '<mj-text></mj-text>', [$misplaced]],
+            'wrong place in an HTML tag' => ["<mj-raw></mj-raw>{$include}", '<mj-section><p><mj-text></mj-text></p></mj-section>', [
+                "Line 1 (p) — Element p doesn't exist or is not registered",
+                $misplaced,
+            ]],
+            'HTML tag' => [$include, '<p></p>', ["Line 1 (p) — Element p doesn't exist or is not registered"]],
+            'head' => ["<mj-section>{$include}</mj-section>", '<mj-head><mj-title>John</mj-title></mj-head>', []],
+            'whole email' => [$include, '<mjml><mj-body><mj-section></mj-section></mj-body></mjml>', []],
+            'whole email without a body' => [$include, '<mjml><mj-head></mj-head></mjml>', []],
         ];
     }
 

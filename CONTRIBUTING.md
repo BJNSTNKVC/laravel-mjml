@@ -524,6 +524,11 @@ Files that others include stay as they are, and `Source::pathFrom()` leads each 
 folder of the new view. The converter only reads them to report mistakes and what Blade would have to fill in, which
 `Expression` finds.
 
+`Checker` finds what an email would lose without anyone noticing: unknown attributes and components, HTML tags among
+components, and components in the wrong place. It looks at the nodes of the file, so nothing has to render and every
+mistake has its line. Its rules and texts are those of [validation](#validation), in `Validation\Nesting` and
+`Validation\Message`, so the command and the log never disagree. A test compares it with the warnings of MJML itself.
+
 ## Comparing with MJML
 
 Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with

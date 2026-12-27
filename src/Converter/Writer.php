@@ -26,11 +26,6 @@ class Writer
     private const string INDENT = '    ';
 
     /**
-     * Pattern of the tags that are components.
-     */
-    private const string COMPONENT = '~^mj(?:ml$|-)~D';
-
-    /**
      * Pattern of the attribute names Blade can read.
      */
     private const string NAME = '~^[\w.-]+$~D';
@@ -92,7 +87,7 @@ class Writer
      */
     private static function element(Element $element, int $depth): string
     {
-        $isComponent = Str::isMatch(self::COMPONENT, $element->tag);
+        $isComponent = $element->isComponent();
         $name = Escaper::html($element->tag);
         $tag = $isComponent && Tags::disabled() ? "x-{$name}" : $name;
         $margin = Str::repeat(self::INDENT, $depth);
