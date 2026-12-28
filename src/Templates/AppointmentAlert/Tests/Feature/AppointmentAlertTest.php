@@ -16,7 +16,7 @@ class AppointmentAlertTest extends TestCase
     #[Test]
     public function it_matches_the_official_output(): void
     {
-        $template = (new TemplateFinder)->all()['appointment-alert'];
+        $template = (new TemplateFinder)->find('appointment-alert');
 
         $this->assertSameMarkup(
             (string) file_get_contents(__DIR__.'/../Fixtures/appointment-alert.html'),
