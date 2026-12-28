@@ -3,6 +3,14 @@
 The package comes with ready-made emails, so a new one doesn't have to start from an empty file. A command copies one
 into the app, where it is a Blade email like any other, yours to change.
 
+## Templates
+
+Each has a page with its previews, its contents and the images to replace:
+
+| Template                                       | Description                                  |
+|------------------------------------------------|----------------------------------------------|
+| [Basic](../src/Templates/Basic/docs/README.md) | A header, a banner, text and a row of icons. |
+
 ## Copying one
 
 List the templates, each with what it is for:
