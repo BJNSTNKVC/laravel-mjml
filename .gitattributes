@@ -2,6 +2,8 @@
 
 /src/Components/*/Tests export-ignore
 /src/Components/*/docs export-ignore
+/src/Templates/*/Tests export-ignore
+/src/Templates/*/docs export-ignore
 /docs export-ignore
 /CONTRIBUTING.md export-ignore
 /package.json export-ignore

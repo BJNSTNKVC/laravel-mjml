@@ -20,14 +20,18 @@ class Tags
     private const string TAG = '<(/?)(?=mjml[\s/>]|mj-(?!placeholder\b))';
 
     /**
-     * Add the prefix of Blade components to MJML's own tags.
+     * Prefix MJML's own tags when views can use them.
      */
     public static function prefix(string $blade): string
     {
-        if (self::disabled()) {
-            return $blade;
-        }
+        return self::disabled() ? $blade : self::withPrefix($blade);
+    }
 
+    /**
+     * Add the prefix of Blade components to MJML's own tags.
+     */
+    public static function withPrefix(string $blade): string
+    {
         // Blade also compiles what a component returns as a string, once the inside
         // of it has rendered. The placeholders in there are not components, so we
         // will leave them out, or Blade would look for a class to go with them.

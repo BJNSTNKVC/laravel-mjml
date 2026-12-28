@@ -14,11 +14,13 @@
             <directory>tests</directory>
             <directory>src/Components/*/Tests/Unit</directory>
             <directory>src/Components/*/Tests/Feature</directory>
+            <directory>src/Templates/*/Tests/Feature</directory>
             <exclude>tests/Browser</exclude>
         </testsuite>
         <testsuite name="Browser">
             <directory>tests/Browser</directory>
             <directory>src/Components/*/Tests/Browser</directory>
+            <directory>src/Templates/*/Tests/Browser</directory>
         </testsuite>
     </testsuites>
     <source>
@@ -28,6 +30,8 @@
         <exclude>
             <directory>src/Components/*/Tests</directory>
             <directory>src/Components/*/resources</directory>
+            <directory>src/Templates/*/Tests</directory>
+            <directory>src/Templates/*/resources</directory>
         </exclude>
     </source>
     <php>

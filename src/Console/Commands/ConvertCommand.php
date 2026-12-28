@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Console\Commands;
 
+use Bjnstnkvc\Mjml\Console\Concerns\WritesEmails;
 use Bjnstnkvc\Mjml\Console\Enums\Outcome;
 use Bjnstnkvc\Mjml\Converter\Converter;
 use Bjnstnkvc\Mjml\Converter\Values\Conversion;
@@ -16,12 +17,13 @@ use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
 
 class ConvertCommand extends Command
 {
+    use WritesEmails;
+
     /**
      * Name, arguments and options of the command.
      *
@@ -92,7 +94,7 @@ class ConvertCommand extends Command
             $sources = [...$sources, ...$found];
         }
 
-        $folder = $this->folder();
+        $folder = $this->outputPath();
 
         $files->ensureDirectoryExists($folder);
 
@@ -178,7 +180,7 @@ class ConvertCommand extends Command
     private function save(Filesystem $files, Conversion $conversion): Outcome
     {
         $label = $conversion->source->label();
-        $target = "{$this->folder()}/{$conversion->source->name()}.blade.php";
+        $target = $this->outputPath("{$conversion->source->name()}.blade.php");
 
         if ($conversion->blade === null && ! $conversion->failure instanceof InvalidMjml) {
             $this->describe($label, '<fg=gray>LOADED BY EMAILS</>', self::details($conversion));
@@ -214,16 +216,6 @@ class ConvertCommand extends Command
         $this->describe($label, $target, self::details($conversion));
 
         return Outcome::Converted;
-    }
-
-    /**
-     * Folder the emails are written to.
-     */
-    private function folder(): string
-    {
-        $output = $this->option('output');
-
-        return is_string($output) && filled($output) ? Str::rtrim($output, '/\\') : App::viewPath('mail');
     }
 
     /**

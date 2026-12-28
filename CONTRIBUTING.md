@@ -97,14 +97,15 @@ The folder of a class in `src` tells what kind of class it is:
 | `Enums`      | Enums used all over the package.                                                       |
 | `Exceptions` | Exceptions the package throws.                                                         |
 | `Helpers`    | Classes with only static methods, which hold no value.                                 |
+| `Templates`  | The ready-made emails, each in a [folder of its own](#templates).                      |
 | `Validation` | Everything that finds mistakes in an email.                                            |
 | `Values`     | Value objects, which hold a value and return a new one instead of changing it.         |
 | `View`       | The classes components extend, and those that find them, fill them in and render them. |
 
 Enums that belong to one part of the package go in an `Enums` folder in there, such as `Css/Selectors/Enums` and
-`Validation/Enums`, and value objects in a `Values` folder, such as `Converter/Values`. Outside of components, tests go
-in the same folder as the class, under `tests/Unit` or `tests/Feature`. Scripts for development go in `tests/Scripts`,
-and follow the same code style as the PHP code.
+`Validation/Enums`, and value objects in a `Values` folder, such as `Converter/Values`. Outside of components and
+templates, tests go in the same folder as the class, under `tests/Unit` or `tests/Feature`. Scripts for development go
+in `tests/Scripts`, and follow the same code style as the PHP code.
 
 ## Methods
 
@@ -528,6 +529,50 @@ folder of the new view. The converter only reads them to report mistakes and wha
 components, and components in the wrong place. It looks at the nodes of the file, so nothing has to render and every
 mistake has its line. Its rules and texts are those of [validation](#validation), in `Validation\Nesting` and
 `Validation\Message`, so the command and the log never disagree. A test compares it with the warnings of MJML itself.
+
+## Templates
+
+Everything about a ready-made email lives in its own folder in `src/Templates`, named after the template:
+
+```
+src/Templates/BlackFriday
+├── docs
+│   └── images
+│       ├── desktop.png
+│       └── phone.png
+├── resources
+│   ├── images
+│   │   └── logo.png
+│   └── views
+│       └── black-friday.blade.php
+└── Tests
+    ├── Browser
+    └── Feature
+```
+
+Nothing has to be registered by hand. `Bjnstnkvc\Mjml\Console\TemplateFinder` finds the view, whose name is the one
+people pass to `mjml:template`, and the test suites pick up the tests. The view starts with a Blade comment that tells
+what the template is for. Keep it on one line of at most 60 characters, as the command shows it next to the name:
+
+```blade
+{{-- A header, a banner, text and a row of icons. --}}
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-image alt="Logo" src="{{ asset('images/mail/black-friday/logo.png') }}" />
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
+```
+
+The command leaves out that comment and copies the rest as it is. It copies the images to `images/mail` in the public
+folder of the app, in a folder named after the email. Always link to them with `asset()` and the name of the template,
+as above, so the command can put the name of the email there instead.
+
+Templates show made-up brands, neutral text and placeholder images only. Add the preview images of a new one to
+[the guide](docs/templates.md).
 
 ## Comparing with MJML
 
