@@ -23,6 +23,7 @@ Each has a page with its previews, its contents and the images to replace:
 | [Music News](../src/Templates/MusicNews/docs/README.md)               | A longer story in parts, each with a large picture and a text.        |
 | [Newsletter](../src/Templates/Newsletter/docs/README.md)              | A few stories with a picture each, a large image and social networks. |
 | [One Page](../src/Templates/OnePage/docs/README.md)                   | A company on one page, with its features, work and a button.          |
+| [Online Store](../src/Templates/OnlineStore/docs/README.md)           | A store with a menu, a grid of products with prices, and services.    |
 | [Product Carousel](../src/Templates/ProductCarousel/docs/README.md)   | A product to flip through in several colors, an event and a service.  |
 | [Product Launch](../src/Templates/ProductLaunch/docs/README.md)       | A new product in all of its colors and designs, with a few buttons.   |
 | [Reactivation](../src/Templates/Reactivation/docs/README.md)          | A message with a large picture and three offers.                      |
