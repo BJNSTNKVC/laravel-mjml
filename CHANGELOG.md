@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Product Carousel template with a product in several colors to flip through, an event and a free service.
 - An Online Store template with a menu, a grid of products with prices and buttons, featured products and services.
 - A Travel Deals template with trips by kind, each with a large picture, a lower price and a button, and services.
+- An Article Digest template with one lead article and three smaller ones below it, each with a picture and a button.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
