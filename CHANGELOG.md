@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A list of what a conversion couldn't carry over, such as unknown components and attributes, with the line of each.
 - A command that lists ready-made emails and copies one into the app, with its images, under a name of your choice.
 - A Basic template with a header, a banner, text and a row of icons, for almost any announcement.
+- A Newsletter template with a few stories, each next to its picture, a large image and links to social networks.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
