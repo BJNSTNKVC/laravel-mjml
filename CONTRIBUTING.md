@@ -537,9 +537,10 @@ Everything about a ready-made email lives in its own folder in `src/Templates`, 
 ```
 src/Templates/BlackFriday
 ├── docs
-│   └── images
-│       ├── desktop.png
-│       └── phone.png
+│   ├── images
+│   │   ├── desktop.png
+│   │   └── phone.png
+│   └── README.md
 ├── resources
 │   ├── images
 │   │   └── logo.png
@@ -547,7 +548,8 @@ src/Templates/BlackFriday
 │       └── black-friday.blade.php
 └── Tests
     ├── Browser
-    └── Feature
+    ├── Feature
+    └── Fixtures
 ```
 
 Nothing has to be registered by hand. `Bjnstnkvc\Mjml\Console\TemplateFinder` finds the view, whose name is the one
@@ -571,8 +573,17 @@ The command leaves out that comment and copies the rest as it is. It copies the 
 folder of the app, in a folder named after the email. Always link to them with `asset()` and the name of the template,
 as above, so the command can put the name of the email there instead.
 
-Templates show made-up brands, neutral text and placeholder images only. Add the preview images of a new one to
-[the guide](docs/templates.md).
+Templates show made-up brands, neutral text and placeholder images only. Describe a new one in its `docs/README.md`,
+with the preview images, its contents and the sizes of its images, and add it to the list in
+[the guide](docs/templates.md#templates).
+
+`tests/Feature/Integration/TemplatesTest.php` checks every template by itself: its description, the images it links to,
+its size and that it has no mistakes. The tests of a template cover the rest:
+
+- The feature test compares it with what MJML makes of the same email, which goes in `Fixtures` as an `.mjml` file. See
+  [Comparing with MJML](#comparing-with-mjml).
+- The browser test extends `Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase`, which serves the template with its images.
+  It also checks that they all load and that nothing is wider than a phone, which leaves the layout to the test itself.
 
 ## Comparing with MJML
 
