@@ -1,0 +1,144 @@
+<mjml lang="en">
+    <mj-head>
+        <mj-title>Presale starts today</mj-title>
+        <mj-preview>Tickets go on sale at 9 AM. Your password is inside.</mj-preview>
+        <mj-attributes>
+            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-text color="#525252" font-size="14px" line-height="1.5" />
+            <mj-button background-color="#c2410c" color="#ffffff" font-size="16px" font-weight="bold" />
+            <mj-class name="heading" color="#1e3a5f" font-size="20px" font-weight="bold" />
+            <mj-class name="small" font-size="12px" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body background-color="#ffffff">
+        <mj-section padding="10px 0">
+            <mj-group>
+                <mj-column>
+                    <mj-text mj-class="small">Lorem ipsum dolor sit</mj-text>
+                </mj-column>
+                <mj-column>
+                    <mj-text align="right" mj-class="small">
+                        <a href="https://example.com" style="color: #1e3a5f">View online</a>
+                    </mj-text>
+                </mj-column>
+            </mj-group>
+        </mj-section>
+
+        <mj-section padding="0 0 20px">
+            <mj-column vertical-align="middle" width="25%">
+                <mj-image alt="Acme" src="http://localhost/images/mail/ticket-presale/logo.png" width="80px" />
+            </mj-column>
+            <mj-column vertical-align="middle" width="75%">
+                <mj-text mj-class="heading" padding-bottom="0">Consectetur adipiscing elit</mj-text>
+                <mj-text>
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore
+                    et dolore magna aliqua. Ut enim ad minim veniam.
+                </mj-text>
+            </mj-column>
+        </mj-section>
+
+        <mj-section background-color="#fbd38d" padding="10px 0">
+            <mj-column>
+                <mj-text align="center" mj-class="heading">Presale starts today at 9 AM</mj-text>
+            </mj-column>
+        </mj-section>
+
+        <mj-section
+            background-color="#1e3a5f"
+            background-repeat="no-repeat"
+            background-size="cover"
+            background-url="http://localhost/images/mail/ticket-presale/fairground.png"
+            padding="320px 0 20px"
+        >
+            <mj-column>
+                <mj-button href="https://example.com">Buy tickets</mj-button>
+                <mj-text align="center" color="#ffffff" font-size="16px">Password: <strong>ACME01</strong></mj-text>
+            </mj-column>
+        </mj-section>
+
+        <mj-section>
+            <mj-column vertical-align="middle" width="25%">
+                <mj-image
+                    alt="T-shirt"
+                    padding="5px"
+                    src="http://localhost/images/mail/ticket-presale/t-shirt.png"
+                    width="140px"
+                />
+            </mj-column>
+            <mj-column vertical-align="middle" width="25%">
+                <mj-text align="center" padding="10px 5px">Dolor sit amet<br /><strong>$19.99</strong></mj-text>
+                <mj-button font-size="14px" href="https://example.com" padding="0 5px 10px">Buy it</mj-button>
+            </mj-column>
+            <mj-column vertical-align="middle" width="50%">
+                <mj-image
+                    alt="Campsite"
+                    href="https://example.com"
+                    padding="5px"
+                    src="http://localhost/images/mail/ticket-presale/campsite.png"
+                    width="280px"
+                />
+            </mj-column>
+        </mj-section>
+
+        <mj-section padding="10px 0">
+            <mj-column>
+                <mj-button background-color="#1e3a5f" border-radius="0" color="#fbd38d" href="https://example.com">
+                    Our partners
+                </mj-button>
+            </mj-column>
+        </mj-section>
+        <mj-section padding="0 0 20px">
+            <mj-column width="25%">
+                <mj-image alt="Partner" src="http://localhost/images/mail/ticket-presale/partner.png" width="95px" />
+            </mj-column>
+            <mj-column width="25%">
+                <mj-image alt="Partner" src="http://localhost/images/mail/ticket-presale/partner.png" width="95px" />
+            </mj-column>
+            <mj-column width="25%">
+                <mj-image alt="Partner" src="http://localhost/images/mail/ticket-presale/partner.png" width="95px" />
+            </mj-column>
+            <mj-column width="25%">
+                <mj-image alt="Partner" src="http://localhost/images/mail/ticket-presale/partner.png" width="95px" />
+            </mj-column>
+        </mj-section>
+
+        <mj-section background-color="#fafafa">
+            <mj-column>
+                <mj-text align="center" font-weight="bold" padding-bottom="0">Terms and conditions</mj-text>
+                <mj-text align="center">
+                    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+                    pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit
+                    anim id est laborum.
+                </mj-text>
+            </mj-column>
+        </mj-section>
+
+        <mj-section background-color="#fbd38d">
+            <mj-column vertical-align="middle">
+                <mj-text align="center" mj-class="heading" padding-bottom="0">555-0100</mj-text>
+                <mj-text align="center">
+                    <a href="https://example.com" style="color: #1e3a5f">Privacy policy</a>
+                </mj-text>
+            </mj-column>
+            <mj-column vertical-align="middle">
+                <mj-image alt="Acme" src="http://localhost/images/mail/ticket-presale/logo.png" width="60px" />
+            </mj-column>
+            <mj-column vertical-align="middle">
+                <mj-social>
+                    <mj-social-element alt="Facebook" href="https://example.com" name="facebook-noshare" />
+                    <mj-social-element alt="X" href="https://example.com" name="x-noshare" />
+                    <mj-social-element alt="Instagram" href="https://example.com" name="instagram" />
+                </mj-social>
+            </mj-column>
+        </mj-section>
+
+        <mj-section>
+            <mj-column>
+                <mj-text align="center" mj-class="small">
+                    You get this email because you signed up for news from Acme.<br />
+                    Acme, 123 Example Street, Example City
+                </mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
