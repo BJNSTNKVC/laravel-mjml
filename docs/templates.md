@@ -22,6 +22,7 @@ Each has a page with its previews, its contents and the images to replace:
 | [Newsletter](../src/Templates/Newsletter/docs/README.md)              | A few stories with a picture each, a large image and social networks. |
 | [One Page](../src/Templates/OnePage/docs/README.md)                   | A company on one page, with its features, work and a button.          |
 | [Reactivation](../src/Templates/Reactivation/docs/README.md)          | A message with a large picture and three offers.                      |
+| [Real Estate](../src/Templates/RealEstate/docs/README.md)             | Homes for sale with a large picture and a price each, and tips.       |
 | [Referral](../src/Templates/Referral/docs/README.md)                  | A large image, an offer with a code to share and a button.            |
 | [Tech Blog](../src/Templates/TechBlog/docs/README.md)                 | Reviews with a picture and a button each, and a few quick reads.      |
 | [Ticket Presale](../src/Templates/TicketPresale/docs/README.md)       | When a presale starts, where to buy and the password to use.          |

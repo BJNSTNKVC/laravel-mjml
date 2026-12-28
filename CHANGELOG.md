@@ -64,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Music News template that tells a longer story in parts, each with a large picture, and links to social networks.
 - A Company Digest template with a round-up of articles, each with a picture and a summary, signed by its editor.
 - A Tech Blog template with reviews that each have a picture, a topic and a button, above a list of quick reads.
+- A Real Estate template with homes for sale on large pictures, each with its price and a few facts, and some tips.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
