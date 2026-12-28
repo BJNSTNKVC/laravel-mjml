@@ -11,6 +11,7 @@ Each has a page with its previews, its contents and the images to replace:
 |----------------------------------------------------------|-----------------------------------------------------------------------|
 | [Basic](../src/Templates/Basic/docs/README.md)           | A header, a banner, text and a row of icons.                          |
 | [Newsletter](../src/Templates/Newsletter/docs/README.md) | A few stories with a picture each, a large image and social networks. |
+| [Welcome](../src/Templates/Welcome/docs/README.md)       | A wide image above a greeting, text and a button.                     |
 
 ## Copying one
 
