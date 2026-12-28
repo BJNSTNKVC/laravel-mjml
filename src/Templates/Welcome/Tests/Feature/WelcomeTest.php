@@ -16,7 +16,7 @@ class WelcomeTest extends TestCase
     #[Test]
     public function it_matches_the_official_output(): void
     {
-        $template = (new TemplateFinder)->all()['welcome'];
+        $template = (new TemplateFinder)->find('welcome');
         $official = (string) file_get_contents(__DIR__.'/../Fixtures/welcome.html');
 
         $this->assertSameMarkup($official, $this->html($template->email('welcome')));
