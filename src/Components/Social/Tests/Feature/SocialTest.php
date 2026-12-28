@@ -15,11 +15,6 @@ class SocialTest extends TestCase
 {
     use ComparesWithMjml;
 
-    /**
-     * Address MJML loads its icons from.
-     */
-    private const string OFFICIAL_ICONS = 'https://www.mailjet.com/images/theme/v1/icons/ico-social/';
-
     #[Test]
     public function it_puts_the_networks_in_a_row(): void
     {
@@ -86,7 +81,7 @@ class SocialTest extends TestCase
         $official = (string) file_get_contents("{$path}.html");
 
         $this->assertSameMarkup(
-            Str::replace(self::OFFICIAL_ICONS, 'http://localhost/vendor/mjml/social/', $official),
+            $this->withOwnIcons($official),
             $this->html((string) file_get_contents("{$path}.mjml")),
         );
     }

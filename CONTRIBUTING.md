@@ -581,7 +581,8 @@ with the preview images, its contents and the sizes of its images, and add it to
 its size and that it has no mistakes. The tests of a template cover the rest:
 
 - The feature test compares it with what MJML makes of the same email, which goes in `Fixtures` as an `.mjml` file. See
-  [Comparing with MJML](#comparing-with-mjml).
+  [Comparing with MJML](#comparing-with-mjml). For a template with social networks, `withOwnIcons()` first puts the
+  addresses of the package's icons in MJML's output.
 - The browser test extends `Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase`, which serves the template with its images.
   It also checks that they all load and that nothing is wider than a phone, which leaves the layout to the test itself.
 
