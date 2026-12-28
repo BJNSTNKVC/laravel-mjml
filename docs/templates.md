@@ -7,9 +7,10 @@ into the app, where it is a Blade email like any other, yours to change.
 
 Each has a page with its previews, its contents and the images to replace:
 
-| Template                                       | Description                                  |
-|------------------------------------------------|----------------------------------------------|
-| [Basic](../src/Templates/Basic/docs/README.md) | A header, a banner, text and a row of icons. |
+| Template                                                 | Description                                                           |
+|----------------------------------------------------------|-----------------------------------------------------------------------|
+| [Basic](../src/Templates/Basic/docs/README.md)           | A header, a banner, text and a row of icons.                          |
+| [Newsletter](../src/Templates/Newsletter/docs/README.md) | A few stories with a picture each, a large image and social networks. |
 
 ## Copying one
 

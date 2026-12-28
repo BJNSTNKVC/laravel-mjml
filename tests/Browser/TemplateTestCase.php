@@ -35,10 +35,8 @@ abstract class TemplateTestCase extends TestCase
     {
         parent::defineWebRoutes($router);
 
-        $folder = Template::PUBLIC_FOLDER."/{$this->template()}";
-
         foreach ($this->find()->images() as $image) {
-            $router->get("{$folder}/".basename($image), fn (): BinaryFileResponse => new BinaryFileResponse($image));
+            $router->get("{$this->folder()}/".basename($image), fn (): BinaryFileResponse => new BinaryFileResponse($image));
         }
     }
 
@@ -48,8 +46,8 @@ abstract class TemplateTestCase extends TestCase
         $this->browse(function (Browser $browser): void {
             $browser->visit('/');
 
-            /** @var list<string> $loaded */
-            $loaded = $browser->driver->executeAsyncScript(<<<'JS'
+            /** @var array<string, bool> $images */
+            $images = $browser->driver->executeAsyncScript(<<<'JS'
                 const done = arguments[arguments.length - 1];
                 const images = [...document.images].map((image) => image.src);
                 const backgrounds = [...document.querySelectorAll('[background]')].map((element) => element.getAttribute('background'));
@@ -57,15 +55,19 @@ abstract class TemplateTestCase extends TestCase
                 const load = (address) => new Promise((resolve) => {
                     const image = new Image();
 
-                    image.onload = () => resolve(new URL(address).pathname.split('/').pop());
-                    image.onerror = () => resolve(null);
+                    image.onload = () => resolve([new URL(address).pathname, true]);
+                    image.onerror = () => resolve([new URL(address).pathname, false]);
                     image.src = address;
                 });
 
-                Promise.all([...new Set([...images, ...backgrounds])].map(load)).then((names) => done(names.sort()));
+                Promise.all([...new Set([...images, ...backgrounds])].map(load)).then((results) => done(Object.fromEntries(results)));
                 JS);
 
-            $this->assertSame(array_map(basename(...), $this->find()->images()), $loaded);
+            foreach ($this->find()->images() as $image) {
+                $this->assertArrayHasKey("/{$this->folder()}/".basename($image), $images);
+            }
+
+            $this->assertNotContains(false, $images);
         });
     }
 
@@ -80,10 +82,35 @@ abstract class TemplateTestCase extends TestCase
     }
 
     /**
+     * Left edges of elements, and their distance below the first one.
+     *
+     * @return list<array{int, int}>
+     */
+    protected function places(Browser $browser, string $selector): array
+    {
+        /** @var list<array{int, int}> $places */
+        $places = $browser->script(<<<JS
+            const boxes = [...document.querySelectorAll('{$selector}')].map((element) => element.getBoundingClientRect());
+
+            return boxes.map((box) => [Math.round(box.left), Math.round(box.top - boxes[0].top)]);
+            JS)[0];
+
+        return $places;
+    }
+
+    /**
      * Find the template among those of the package.
      */
     private function find(): Template
     {
         return (new TemplateFinder)->all()[$this->template()];
+    }
+
+    /**
+     * Folder of the images, in the public folder of the app.
+     */
+    private function folder(): string
+    {
+        return Template::PUBLIC_FOLDER."/{$this->template()}";
     }
 }
