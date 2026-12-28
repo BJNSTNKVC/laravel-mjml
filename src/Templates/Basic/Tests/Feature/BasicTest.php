@@ -16,7 +16,7 @@ class BasicTest extends TestCase
     #[Test]
     public function it_matches_the_official_output(): void
     {
-        $template = (new TemplateFinder)->all()['basic'];
+        $template = (new TemplateFinder)->find('basic');
 
         $this->assertSameMarkup(
             (string) file_get_contents(__DIR__.'/../Fixtures/basic.html'),
