@@ -23,6 +23,7 @@ Each has a page with its previews, its contents and the images to replace:
 | [One Page](../src/Templates/OnePage/docs/README.md)                   | A company on one page, with its features, work and a button.          |
 | [Reactivation](../src/Templates/Reactivation/docs/README.md)          | A message with a large picture and three offers.                      |
 | [Referral](../src/Templates/Referral/docs/README.md)                  | A large image, an offer with a code to share and a button.            |
+| [Tech Blog](../src/Templates/TechBlog/docs/README.md)                 | Reviews with a picture and a button each, and a few quick reads.      |
 | [Ticket Presale](../src/Templates/TicketPresale/docs/README.md)       | When a presale starts, where to buy and the password to use.          |
 | [Welcome](../src/Templates/Welcome/docs/README.md)                    | A wide image above a greeting, text and a button.                     |
 
