@@ -87,21 +87,4 @@ class BasicTest extends TemplateTestCase
             'phone' => [360, [[130, 0], [130, 120], [130, 240]]],
         ];
     }
-
-    /**
-     * Left edges of elements, and their distance below the first one.
-     *
-     * @return list<array{int, int}>
-     */
-    private function places(Browser $browser, string $selector): array
-    {
-        /** @var list<array{int, int}> $places */
-        $places = $browser->script(<<<JS
-            const boxes = [...document.querySelectorAll('{$selector}')].map((element) => element.getBoundingClientRect());
-
-            return boxes.map((box) => [Math.round(box.left), Math.round(box.top - boxes[0].top)]);
-            JS)[0];
-
-        return $places;
-    }
 }
