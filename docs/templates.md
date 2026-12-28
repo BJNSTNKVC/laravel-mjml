@@ -17,6 +17,7 @@ Each has a page with its previews, its contents and the images to replace:
 | [Food Delivery](../src/Templates/FoodDelivery/docs/README.md)         | A receipt with products, a total and an address, and an offer.        |
 | [Happy New Year](../src/Templates/HappyNewYear/docs/README.md)        | A greeting for the new year, with a large picture.                    |
 | [Loyalty Reward](../src/Templates/LoyaltyReward/docs/README.md)       | A thank-you with a medal and a code that stands out.                  |
+| [Music News](../src/Templates/MusicNews/docs/README.md)               | A longer story in parts, each with a large picture and a text.        |
 | [Newsletter](../src/Templates/Newsletter/docs/README.md)              | A few stories with a picture each, a large image and social networks. |
 | [One Page](../src/Templates/OnePage/docs/README.md)                   | A company on one page, with its features, work and a button.          |
 | [Reactivation](../src/Templates/Reactivation/docs/README.md)          | A message with a large picture and three offers.                      |
