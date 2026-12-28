@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Basic template with a header, a banner, text and a row of icons, for almost any announcement.
 - A Newsletter template with a few stories, each next to its picture, a large image and links to social networks.
 - A Welcome template with a wide image, a greeting and a button, for the first email after signing up.
+- An Appointment Alert template with the date of an appointment, and buttons to reschedule or cancel it.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
