@@ -11,6 +11,7 @@ Each has a page with its previews, its contents and the images to replace:
 |-----------------------------------------------------------------------|-----------------------------------------------------------------------|
 | [Appointment Alert](../src/Templates/AppointmentAlert/docs/README.md) | The date of an appointment, with buttons to reschedule or cancel it.  |
 | [Basic](../src/Templates/Basic/docs/README.md)                        | A header, a banner, text and a row of icons.                          |
+| [Food Delivery](../src/Templates/FoodDelivery/docs/README.md)         | A receipt with products, a total and an address, and an offer.        |
 | [Newsletter](../src/Templates/Newsletter/docs/README.md)              | A few stories with a picture each, a large image and social networks. |
 | [Welcome](../src/Templates/Welcome/docs/README.md)                    | A wide image above a greeting, text and a button.                     |
 
