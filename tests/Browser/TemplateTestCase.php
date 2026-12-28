@@ -103,7 +103,7 @@ abstract class TemplateTestCase extends TestCase
      */
     private function find(): Template
     {
-        return (new TemplateFinder)->all()[$this->template()];
+        return (new TemplateFinder)->find($this->template());
     }
 
     /**
