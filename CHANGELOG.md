@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Happy New Year template with a large picture and a short greeting, for the end of the year.
 - A Card template with a single message and a button, on a picture that fills the middle of the card.
 - A One Page template that introduces a company like a small website, with its features, work and a button to sign up.
+- A Music News template that tells a longer story in parts, each with a large picture, and links to social networks.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
