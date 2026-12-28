@@ -13,6 +13,7 @@ Each has a page with its previews, its contents and the images to replace:
 | [Basic](../src/Templates/Basic/docs/README.md)                        | A header, a banner, text and a row of icons.                          |
 | [Loyalty Reward](../src/Templates/LoyaltyReward/docs/README.md)       | A thank-you with a medal and a code that stands out.                  |
 | [Newsletter](../src/Templates/Newsletter/docs/README.md)              | A few stories with a picture each, a large image and social networks. |
+| [Reactivation](../src/Templates/Reactivation/docs/README.md)          | A message with a large picture and three offers.                      |
 | [Welcome](../src/Templates/Welcome/docs/README.md)                    | A wide image above a greeting, text and a button.                     |
 
 ## Copying one
