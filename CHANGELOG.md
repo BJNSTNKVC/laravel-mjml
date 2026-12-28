@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Food Delivery template with the products, total and address of an order, and an offer for the next one.
 - A Referral template with a large image, an offer with a code to share and a button.
 - A Reactivation template with a large picture, a short message and three offers, to win back people who left.
+- A Loyalty Reward template with a medal, a short thank-you and a code that stands out.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
