@@ -94,8 +94,9 @@ MJML, that body stays where it was written, `<body>` tag included.
 
 ## Differences from MJML
 
-The markup is the one MJML 5.4 renders, apart from its whitespace, with two exceptions:
+The markup is the one MJML 5.4 renders, apart from its whitespace, with three exceptions:
 
 - MJML also drops the components inside an HTML tag it doesn't know, such as a `<div>`. Here only the tag is left out,
   and the components stay.
 - A component inside an HTML comment is rendered, while MJML leaves its tag as text.
+- A `width` in percent is read as pixels, while MJML prints it as it is.
