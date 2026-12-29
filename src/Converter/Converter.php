@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Converter;
 
 use Bjnstnkvc\Mjml\Converter\Enums\IncludeType;
+use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
 use Bjnstnkvc\Mjml\Converter\Nodes\Node;
+use Bjnstnkvc\Mjml\Converter\Nodes\Text;
 use Bjnstnkvc\Mjml\Converter\Values\Conversion;
 use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Inclusion;
@@ -82,8 +84,8 @@ class Converter
         try {
             $contents = $this->files->get($source->path);
 
-            return $type?->isCode() === true
-                ? $this->code($source, $contents)
+            return $type instanceof IncludeType && $type->isCode()
+                ? $this->code($source, $contents, $type)
                 : $this->mjml($source, $contents, $type instanceof IncludeType, $parent);
         } catch (InvalidMjml $exception) {
             return new Conversion($source, failure: $exception);
@@ -106,7 +108,12 @@ class Converter
         if ($isIncluded || $document->isPartial()) {
             $checker = Checker::included($document, $parent);
 
-            return new Conversion($source, problems: self::problems($document, $checker), expressions: $expressions);
+            return new Conversion(
+                source: $source,
+                problems: self::problems($document, $checker),
+                expressions: self::unsupported($expressions),
+                variables: self::variables(self::shared($linked)),
+            );
         }
 
         $blade = Writer::write($linked);
@@ -117,7 +124,7 @@ class Converter
             blade: $blade,
             problems: self::problems($document, $checker),
             expressions: self::unsupported($expressions),
-            variables: self::variables($expressions, $blade),
+            variables: self::printed(self::variables([$linked->email()]), $blade),
             missing: $checker->missing(),
         );
     }
@@ -153,31 +160,86 @@ class Converter
     }
 
     /**
-     * Names of the variables an email fills in.
+     * Nodes that an included file adds to an email.
      *
-     * @param  list<Expression>  $expressions
+     * @return list<Node>
+     */
+    private static function shared(Document $document): array
+    {
+        if ($document->isPartial()) {
+            return $document->nodes;
+        }
+
+        $nodes = Collection::make($document->email()->children)
+            ->whereInstanceOf(Element::class)
+            ->flatMap(fn (Element $element): array => $element->tag === 'mj-include' ? [$element] : $element->children);
+
+        return array_values($nodes->all());
+    }
+
+    /**
+     * Names of the variables in nodes and the files they include.
+     *
+     * @param  list<Node>  $nodes
      * @return list<string>
      */
-    private static function variables(array $expressions, string $blade): array
+    private static function variables(array $nodes): array
     {
-        $names = Collection::make($expressions)
-            ->map(fn (Expression $expression): ?Variable => $expression->variable)
-            ->whereNotNull()
-            ->filter(fn (Variable $variable): bool => Str::contains($blade, $variable->toBlade()))
-            ->map(fn (Variable $variable): string => $variable->name)
+        $names = Collection::make($nodes)
+            ->flatMap(fn (Node $node): array => match (true) {
+                $node instanceof Element => self::variablesOf($node),
+                $node instanceof Comment, $node instanceof Text => Variable::names($node->text),
+                default => [],
+            })
             ->unique();
 
         return array_values($names->all());
     }
 
     /**
+     * Names of the variables in an element and its contents.
+     *
+     * @return list<string>
+     */
+    private static function variablesOf(Element $element): array
+    {
+        if ($element->tag === 'mj-include') {
+            return $element->data;
+        }
+
+        $names = Collection::make($element->attributes)
+            ->push($element->html ?? '')
+            ->flatMap(fn (string $text): array => Variable::names($text))
+            ->merge(self::variables($element->children));
+
+        return array_values($names->all());
+    }
+
+    /**
+     * Names of the variables that a view uses.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    private static function printed(array $names, string $blade): array
+    {
+        return array_values(Arr::where($names, fn (string $name): bool => Str::isMatch("~\\\${$name}\b~", $blade)));
+    }
+
+    /**
      * Check a file with CSS or HTML.
      */
-    private function code(Source $source, string $contents): Conversion
+    private function code(Source $source, string $contents, IncludeType $type): Conversion
     {
         Parser::code($contents);
 
-        return new Conversion($source, expressions: Expression::all($contents));
+        $expressions = Expression::all($contents);
+
+        if ($type === IncludeType::Css) {
+            return new Conversion($source, expressions: $expressions);
+        }
+
+        return new Conversion($source, expressions: self::unsupported($expressions), variables: Variable::names($contents));
     }
 
     /**
@@ -201,7 +263,7 @@ class Converter
     }
 
     /**
-     * Lead an include to its file, from the folder for the emails.
+     * Lead an include to its file and pass on its variables.
      *
      * @throws FileNotFoundException
      */
@@ -214,12 +276,14 @@ class Converter
             throw InvalidMjml::circularInclude($inclusion);
         }
 
-        $this->included[$included->path] ??= $this->read($included, $inclusion->type, $parent);
+        $conversion = $this->included[$included->path] ??= $this->read($included, $inclusion->type, $parent);
 
-        if ($this->included[$included->path]->failure instanceof InvalidMjml) {
+        if ($conversion->failure instanceof InvalidMjml) {
             throw InvalidMjml::failedInclude($inclusion);
         }
 
-        return $element->withAttribute('path', $included->pathFrom($source->folderIn($this->folder)));
+        return $element
+            ->withAttribute('path', $included->pathFrom($source->folderIn($this->folder)))
+            ->withData($conversion->variables);
     }
 }

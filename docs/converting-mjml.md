@@ -44,28 +44,37 @@ the Blade email:
 Keep these files in the app, in the same place, on every server that renders the emails. Convert again with `--force`
 after moving them, or change the paths by hand.
 
-The command reads them to find mistakes, and lists them as `LOADED BY EMAILS`. So are files without `<mjml>`, which are
-no emails, and those with `<mjml>` that another email includes. Convert one of the latter alone to get an email of its
-own.
+The command reads them to find mistakes, and lists them as `INCLUDED`. So are files without `<mjml>`, which are no
+emails, and those with `<mjml>` that another email includes. Convert one of the latter alone to get an email of its own.
 
-Blade doesn't run in these files, so `{{ email }}` reaches readers like that unless the email passes a value for it. The
-command warns about it:
+When a file has [placeholders](#placeholders), every email that includes it passes their values in
+[`:data`](../src/Components/Include/docs/README.md#data), also for the files inside that one:
 
+```html
+<!-- emails/partials/footer.mjml -->
+<mj-text>Sent to {{ email }}</mj-text>
 ```
-emails/partials/footer.mjml .......................................... LOADED BY EMAILS
-⇂ Line 3 has {{ email }}, which emails show as it is. Turn this file into a Blade partial to fill it in
-```
-
-A name such as this one can also stay in the file. [Pass its value](../src/Components/Include/docs/README.md#data) where
-the email includes it:
 
 ```blade
+{{-- resources/views/mail/welcome.blade.php --}}
 <mj-include path="../../../emails/partials/footer.mjml" :data="['email' => $email]" />
 ```
 
-Loops, conditions and anything in CSS files do need a Blade partial. Copy the contents of the file to a view, such as
-`mail/partials/footer.blade.php`, and put [`@include`](writing-emails.md#partials) in place of the `<mj-include>`. Leave
-the warning be when another service, such as the one that sends the emails, fills it in.
+After adding a placeholder to a file, add it to `:data` by hand, or convert the emails again with `--force`. When the
+service that sends the emails fills one in, take it out of `:data` and the file keeps it as it is.
+
+Blade doesn't run in these files, so loops, conditions and anything in CSS files reach readers as they are. The command
+warns about those:
+
+```
+emails/partials/footer.mjml .................................................. INCLUDED
+⇂ Needs $email
+⇂ Line 3 has {{#if vip}}, which emails show as it is. Turn this file into a Blade partial to fill it in
+```
+
+To do so, copy the contents of the file to a view, such as `mail/partials/footer.blade.php`, and put
+[`@include`](writing-emails.md#partials) in place of the `<mj-include>`. Leave the warning be when another service, such
+as the one that sends the emails, takes care of it.
 
 ## Placeholders
 
@@ -78,7 +87,7 @@ in text and in attributes alike:
 | `{{ order.number }}`                | `{{ data_get($order, 'number') }}`, for arrays and objects alike |
 | `{{{ intro }}}` or `{!! $intro !!}` | `{!! $intro !!}`, which prints HTML without escaping it          |
 
-The command tells which variables an email needs:
+The command tells which variables an email needs, those of the files it includes among them:
 
 ```
 emails/welcome.mjml ................ resources/views/mail/welcome.blade.php
@@ -135,6 +144,7 @@ use the ones with `x-`. A few things are written differently, so the email stays
 
 - HTML comments stay, except those with components in them. These become Blade comments, and readers no longer get them.
 - Attributes without a value, such as `inline`, become `inline=""`.
+- A `data` attribute on an `<mj-include>` is left out, as it does nothing in MJML.
 - MJML tags in the text of a component get `@verbatim` around them, as MJML doesn't render those either. With variables
   in the same text, their first character is written as an echo instead.
 

@@ -14,6 +14,7 @@ use Bjnstnkvc\Mjml\Validation\Problem;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
@@ -70,7 +71,9 @@ class ConverterTest extends TestCase
         File::ensureDirectoryExists(dirname($view));
         File::put($view, (string) Converter::convert(new Filesystem, [$source], $views)[0]->blade);
 
-        $this->assertSameMarkup(File::get(self::FIXTURES."/emails/{$email}.html"), View::file($view)->render());
+        $data = ['name' => '{{ $name }}', 'id' => '{{ id }}'];
+
+        $this->assertSameMarkup(File::get(self::FIXTURES."/emails/{$email}.html"), View::file($view, $data)->render());
     }
 
     /**
@@ -163,8 +166,9 @@ class ConverterTest extends TestCase
     {
         $conversions = $this->convert([
             'email.mjml' => "<mjml>{{ name | upper }}\n<mj-include path=\"a.mjml\" />\n<mj-include path=\"a.html\" type=\"html\" /></mjml>",
-            'a.mjml' => "<mj-body>\n<mj-raw>{{ email }}</mj-raw></mj-body>",
-            'a.html' => "\n\n{{ link }}",
+            'a.mjml' => "<mj-body>\n<mj-raw>{{ email }} {{#if vip}}</mj-raw>\n<mj-include path=\"a.css\" type=\"css\" /></mj-body>",
+            'a.html' => "{{ link }}\n\n{{ link | lower }}",
+            'a.css' => 'p { color: {{ color }} }',
         ]);
 
         $expressions = Arr::map($conversions, fn (Conversion $conversion): array => Arr::map(
@@ -172,7 +176,12 @@ class ConverterTest extends TestCase
             fn (Expression $expression): string => "{$expression->line}: {$expression->text}",
         ));
 
-        $this->assertSame([['1: {{ name | upper }}'], ['2: {{ email }}'], ['3: {{ link }}']], $expressions);
+        $this->assertSame([
+            ['1: {{ name | upper }}'],
+            ['2: {{#if vip}}'],
+            ['1: {{ color }}'],
+            ['3: {{ link | lower }}'],
+        ], $expressions);
     }
 
     #[Test]
@@ -184,6 +193,75 @@ class ConverterTest extends TestCase
 
         $this->assertSame(['name', 'order', 'url'], $conversion->variables);
         $this->assertSame(['{{ message }}'], Arr::pluck($conversion->expressions, 'text'));
+    }
+
+    /**
+     * @param  array<string, string>  $files
+     * @param  list<string>  $variables
+     */
+    #[Test]
+    #[DataProvider('data')]
+    public function it_passes_the_variables_of_a_file_on_to_it(string $include, array $files, string $expected, array $variables): void
+    {
+        [$conversion] = $this->convert(['email.mjml' => "<mjml><mj-body>{$include}</mj-body></mjml>", ...$files]);
+
+        $this->assertStringContainsString("        {$expected}\n", $conversion->blade ?? '');
+        $this->assertSame($variables, $conversion->variables);
+    }
+
+    #[Test]
+    public function it_passes_variables_on_to_every_email_that_includes_a_file(): void
+    {
+        $include = '<mj-include path="footer.mjml" />';
+
+        $conversions = $this->convert([
+            'a.mjml' => "<mjml><mj-body><mj-raw>{{ email }}</mj-raw>{$include}</mj-body></mjml>",
+            'b.mjml' => "<mjml><mj-body>{$include}{$include}</mj-body></mjml>",
+            'footer.mjml' => '<mj-raw>{{ name }} {{ email }}</mj-raw>',
+        ]);
+
+        $this->assertSame([['email', 'name'], ['name', 'email'], ['name', 'email']], Arr::pluck($conversions, 'variables'));
+    }
+
+    #[Test]
+    public function it_passes_variables_on_with_mjml_tags_turned_off(): void
+    {
+        Config::set('mjml.tags', false);
+
+        [$conversion] = $this->convert([
+            'email.mjml' => '<mjml><mj-body><mj-include path="a.mjml" /></mj-body></mjml>',
+            'a.mjml' => '<mj-raw>{{ name }}</mj-raw>',
+        ]);
+
+        $this->assertStringContainsString('<x-mj-include path="../../a.mjml" :data="[\'name\' => $name]" />', $conversion->blade ?? '');
+    }
+
+    #[Test]
+    public function it_renders_files_as_if_they_were_in_the_email(): void
+    {
+        $text = '<mj-column><mj-text color="{{ color }}">{{ user.name }} {{{ intro }}} {{ message }}</mj-text></mj-column>';
+
+        $conversions = $this->convert([
+            'whole.mjml' => "<mjml><mj-body><mj-section>{$text}<mj-column><mj-text>{{ intro }}</mj-text></mj-column></mj-section></mj-body></mjml>",
+            'split.mjml' => '<mjml><mj-body><mj-include path="section.mjml" /></mj-body></mjml>',
+            'section.mjml' => '<mj-section><mj-include path="text.mjml" /><mj-column><mj-text>{{ intro }}</mj-text></mj-column></mj-section>',
+            'text.mjml' => $text,
+        ]);
+
+        $emails = Collection::make($conversions)
+            ->filter(fn (Conversion $conversion): bool => $conversion->blade !== null)
+            ->map(function (Conversion $conversion): string {
+                $view = "{$this->folder}/views/mail/{$conversion->source->name()}.blade.php";
+
+                File::put($view, (string) $conversion->blade);
+
+                return View::file($view, ['color' => '#ff0000', 'user' => ['name' => 'John & Jane'], 'intro' => '<b>Hi</b>'])->render();
+            })
+            ->values();
+
+        $this->assertCount(2, $emails);
+        $this->assertStringContainsString('John &amp; Jane <b>Hi</b> {{ message }}', $emails[0]);
+        $this->assertSameMarkup($emails[0], $emails[1]);
     }
 
     /**
@@ -275,6 +353,64 @@ class ConverterTest extends TestCase
     }
 
     /**
+     * Include, the files it loads, how it is written and the variables it needs.
+     *
+     * @return array<string, array{string, array<string, string>, string, list<string>}>
+     */
+    public static function data(): array
+    {
+        $include = '<mj-include path="a.mjml" />';
+        $plain = '<mj-include path="../../a.mjml" />';
+        $named = '<mj-include path="../../a.mjml" :data="[\'name\' => $name]" />';
+
+        return [
+            'no variables' => [$include, ['a.mjml' => '<mj-raw>John</mj-raw>'], $plain, []],
+            'text' => [$include, ['a.mjml' => '<mj-raw>{{ name }}</mj-raw>'], $named, ['name']],
+            'text between tags' => [$include, ['a.mjml' => '<mj-raw></mj-raw>{{ name }}'], $named, ['name']],
+            'attribute' => [$include, ['a.mjml' => '<mj-image src="{{ name }}.png" />'], $named, ['name']],
+            'comment' => [$include, ['a.mjml' => '<!-- {{ name }} -->'], $named, ['name']],
+            'several variables' => [
+                $include,
+                ['a.mjml' => '<mj-section background-color="{{ color }}"><mj-text>{{ order.id }} {!! $order.text !!}</mj-text></mj-section>'],
+                '<mj-include path="../../a.mjml" :data="[\'color\' => $color, \'order\' => $order]" />',
+                ['color', 'order'],
+            ],
+            'reserved name' => [$include, ['a.mjml' => '<mj-raw>{{ message }}</mj-raw>'], $plain, []],
+            'file of a file' => [
+                $include,
+                ['a.mjml' => '<mj-section><mj-include path="b.mjml" /></mj-section>', 'b.mjml' => '<mj-text>{{ name }}</mj-text>'],
+                $named,
+                ['name'],
+            ],
+            'whole email' => [
+                $include,
+                ['a.mjml' => '<!-- {{ note }} --><mjml lang="{{ lang }}"><mj-body width="{{ width }}"><mj-raw>{{ name }}</mj-raw></mj-body></mjml>'],
+                $named,
+                ['name'],
+            ],
+            'file of a whole email' => [
+                $include,
+                ['a.mjml' => '<mjml><mj-include path="b.mjml" /></mjml>', 'b.mjml' => '<mj-head><mj-title>{{ name }}</mj-title></mj-head>'],
+                $named,
+                ['name'],
+            ],
+            'html' => [
+                '<mj-include path="a.html" type="html" />',
+                ['a.html' => '<b>{{ name }}</b>'],
+                '<mj-include path="../../a.html" type="html" :data="[\'name\' => $name]" />',
+                ['name'],
+            ],
+            'css' => [
+                '<mj-include path="a.css" type="css" />',
+                ['a.css' => 'p { color: {{ color }} }'],
+                '<mj-include path="../../a.css" type="css" />',
+                [],
+            ],
+            'attribute mjml does not have' => ['<mj-include path="a.mjml" data="John" />', ['a.mjml' => ''], $plain, []],
+        ];
+    }
+
+    /**
      * Files, and why some of them can't be read.
      *
      * @return array<string, array{array<string, string>, array<string, string>}>
@@ -321,6 +457,13 @@ class ConverterTest extends TestCase
                 [
                     'email' => 'Line 1 includes a.css, which could not be read.',
                     'a-css' => 'The file is not saved as UTF-8.',
+                ],
+            ],
+            'more than an included email' => [
+                ['email.mjml' => $includes('footer.mjml'), 'footer.mjml' => '<mjml></mjml><mj-section></mj-section>'],
+                [
+                    'email' => 'Line 2 includes footer.mjml, which could not be read.',
+                    'footer' => 'The email is not in a single <mjml> tag.',
                 ],
             ],
             'more than an email' => [
