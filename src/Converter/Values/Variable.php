@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Values;
 
+use Illuminate\Support\Collection;
+
 readonly class Variable
 {
     /**
@@ -50,6 +52,22 @@ readonly class Variable
     public static function parse(string $placeholder): ?self
     {
         return preg_match('~^'.self::PATTERN.'$~Di', $placeholder) === 1 ? self::read($placeholder) : null;
+    }
+
+    /**
+     * Names of the variables a view can fill in.
+     *
+     * @return list<string>
+     */
+    public static function names(string $contents): array
+    {
+        preg_match_all('~'.self::PATTERN.'~i', $contents, $matches);
+
+        $names = Collection::make($matches[0])
+            ->map(fn (string $placeholder): string => self::read($placeholder)->name)
+            ->unique();
+
+        return array_values($names->all());
     }
 
     /**

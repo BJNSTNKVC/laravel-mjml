@@ -524,8 +524,10 @@ and compares how they render before and after, so new components are covered on 
 what is overwritten. The value objects it works with are in `Converter/Values`.
 
 Files that others include stay as they are, and `Source::pathFrom()` leads each `<mj-include>` to its file from the
-folder of the new view. The converter only reads them to report mistakes and what Blade would have to fill in, which
-`Expression` finds.
+folder of the new view. The converter reads them to report mistakes and what Blade would have to fill in, which
+`Expression` finds, and to learn which variables they need. `Element::withData()` keeps those names on the
+`<mj-include>`, and the writer turns them into its `:data`. A file needs the variables of the files it includes too, so
+`Converter::variables()` has to look at everything that `View\Filler` fills in.
 
 `Checker` finds what an email would lose without anyone noticing: unknown attributes and components, HTML tags among
 components, and components in the wrong place. It looks at the nodes of the file, so nothing has to render and every
