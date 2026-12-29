@@ -22,6 +22,16 @@ class VariableTest extends TestCase
     }
 
     /**
+     * @param  array<string, mixed>  $data
+     */
+    #[Test]
+    #[DataProvider('values')]
+    public function it_finds_its_value(string $placeholder, array $data, mixed $value): void
+    {
+        $this->assertSame($value, Variable::read($placeholder)->value($data));
+    }
+
+    /**
      * Placeholders, with their variable and the echo they become.
      *
      * @return array<string, array{string, string|null, string|null}>
@@ -48,6 +58,24 @@ class VariableTest extends TestCase
             'number' => ['{{ 1 }}', null, null],
             'braces that do not match' => ['{{ name !!}', null, null],
             'more than a placeholder' => ['{{ name }}!', null, null],
+        ];
+    }
+
+    /**
+     * Placeholders, with data and the value in it.
+     *
+     * @return array<string, array{string, array<string, mixed>, mixed}>
+     */
+    public static function values(): array
+    {
+        return [
+            'name' => ['{{ name }}', ['name' => 'John'], 'John'],
+            'name in another case' => ['{{ Name }}', ['name' => 'John'], null],
+            'reserved name' => ['{{ message }}', ['message' => 'Hello'], 'Hello'],
+            'path in an array' => ['{{ order.items.0 }}', ['order' => ['items' => ['Lorem']]], 'Lorem'],
+            'path in an object' => ['{{{ order.number }}}', ['order' => (object) ['number' => 12]], 12],
+            'path that leads nowhere' => ['{{ order.total }}', ['order' => ['number' => 12]], null],
+            'no value' => ['{!! $name !!}', [], null],
         ];
     }
 }

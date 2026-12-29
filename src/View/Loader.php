@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Bjnstnkvc\Mjml\Converter\Enums\IncludeType;
 use Bjnstnkvc\Mjml\Converter\Linker;
 use Bjnstnkvc\Mjml\Converter\Nodes\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Rendered;
@@ -30,6 +31,14 @@ class Loader
      * @var list<Problem>
      */
     private array $problems = [];
+
+    /**
+     * Create a new loader instance.
+     */
+    public function __construct(private readonly Filler $filler = new Filler)
+    {
+        //
+    }
 
     /**
      * Load a file and those it includes.
@@ -69,7 +78,11 @@ class Loader
         $this->open[] = $path;
 
         try {
-            return $inclusion->type->isCode() ? $this->code($path) : $this->mjml($path);
+            return match ($inclusion->type) {
+                IncludeType::Mjml => $this->mjml($path),
+                IncludeType::Html => $this->html($path),
+                IncludeType::Css => $this->css($path),
+            };
         } catch (InvalidMjml $exception) {
             throw $exception->in($path);
         } finally {
@@ -87,16 +100,27 @@ class Loader
 
         $this->problems = [...$this->problems, ...array_values($problems)];
 
-        $parts = Linker::partial($document, fn (Inclusion $inclusion): Parts => $this->file($inclusion, dirname($path)));
+        $filled = $document->withNodes($this->filler->nodes($document->nodes));
+        $parts = Linker::partial($filled, fn (Inclusion $inclusion): Parts => $this->file($inclusion, dirname($path)));
         $builder = new Builder($path);
 
         return new Parts(self::rendered($builder, $parts->body), self::rendered($builder, $parts->head));
     }
 
     /**
-     * Parts of a file with CSS or HTML.
+     * Parts of a file with HTML.
      */
-    private function code(string $path): Parts
+    private function html(string $path): Parts
+    {
+        $contents = Parser::code(File::get($path));
+
+        return new Parts([new Rendered($this->filler->text($contents))]);
+    }
+
+    /**
+     * Parts of a file with CSS.
+     */
+    private function css(string $path): Parts
     {
         $contents = Parser::code(File::get($path));
 
