@@ -73,6 +73,9 @@ RUN apk add --no-cache --virtual .build-deps ${PHPIZE_DEPS} \
     && pecl clear-cache \
     && apk del .build-deps
 
+# Raise the PHP memory limit to 1GB, as the coverage report needs over 512MB on its own
+RUN echo "memory_limit = 1G" > /usr/local/etc/php/conf.d/memory-limit.ini
+
 # Restrict instrumentation to the package source
 RUN echo "pcov.directory=/var/www/html/src" >> /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini
 
