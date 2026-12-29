@@ -138,3 +138,4 @@ both.
 
 - `fluid-on-mobile` also works without a value, and bound to a boolean with `:fluid-on-mobile`.
 - A `height` that isn't a number adds no `height` attribute, where MJML writes `height="NaN"`.
+- MJML reports `full-width` as unknown but uses it all the same. Here it is reported and does nothing.

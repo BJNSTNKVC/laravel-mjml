@@ -113,6 +113,5 @@ The attributes are added as by MJML 5.4, with these exceptions:
   wrong place and shortens empty ones to `<p/>`. Here the rest of the email stays as it is.
 - MJML tells upper and lower case apart, so `p` doesn't match `<P>`. Here it does, as in browsers.
 - MJML also knows `:required` and a few selectors of jQuery, such as `:first` and `:eq()`. Here they match nothing.
-- MJML refuses an email with a mistake in a selector, or with nothing in `<mj-html-attributes>` or `<mj-selector>`. Here
-  they do nothing.
+- MJML refuses an email with a mistake in a selector, or with nothing in `<mj-selector>`. Here they do nothing.
 - MJML leaves out HTML in a value. Here it is part of the value.
