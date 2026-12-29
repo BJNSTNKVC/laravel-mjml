@@ -475,14 +475,16 @@ inside tags like `<mj-text>` isn't checked, as MJML doesn't change that either.
 
 ## Including files
 
-`<mj-include>` loads its file while Blade renders the view, in four steps:
+`<mj-include>` loads its file while Blade renders the view, in five steps:
 
 1. `View\Loader` reads the file and those it includes, and stops when one is missing or includes itself.
-2. `Converter\Linker` puts everything in a file where MJML puts it: in place of the include, in the head, or at the end
+2. `View\Filler` fills in the variables that are in `:data`. It does so in each file once, before the files are put
+   together, so a value that looks like a variable stays as it is.
+3. `Converter\Linker` puts everything in a file where MJML puts it: in place of the include, in the head, or at the end
    of the head for CSS. The order matters, as later defaults and styles win over earlier ones.
-3. `View\Builder` turns the nodes into components, as a compiled view does. Nothing goes through Blade, so text that
+4. `View\Builder` turns the nodes into components, as a compiled view does. Nothing goes through Blade, so text that
    looks like Blade never runs.
-4. `View\Includes` moves what belongs in the head there, once the whole email is known. Until then, a placeholder of the
+5. `View\Includes` moves what belongs in the head there, once the whole email is known. Until then, a placeholder of the
    include keeps it.
 
 ## Writing Blade emails

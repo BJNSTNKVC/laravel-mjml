@@ -14,15 +14,20 @@ readonly class Variable
     /**
      * Pattern of a variable, with a path to a value in it.
      */
-    private const string REFERENCE = '\s*+\$?(?!'.self::RESERVED.')[a-z_]\w*+(?:\.[\w-]++)*+\s*+';
+    private const string REFERENCE = '\s*+\$?[a-z_]\w*+(?:\.[\w-]++)*+\s*+';
 
     /**
      * Pattern of a placeholder with only a variable.
      */
-    public const string PATTERN = '(?:'
+    public const string PLACEHOLDER = '(?:'
         .'\{\{\{'.self::REFERENCE.'}}}'
         .'|\{\{'.self::REFERENCE.'}}'
         .'|\{!!'.self::REFERENCE.'!!})';
+
+    /**
+     * Pattern of a placeholder that a view can fill in.
+     */
+    public const string PATTERN = '(?!\{(?:\{\{?|!!)\s*+\$?'.self::RESERVED.')'.self::PLACEHOLDER;
 
     /**
      * Create a new variable instance.
@@ -34,20 +39,24 @@ readonly class Variable
     private function __construct(
         public string $name,
         private string $key,
-        private bool $isHtml,
+        public bool $isHtml,
     ) {
         //
     }
 
     /**
-     * Read the variable of a placeholder.
+     * Read the variable of a placeholder for a view.
      */
     public static function parse(string $placeholder): ?self
     {
-        if (preg_match('~^'.self::PATTERN.'$~Di', $placeholder) !== 1) {
-            return null;
-        }
+        return preg_match('~^'.self::PATTERN.'$~Di', $placeholder) === 1 ? self::read($placeholder) : null;
+    }
 
+    /**
+     * Read the variable of a placeholder, with any name.
+     */
+    public static function read(string $placeholder): self
+    {
         preg_match('~(?<name>\w+)(?:\.(?<key>[\w.-]+))?~', $placeholder, $match);
 
         return new self(
@@ -65,5 +74,17 @@ readonly class Variable
         $value = $this->key === '' ? "\${$this->name}" : "data_get(\${$this->name}, '{$this->key}')";
 
         return $this->isHtml ? "{!! {$value} !!}" : "{{ {$value} }}";
+    }
+
+    /**
+     * Find the value of the variable.
+     *
+     * @param  array<array-key, mixed>  $data  Values of variables, by name.
+     */
+    public function value(array $data): mixed
+    {
+        $value = $data[$this->name] ?? null;
+
+        return $this->key === '' ? $value : data_get($value, $this->key);
     }
 }

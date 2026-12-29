@@ -82,6 +82,14 @@ class InvalidMjml extends RuntimeException
     }
 
     /**
+     * Create an exception for a value that isn't text.
+     */
+    public static function unprintable(string $placeholder): self
+    {
+        return new self("The value of {$placeholder} is not text, so it can't be shown.");
+    }
+
+    /**
      * Same exception, with the path of the file it is about.
      */
     public function in(string $path): self

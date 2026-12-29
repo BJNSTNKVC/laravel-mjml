@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Components\Include\Tests\Feature;
 
 use Bjnstnkvc\Mjml\Components\Spacer\View\Components\Spacer;
+use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMarkup;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\Validation\Validator;
 use Bjnstnkvc\Mjml\View\Placeholders;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\View\ComponentAttributeBag;
 use Illuminate\View\ViewException;
@@ -160,6 +163,112 @@ class IncludeTest extends TestCase
         $this->assertStringContainsString('height:33px;', $email);
     }
 
+    #[Test]
+    #[DataProvider('contents')]
+    public function it_fills_in_data_as_a_blade_partial_does(string $contents): void
+    {
+        $data = [
+            'name' => 'John & "Jane" <Doe>',
+            'message' => "John's",
+            'html' => '<b class="a">Lorem &amp; ipsum</b>',
+            'markup' => new HtmlString('<i>Dolor</i>'),
+            'url' => 'https://example.com/?a=1&b=2',
+            'color' => '#f00',
+            'width' => 120,
+            'side' => Side::Right,
+            'isPaid' => true,
+            'nothing' => null,
+            'code' => '{{ $name }} @if(true) {!! $html !!} <?php echo 1 ?>',
+        ];
+        $variables = Collection::make($data)
+            ->keys()
+            ->map(fn (string $name): string => "'{$name}' => \${$name}")
+            ->implode(', ');
+
+        $body = "@if(\$isPartial) @include('footer') @else <mj-include path=\"footer.mjml\" :data=\"[{$variables}]\" /> @endif";
+        $partial = $this->email($body, [
+            'footer.blade.php' => $contents,
+            'footer.mjml' => $contents,
+        ], [...$data, 'isPartial' => true]);
+        $included = $this->render([...$data, 'isPartial' => false]);
+
+        $this->assertSameMarkup($partial, $included);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    #[Test]
+    #[DataProvider('placeholders')]
+    public function it_only_fills_in_the_variables_it_has(string $placeholder, array $data, string $text): void
+    {
+        $email = $this->email('<mj-include path="footer.mjml" :data="$data" />', [
+            'footer.mjml' => self::section($placeholder),
+        ], ['data' => $data]);
+
+        $this->assertStringContainsString(">{$text}</div>", $email);
+    }
+
+    #[Test]
+    public function it_passes_its_data_on_to_the_files_of_a_file(): void
+    {
+        $email = $this->email('<mj-include path="footer.mjml" :data="[\'name\' => $name]" />', [
+            'footer.mjml' => self::section('{{ name }}').'<mj-include path="partials/logo.mjml" />',
+            'partials/logo.mjml' => self::section('Logo of {{ name }}'),
+        ], ['name' => '{{ name }}']);
+
+        $this->assertStringContainsString('>{{ name }}</div>', $email);
+        $this->assertStringContainsString('>Logo of {{ name }}</div>', $email);
+    }
+
+    #[Test]
+    public function it_fills_in_the_head_of_a_file(): void
+    {
+        $email = $this->email('<mj-include path="footer.mjml" :data="[\'name\' => \'John\', \'color\' => \'#ff0000\']" />', [
+            'footer.mjml' => '<mjml><mj-head><mj-title>Hi {{ name }}</mj-title><mj-attributes><mj-text color="{{ color }}" /></mj-attributes></mj-head>'
+                .'<mj-body>'.self::section('Lorem').'</mj-body></mjml>',
+        ]);
+
+        $this->assertStringContainsString('<title>Hi John</title>', $email);
+        $this->assertStringContainsString('color:#ff0000;', $email);
+    }
+
+    #[Test]
+    public function it_fills_in_html_but_not_css(): void
+    {
+        $data = ['name' => 'John & Jane', 'color' => 'red'];
+
+        $email = $this->email('<mj-include path="name.html" type="html" :data="$data" /><mj-include path="styles.css" type="css" :data="$data" />', [
+            'name.html' => '<p>{{ name }}</p>',
+            'styles.css' => 'p { color: {{ color }}; }',
+        ], ['data' => $data]);
+
+        $this->assertStringContainsString('<p>John &amp; Jane</p>', $email);
+        $this->assertStringContainsString('p { color: {{ color }}; }', $email);
+    }
+
+    #[Test]
+    public function it_takes_its_data_from_an_attribute_bag(): void
+    {
+        $email = $this->email('<mj-include path="footer.mjml" {{ $attributes }} />', [
+            'footer.mjml' => self::section('{{ name }}'),
+        ], ['attributes' => new ComponentAttributeBag(['data' => ['name' => 'John Doe']])]);
+
+        $this->assertStringContainsString('John Doe</div>', $email);
+    }
+
+    #[Test]
+    public function it_never_picks_a_file_by_its_data(): void
+    {
+        $this->expectException(ViewException::class);
+        $this->expectExceptionMessage('footer.mjml: Line 1 includes {{ name }}.mjml, which does not exist.');
+
+        $this->email('<mj-include path="footer.mjml" :data="[\'name\' => \'logo\']" />', [
+            'footer.mjml' => '<mj-include path="{{ name }}.mjml" />',
+            'logo.mjml' => self::section('John Doe'),
+        ]);
+    }
+
     /**
      * @param  array<string, string>  $files
      */
@@ -237,6 +346,52 @@ class IncludeTest extends TestCase
     }
 
     /**
+     * Contents that Blade and MJML files can share.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function contents(): array
+    {
+        return [
+            'text' => [self::section('{{ $name }}, {{$message}} {{ $width }} {{ $isPaid }} {{ $nothing }} {{ $side }}')],
+            'html' => [self::section('{!! $html !!} {{ $markup }} {!! $markup !!} {!! $width !!} {!! $nothing !!}')],
+            'text that looks like code' => [self::section('{{ $code }} {!! $code !!}')],
+            'attributes of components' => [
+                '<mj-section background-color="{{ $color }}"><mj-column css-class="{{ $nothing }}">'
+                .'<mj-image src="{{ $url }}" alt="Photo of {{ $name }}" width="{{ $width }}px" align="{{ $side }}" />'
+                .'<mj-button href="{!! $url !!}&c=3" title="{{ $message }}">{{ $name }}</mj-button>'
+                .'</mj-column></mj-section>',
+            ],
+            'attributes of html' => [self::section('<a href="{{ $url }}" title="{{ $name }}">{{ $message }}</a>')],
+            'comments' => ['<!-- {{ $name }} -->'],
+            'text between components' => ['{{ $name }}'.self::section('John')],
+        ];
+    }
+
+    /**
+     * Placeholders with data, and what readers see.
+     *
+     * @return array<string, array{string, array<string, mixed>, string}>
+     */
+    public static function placeholders(): array
+    {
+        return [
+            'without a dollar sign' => ['{{ name }}', ['name' => 'John'], 'John'],
+            'html' => ['{{{ name }}}', ['name' => '<b>John</b>'], '<b>John</b>'],
+            'path' => ['{{ order.number }}', ['order' => ['number' => 12]], '12'],
+            'path that leads nowhere' => ['No. {{ order.total }}', ['order' => ['number' => 12]], 'No.'],
+            'name views cannot have' => ['{{ message }}', ['message' => 'Hello'], 'Hello'],
+            'sign in front' => ['@{{ name }}', ['name' => 'John'], '@John'],
+            'another name' => ['{{ name }} {{ unsubscribe_url }}', ['name' => 'John'], 'John {{ unsubscribe_url }}'],
+            'name in another case' => ['{{ Name }}', ['name' => 'John'], '{{ Name }}'],
+            'condition' => ['{{#if name}}{{ name }}{{/if}}', ['name' => 'John'], '{{#if name}}John{{/if}}'],
+            'filter' => ['{{ name | upper }}', ['name' => 'John'], '{{ name | upper }}'],
+            'function' => ['{{ phpinfo() }}', ['phpinfo' => 'John'], '{{ phpinfo() }}'],
+            'no data' => ['{{ name }}', [], '{{ name }}'],
+        ];
+    }
+
+    /**
      * Includes with their files, and why they fail.
      *
      * @return array<string, array{string, array<string, string>, string}>
@@ -266,6 +421,11 @@ class IncludeTest extends TestCase
                 '<mj-include path="styles.css" type="css" />',
                 ['styles.css' => "\xE9"],
                 '{folder}/styles.css: The file is not saved as UTF-8.',
+            ],
+            'value that is no text' => [
+                '<mj-include path="footer.mjml" :data="[\'order\' => [\'number\' => 12]]" />',
+                ['footer.mjml' => self::section('{{ order }}')],
+                "{folder}/footer.mjml: The value of {{ order }} is not text, so it can't be shown.",
             ],
         ];
     }
