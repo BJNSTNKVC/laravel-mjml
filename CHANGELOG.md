@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Ticket Presale template with the start of the sale, a button to buy tickets, the password and the sponsors.
 - A Black Friday template with a large image, one big offer and a discount code, on a dark background.
 - A Christmas template with holiday stories or recipes, each next to its picture, and a large image above and below.
+- A Happy New Year template with a large picture and a short greeting, for the end of the year.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
