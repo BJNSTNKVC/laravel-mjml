@@ -78,8 +78,8 @@ docker compose exec php composer test:browser
 The tests with coverage fail unless every line in `src` is covered. Browse the report in `build/coverage/index.html` to
 see what is missing.
 
-In the `test:coverage` script, keep `--parallel`, `--coverage` and `--min` in front of every other option. Testbench stops
-reading at the first option it doesn't know, so the check would pass whatever the coverage is.
+In the `test:coverage` script, don't use Testbench's own `--coverage` option. It saves the name of every test that ran a
+line, which takes more memory than the container has. `tests/Scripts/coverage.php` reads a smaller report instead.
 
 In the `analyse` script, keep the command that links the `vendor` folder into Testbench's app in front of Larastan. On a
 fresh install that link is missing, and Larastan's parallel processes would each create it and crash one another.
