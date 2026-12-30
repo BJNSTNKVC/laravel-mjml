@@ -103,7 +103,8 @@ The folder of a class in `src` tells what kind of class it is:
 | `View`       | The classes components extend, and those that find them, fill them in and render them. |
 
 Enums that belong to one part of the package go in an `Enums` folder in there, such as `Css/Selectors/Enums` and
-`Validation/Enums`, and value objects in a `Values` folder, such as `Converter/Values`. Outside of components and
+`Validation/Enums`, and value objects in a `Values` folder, such as `Converter/Values`. Keep interfaces and abstract
+classes apart from the classes that build on them, as in `Converter/Translation/Contracts`. Outside of components and
 templates, tests go in the same folder as the class, under `tests/Unit` or `tests/Feature`. Scripts for development go
 in `tests/Scripts`, and follow the same code style as the PHP code.
 
@@ -516,7 +517,8 @@ what Blade would read differently:
 `Escaper` takes care of placeholders, directives and PHP: apart from variables, nothing in a file may ever run.
 `Variable` decides what counts as one, and leaves out names that PHP and Laravel use themselves. `Escaper` asks Blade
 which directives there are, those of the app included. Pass everything the writer prints through `Escaper::html()`, or
-through `Escaper::attribute()` for the attributes of a component.
+through `Escaper::attribute()` for the attributes of a component. With a [template language](#template-languages),
+`Printer` does so, through `Escaper::text()`, `Escaper::value()` and `Escaper::string()`.
 
 Lines are indented by their depth, and an opening tag longer than 120 characters gets a line for each attribute. HTML
 moves along as a block, unless it has a `<pre>` or `white-space` in it. A test converts the fixtures of all components
@@ -530,14 +532,59 @@ what is overwritten. The value objects it works with are in `Converter/Values`.
 
 Files that others include stay as they are, and `Source::pathFrom()` leads each `<mj-include>` to its file from the
 folder of the new view. The converter reads them to report mistakes and what Blade would have to fill in, which
-`Expression` finds, and to learn which variables they need. `Element::withData()` keeps those names on the
-`<mj-include>`, and the writer turns them into its `:data`. A file needs the variables of the files it includes too, so
-`Converter::variables()` has to look at everything that `View\Filler` fills in.
+`Expression` finds, and to learn which variables they need. `Element::withData()` keeps those on the `<mj-include>`,
+each with the PHP expression for its value, and the writer turns them into its `:data`. A file needs the variables of
+the files it includes too, so `Converter::variables()` has to look at everything that `View\Filler` fills in.
 
 `Checker` finds what an email would lose without anyone noticing: unknown attributes and components, HTML tags among
 components, and components in the wrong place. It looks at the nodes of the file, so nothing has to render and every
 mistake has its line. Its rules and texts are those of [validation](#validation), in `Validation\Nesting` and
 `Validation\Message`, so the command and the log never disagree. A test compares it with the warnings of MJML itself.
+
+### Template languages
+
+Files written with a template language, such as Handlebars, take a few more steps on their way to an email. The classes
+for these are in `Converter/Translation`, and the folders below are inside it:
+
+1. `Script` puts a mark in place of every expression, so quotes and tags in one never confuse the parser.
+2. `Parser` reads the marked file, and `Checker` looks for mistakes in it.
+3. `Translator` finds the blocks, and asks the language for a `Statement` for each expression, in the `Scope` of the
+   blocks around it. Whatever gets none, or is in a block that gets none, stays as text.
+4. `Writer` writes the email, and `Printer` its statements: as directives, or as an inline `?:` in the attributes of a
+   component, where Blade runs no directives.
+
+A language is a class in `Syntaxes` that implements `Contracts\Syntax`, and nothing else has to change to add one:
+
+| Method        | Description                                                                                        |
+|---------------|----------------------------------------------------------------------------------------------------|
+| `name()`      | Name for people, such as `Handlebars`.                                                             |
+| `pattern()`   | Regular expression that finds every expression with its delimiters, comments included.             |
+| `role()`      | Whether an expression opens, continues or closes a block, or stands alone. Both ends share a name. |
+| `translate()` | The `Statement` an expression becomes, or `null` when it isn't supported.                          |
+
+These are the statements, in `Statements`:
+
+| Class       | Description                                                                                           |
+|-------------|-------------------------------------------------------------------------------------------------------|
+| `Output`    | Prints a value, escaped unless it is HTML.                                                            |
+| `Condition` | Starts an `@if`. `when()` takes one of the checks in `Enums/Check` and the value to check.            |
+| `Loop`      | Starts a `@foreach`. `over()` names the item, and `entered()` makes names refer to it as well.        |
+| `Otherwise` | Starts another part of a block, with or without a condition.                                          |
+| `Note`      | Comment for those who edit the view.                                                                  |
+| `Literal`   | Text that the language itself keeps from running.                                                     |
+
+Never write a value as PHP by hand. Ask the `Scope` for a `Reference` with `find()`, `read()` or `shared()`, and follow a
+path with `get()`, after `Reference::accepts()` has checked its keys. The scope knows which names belong to a loop, and
+`Needs` lists the variables of the references an email ends up with. `Tests\Support\Percent` is a small example, with
+`{% %}` and loops that name their items.
+
+To add a language:
+
+1. Decide from its documentation what has a counterpart in Blade. Return `null` for the rest instead of a guess.
+2. Write the class, and add it to `Console\SyntaxFinder` under the name for `--syntax`.
+3. Add a [fixture](#generating-the-official-output) that the language itself fills in, and a test for every expression
+   and for all that isn't supported.
+4. Add a section to [Converting MJML files](docs/converting-mjml.md).
 
 ## Templates
 
@@ -642,6 +689,8 @@ the tests of the validator compare with the package's own.
 
 Fixtures named `.parsed.mjml` are only read, not rendered. They get a `.json` file with the tags MJML finds in them,
 which the tests of the [converter](#reading-mjml-files) compare with the package's own.
+
+Fixtures named `.handlebars.mjml` are filled in by Handlebars first, with the data in the `.json` file next to them.
 
 Files in a `partials` folder are only there for others to include, so they get no output of their own.
 

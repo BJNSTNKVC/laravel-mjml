@@ -6,7 +6,9 @@ namespace Bjnstnkvc\Mjml\Console\Commands;
 
 use Bjnstnkvc\Mjml\Console\Concerns\WritesEmails;
 use Bjnstnkvc\Mjml\Console\Enums\Outcome;
+use Bjnstnkvc\Mjml\Console\SyntaxFinder;
 use Bjnstnkvc\Mjml\Converter\Converter;
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
 use Bjnstnkvc\Mjml\Converter\Values\Conversion;
 use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Source;
@@ -32,6 +34,7 @@ class ConvertCommand extends Command
     protected $signature = 'mjml:convert
         {path* : MJML files to convert, or folders of them}
         {--output= : Folder for the Blade emails, resources/views/mail by default}
+        {--syntax= : Template language the files are written in, such as handlebars}
         {--force : Overwrite emails that already exist}';
 
     /**
@@ -72,6 +75,18 @@ class ConvertCommand extends Command
      */
     public function handle(Filesystem $files): int
     {
+        /** @var string|null $name */
+        $name = $this->option('syntax');
+        $syntax = SyntaxFinder::find($name ?? '');
+
+        if ($name !== null && ! $syntax instanceof Syntax) {
+            $names = Collection::make(SyntaxFinder::names())->join(', ', ' and ');
+
+            $this->components->error("There is no syntax named \"{$name}\". Those there are: {$names}.");
+
+            return self::FAILURE;
+        }
+
         /** @var list<string> $paths */
         $paths = $this->argument('path');
 
@@ -98,7 +113,7 @@ class ConvertCommand extends Command
 
         $files->ensureDirectoryExists($folder);
 
-        foreach (Converter::convert($files, $sources, $folder) as $conversion) {
+        foreach (Converter::convert($files, $sources, $folder, $syntax) as $conversion) {
             $outcome = $this->save($files, $conversion);
             $outcomes[] = $outcome;
 
@@ -112,7 +127,7 @@ class ConvertCommand extends Command
         }
 
         if ($this->hasUnsupported) {
-            $this->components->warn('Only variables are converted. Loops, conditions, filters and names Laravel uses itself are not supported yet, so emails show those as text.');
+            $this->components->warn(self::unsupported($syntax));
         }
 
         if ($this->missing !== []) {
@@ -124,6 +139,23 @@ class ConvertCommand extends Command
         $this->summarize();
 
         return in_array(Outcome::Failed, $outcomes, true) ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Tell what emails show as text.
+     */
+    private static function unsupported(?Syntax $syntax): string
+    {
+        if ($syntax instanceof Syntax) {
+            return "Not everything in {$syntax->name()} is supported, such as helpers of your own, so emails show what is listed as text.";
+        }
+
+        $names = Collection::make(SyntaxFinder::names())
+            ->map(fn (string $name): string => "--syntax={$name}")
+            ->join(', ', ' or ');
+
+        return 'Only variables are converted. Loops, conditions, filters and names Laravel uses itself are not supported yet, so emails show those as text. '
+            ."Add {$names} when the files are written in that language, to convert more of them.";
     }
 
     /**
