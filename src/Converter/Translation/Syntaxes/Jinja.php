@@ -107,7 +107,7 @@ readonly class Jinja implements Syntax
         [$sign, $body] = self::split($expression);
 
         if ($sign !== '%' || self::isRaw($expression)) {
-            return Role::standsAlone();
+            return Role::standalone();
         }
 
         $tag = Str::match('~^\w+~', $body);
@@ -117,7 +117,7 @@ readonly class Jinja implements Syntax
             in_array($tag, self::BLOCKS, true), self::isCapture($body) => Role::opens($tag),
             $tag === 'set' => Role::assigns(),
             Str::startsWith($tag, 'end') => Role::closes(Str::after($tag, 'end')),
-            default => Role::standsAlone(),
+            default => Role::standalone(),
         };
     }
 

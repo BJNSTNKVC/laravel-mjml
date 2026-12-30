@@ -53,7 +53,7 @@ class Includes
 
         $includes->collect($email);
 
-        $rest = $includes->takeAdded().$includes->styles;
+        $rest = $includes->pull().$includes->styles;
 
         if ($rest === '') {
             return $includes->problems;
@@ -76,7 +76,7 @@ class Includes
     private function collect(Component $component): void
     {
         $isHead = $component === $this->head;
-        $before = $isHead ? $this->takeAdded() : '';
+        $before = $isHead ? $this->pull() : '';
 
         $component->rewrite(fn (string $html): string => $before.$this->placeholders->replace(
             $html,
@@ -89,7 +89,7 @@ class Includes
                     $this->collect($child);
                 }
 
-                return $isHead ? $placeholder.$this->takeAdded() : $placeholder;
+                return $isHead ? $placeholder.$this->pull() : $placeholder;
             },
         ));
     }
@@ -107,7 +107,7 @@ class Includes
     /**
      * Take the markup added to the head so far.
      */
-    private function takeAdded(): string
+    private function pull(): string
     {
         $added = $this->added;
 

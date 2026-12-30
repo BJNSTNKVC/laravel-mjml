@@ -137,7 +137,7 @@ readonly class Loop extends Block
      *
      * @param  list<Statement>  $contents
      */
-    public function keyedFor(array $contents): self
+    public function keyed(array $contents): self
     {
         $blade = Collection::make($contents)
             ->map(fn (Statement $statement): string => $statement->toBlade())

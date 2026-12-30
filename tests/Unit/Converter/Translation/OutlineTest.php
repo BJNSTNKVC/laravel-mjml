@@ -16,7 +16,7 @@ class OutlineTest extends TestCase
     {
         $outline = new Outline([
             3 => Role::opens('each'),
-            4 => Role::standsAlone(),
+            4 => Role::standalone(),
             5 => Role::opens('if'),
             6 => Role::continues(),
             7 => Role::closes('if'),

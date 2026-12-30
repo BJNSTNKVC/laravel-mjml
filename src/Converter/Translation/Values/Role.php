@@ -50,7 +50,7 @@ readonly class Role
     /**
      * Create the role of an expression without a block.
      */
-    public static function standsAlone(): self
+    public static function standalone(): self
     {
         return new self(Place::Outside);
     }

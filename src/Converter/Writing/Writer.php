@@ -116,13 +116,13 @@ class Writer
         foreach ($nodes as $node) {
             $statement = $node instanceof Directive ? $node->statement : null;
 
-            if ($statement?->closesBlock() === true) {
+            if ($statement?->closes() === true) {
                 $depth--;
             }
 
             $lines[] = $this->node($node, $depth);
 
-            if ($statement?->opensBlock() === true) {
+            if ($statement?->opens() === true) {
                 $depth++;
             }
         }

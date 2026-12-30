@@ -24,7 +24,7 @@ abstract readonly class Statement
     /**
      * Whether contents of a block come after it.
      */
-    public function opensBlock(): bool
+    public function opens(): bool
     {
         return false;
     }
@@ -32,7 +32,7 @@ abstract readonly class Statement
     /**
      * Whether contents of a block come before it.
      */
-    public function closesBlock(): bool
+    public function closes(): bool
     {
         return false;
     }
@@ -42,6 +42,6 @@ abstract readonly class Statement
      */
     public function isDirective(): bool
     {
-        return $this->opensBlock() || $this->closesBlock();
+        return $this->opens() || $this->closes();
     }
 }

@@ -475,7 +475,7 @@ class Translator
                     fn (Statement $statement, int $other): bool => $other > $mark && $other < Arr::last($block),
                 );
 
-                $this->statements[$mark] = $statement->keyedFor(array_values($contents));
+                $this->statements[$mark] = $statement->keyed(array_values($contents));
             }
         }
     }

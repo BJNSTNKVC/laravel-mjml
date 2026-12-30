@@ -90,7 +90,7 @@ class Matcher
         $id = spl_object_id($node);
 
         foreach ($selectors as $selector) {
-            $this->holders[$selector] ??= $this->findHolders($selector);
+            $this->holders[$selector] ??= $this->holders($selector);
 
             if (isset($this->holders[$selector][$id])) {
                 return true;
@@ -133,7 +133,7 @@ class Matcher
      *
      * @return array<int, true>
      */
-    private function findHolders(Selector $selector): array
+    private function holders(Selector $selector): array
     {
         $holders = null;
 
