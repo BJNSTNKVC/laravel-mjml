@@ -60,9 +60,11 @@ services:
 
     selenium:
         container_name: mjml-selenium
-        image: selenium/standalone-chromium:4.52.0
         profiles:
             - browser
+        build:
+            context: ./.docker
+            dockerfile: selenium.dockerfile
         shm_size: 2gb
         ports:
             - "127.0.0.1:${SELENIUM_VNC_PORT:-7900}:7900"
