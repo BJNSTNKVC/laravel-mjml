@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter;
 
+use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
-use Bjnstnkvc\Mjml\Converter\Nodes\Node;
 
 class OpenElement
 {

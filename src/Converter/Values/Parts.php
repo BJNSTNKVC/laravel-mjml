@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Values;
 
-use Bjnstnkvc\Mjml\Converter\Nodes\Node;
+use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 
 readonly class Parts
 {
