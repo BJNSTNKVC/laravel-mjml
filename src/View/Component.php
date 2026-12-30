@@ -23,7 +23,7 @@ abstract class Component extends BladeComponent implements Htmlable
     /**
      * Component this one is in.
      */
-    protected ?Component $parent = null;
+    protected ?self $parent = null;
 
     /**
      * Components directly inside this one.
