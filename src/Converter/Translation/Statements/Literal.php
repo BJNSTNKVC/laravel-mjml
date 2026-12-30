@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation\Statements;
 
-use Bjnstnkvc\Mjml\Converter\Escaper;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
+use Bjnstnkvc\Mjml\Converter\Writing\Escaper;
 use Override;
 
 readonly class Literal extends Statement

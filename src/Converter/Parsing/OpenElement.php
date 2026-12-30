@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Converter;
+namespace Bjnstnkvc\Mjml\Converter\Parsing;
 
 use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;

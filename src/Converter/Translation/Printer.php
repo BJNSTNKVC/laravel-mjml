@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation;
 
-use Bjnstnkvc\Mjml\Converter\Escaper;
 use Bjnstnkvc\Mjml\Converter\Nodes\Directive;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
@@ -12,6 +11,7 @@ use Bjnstnkvc\Mjml\Converter\Translation\Statements\Condition;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Literal;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Note;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Choice;
+use Bjnstnkvc\Mjml\Converter\Writing\Escaper;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;

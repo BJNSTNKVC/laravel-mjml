@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Feature\Converter;
+namespace Bjnstnkvc\Mjml\Tests\Feature\Converter\Writing;
 
-use Bjnstnkvc\Mjml\Converter\Parser;
-use Bjnstnkvc\Mjml\Converter\Writer;
+use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
+use Bjnstnkvc\Mjml\Converter\Writing\Writer;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
@@ -22,7 +22,7 @@ class WriterTest extends TestCase
     /**
      * Root folder of the package.
      */
-    private const string ROOT = __DIR__.'/../../..';
+    private const string ROOT = __DIR__.'/../../../..';
 
     #[Test]
     public function it_converts_an_email_that_renders_as_mjml_does(): void
