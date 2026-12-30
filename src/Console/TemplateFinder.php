@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Console;
 
 use Bjnstnkvc\Mjml\Console\Values\Template;
+use Bjnstnkvc\Mjml\Exceptions\TemplateNotFound;
 
 class TemplateFinder
 {
@@ -35,5 +36,15 @@ class TemplateFinder
         }
 
         return $templates;
+    }
+
+    /**
+     * Find a template by its name.
+     *
+     * @throws TemplateNotFound
+     */
+    public function find(string $name): Template
+    {
+        return $this->all()[$name] ?? throw new TemplateNotFound($name);
     }
 }

@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Console\Commands;
 use Bjnstnkvc\Mjml\Console\Concerns\WritesEmails;
 use Bjnstnkvc\Mjml\Console\TemplateFinder;
 use Bjnstnkvc\Mjml\Console\Values\Template;
+use Bjnstnkvc\Mjml\Exceptions\TemplateNotFound;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\App;
@@ -44,20 +45,19 @@ class TemplateCommand extends Command
      */
     public function handle(Filesystem $files, TemplateFinder $finder): int
     {
-        $templates = $finder->all();
         $name = $this->argument('template');
 
         if (blank($name)) {
-            $this->list($templates);
+            $this->list($finder->all());
 
             return self::SUCCESS;
         }
 
-        $template = $templates[$name] ?? null;
-
-        if ($template === null) {
-            $this->components->error("There is no template named {$name}.");
-            $this->list($templates);
+        try {
+            $template = $finder->find($name);
+        } catch (TemplateNotFound $exception) {
+            $this->components->error($exception->getMessage());
+            $this->list($finder->all());
 
             return self::FAILURE;
         }
