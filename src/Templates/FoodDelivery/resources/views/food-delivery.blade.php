@@ -35,7 +35,7 @@
         <mj-section>
             <mj-column>
                 <mj-text align="center" mj-class="small">
-                    Trouble reading this email?
+                    Can't see this email well?
                     <a href="https://example.com" style="color: var(--theme-primary);">Open it in the browser</a>
                 </mj-text>
             </mj-column>
@@ -122,7 +122,7 @@
         <mj-section mj-class="total" padding-top="20px">
             <mj-group>
                 <mj-column width="75%">
-                    <mj-text mj-class="label">Total of products</mj-text>
+                    <mj-text mj-class="label">Subtotal</mj-text>
                 </mj-column>
                 <mj-column width="25%">
                     <mj-text align="right">$19.00</mj-text>
@@ -230,7 +230,7 @@
         <mj-section border-radius="0 0 8px 8px" mj-class="row">
             <mj-column>
                 <mj-text mj-class="small">
-                    Ordered at <b>12:30</b> and delivered at <b>12:55</b>, in 25 minutes.
+                    Arrived at <b>12:55</b>, 25 minutes after you ordered.
                 </mj-text>
             </mj-column>
         </mj-section>
