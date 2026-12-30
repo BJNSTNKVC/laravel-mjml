@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Converted emails whose placeholders become Blade variables, with a list of those to pass and of what isn't supported.
 - A list of what a conversion couldn't carry over, such as unknown components and attributes, with the line of each.
 - A command that lists ready-made emails and copies one into the app, with its images, under a name of your choice.
+- Themes that set the colors, font and default attributes of all emails in one place, with another one for any email.
+- Ready-made emails that take the colors and font of the app's theme.
 - A Basic template with a header, a banner, text and a row of icons, for almost any announcement.
 - A Newsletter template with a few stories, each next to its picture, a large image and links to social networks.
 - A Welcome template with a wide image, a greeting and a button, for the first email after signing up.

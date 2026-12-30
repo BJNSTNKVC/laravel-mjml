@@ -4,15 +4,21 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-all font-family="var(--theme-font)" />
             <mj-section padding="0" />
-            <mj-text color="#525252" font-size="14px" line-height="1.5" />
+            <mj-text color="var(--theme-text)" font-size="14px" line-height="1.5" />
             <mj-divider border-color="#dbe3ee" border-width="1px" padding="20px 25px" />
-            <mj-class name="heading" color="#1e3a5f" font-size="18px" font-weight="bold" line-height="1.3" />
+            <mj-class
+                name="heading"
+                color="var(--theme-primary)"
+                font-size="18px"
+                font-weight="bold"
+                line-height="1.3"
+            />
             <mj-class name="small" font-size="12px" />
         </mj-attributes>
         <mj-style inline="inline">
-            a { color: #1e3a5f; }
+            a { color: var(--theme-primary); }
             .title a { text-decoration: none; }
         </mj-style>
     </mj-head>
@@ -46,8 +52,8 @@
             <mj-column width="50%">
                 <mj-text align="center">Lorem ipsum dolor sit amet</mj-text>
                 <mj-text align="center" mj-class="heading">Spring edition 2030</mj-text>
-                <mj-divider border-color="#c2410c" border-width="2px" padding="5px 25px" />
-                <mj-divider border-color="#c2410c" border-width="2px" padding="5px 25px" width="45%" />
+                <mj-divider border-color="var(--theme-accent)" border-width="2px" padding="5px 25px" />
+                <mj-divider border-color="var(--theme-accent)" border-width="2px" padding="5px 25px" width="45%" />
             </mj-column>
         </mj-section>
 
@@ -66,7 +72,7 @@
         {{-- Editor --}}
         <mj-section>
             <mj-column>
-                <mj-table color="#525252" font-size="14px" line-height="1.5">
+                <mj-table color="var(--theme-text)" font-size="14px" line-height="1.5">
                     <tr>
                         <td style="width: 75px;">
                             <img

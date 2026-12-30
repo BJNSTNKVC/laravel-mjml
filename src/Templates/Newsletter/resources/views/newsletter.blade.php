@@ -4,10 +4,10 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="14px" line-height="1.5" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="14px" line-height="1.5" />
             <mj-divider border-color="#e5e7eb" border-width="1px" padding="20px 0 0" />
-            <mj-class name="heading" color="#1e3a5f" font-size="20px" font-weight="bold" />
+            <mj-class name="heading" color="var(--theme-primary)" font-size="20px" font-weight="bold" />
         </mj-attributes>
     </mj-head>
     <mj-body background-color="#dbe3ee">
@@ -22,7 +22,9 @@
         {{-- Introduction --}}
         <mj-section background-color="#fafafa" padding-bottom="0">
             <mj-column>
-                <mj-text align="center" color="#1e3a5f" font-size="20px">Lorem ipsum dolor sit amet</mj-text>
+                <mj-text align="center" color="var(--theme-primary)" font-size="20px">
+                    Lorem ipsum dolor sit amet
+                </mj-text>
                 <mj-divider />
             </mj-column>
         </mj-section>

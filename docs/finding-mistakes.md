@@ -11,6 +11,8 @@ someone's inbox. The package checks every email while it renders and reports wha
 | Component in the wrong place  | `<mj-text>` directly in `<mj-section>`         |
 | HTML tag that is left out     | `<p>` directly in `<mj-section>`               |
 | Email without a body          | `<mjml>` without `<mj-body>`                   |
+| Theme that doesn't exist      | `theme="wintr"` on `<mjml>`                    |
+| Value its theme doesn't have  | `var(--theme-primry)` in an attribute          |
 | Component outside of an email | `<mj-section>` sent without `<mjml>` around it |
 
 The last one is found when Laravel sends the email. The others are found whenever it renders, previews and tests
@@ -70,6 +72,7 @@ a `ViewException` when a view throws it.
 - MJML also checks values, such as whether a `width` has a unit it knows.
 - MJML doesn't check `<mjml>` itself. Here its attributes are checked too, and so is what goes directly inside it.
 - MJML refuses an email without a body at every level. Here that follows the level like any other mistake.
+- MJML has no [themes](theming.md), so it doesn't check those either.
 - Components inside a text are checked here, while MJML takes them for text.
 - A few attributes MJML accepts without documenting or using them count as unknown: `text-padding` on a section, and
   `background-color` and `vertical-align` on a text.

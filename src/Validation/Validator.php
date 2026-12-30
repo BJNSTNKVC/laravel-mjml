@@ -8,6 +8,7 @@ use Bjnstnkvc\Mjml\Exceptions\InvalidMarkup;
 use Bjnstnkvc\Mjml\Validation\Enums\ValidationLevel;
 use Bjnstnkvc\Mjml\View\Component;
 use Bjnstnkvc\Mjml\View\Placeholders;
+use Bjnstnkvc\Mjml\View\Theme;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
@@ -19,13 +20,13 @@ class Validator
      *
      * @param  list<Problem>  $found  Problems found in it before.
      */
-    public static function check(Component $email, array $found = []): void
+    public static function check(Component $email, Theme $theme, array $found = []): void
     {
         if (self::level()->isSkip()) {
             return;
         }
 
-        $problems = [...$found, ...self::problems($email)];
+        $problems = [...$found, ...self::theme($email, $theme), ...self::problems($email, $theme)];
 
         if ($email->contents('mj-body') === []) {
             $problems[] = Problem::with($email, Message::missingBody());
@@ -55,11 +56,30 @@ class Validator
     }
 
     /**
+     * Problems of the theme itself.
+     *
+     * @return list<Problem>
+     */
+    private static function theme(Component $email, Theme $theme): array
+    {
+        if (! $theme->exists()) {
+            return [Problem::with($email, Message::unknownTheme($theme->name))];
+        }
+
+        $defaults = Collection::make($theme->attributes)
+            ->flatten()
+            ->filter(fn (mixed $value): bool => is_string($value))
+            ->implode("\n");
+
+        return self::missingValues($email, $theme, $theme->missing($defaults));
+    }
+
+    /**
      * Problems of a component and everything inside it.
      *
      * @return list<Problem>
      */
-    private static function problems(Component $component): array
+    private static function problems(Component $component, Theme $theme): array
     {
         $tag = $component->componentName;
         $children = $component->contents();
@@ -67,6 +87,7 @@ class Validator
         $problems = [
             ...self::unknownAttributes($component),
             ...self::unknownElements($component),
+            ...self::missingValues($component, $theme, $component->missing($theme)),
         ];
 
         foreach ($children as $child) {
@@ -76,7 +97,7 @@ class Validator
         }
 
         foreach ($children as $child) {
-            $problems = [...$problems, ...self::problems($child)];
+            $problems = [...$problems, ...self::problems($child, $theme)];
         }
 
         return $problems;
@@ -115,6 +136,17 @@ class Validator
         return Collection::make($component->elements())
             ->map(fn (string $element): Problem => Problem::with($component, Message::unknownElement($element)))
             ->all();
+    }
+
+    /**
+     * Problem of the values a component needs and its theme lacks.
+     *
+     * @param  array<int, string>  $names
+     * @return list<Problem>
+     */
+    private static function missingValues(Component $component, Theme $theme, array $names): array
+    {
+        return $names === [] ? [] : [Problem::with($component, Message::missingValues($names, $theme->name))];
     }
 
     /**

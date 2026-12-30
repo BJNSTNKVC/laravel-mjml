@@ -4,20 +4,26 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="14px" line-height="20px" padding="0" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="14px" line-height="20px" padding="0" />
             <mj-image align="left" padding="0" />
             <mj-class name="row" background-color="#ffffff" padding="0 30px 20px" />
             <mj-class name="total" background-color="#f0f0f0" padding="0 30px 20px" />
-            <mj-class name="heading" color="#1e3a5f" font-size="16px" font-weight="bold" line-height="30px" />
-            <mj-class name="label" color="#1e3a5f" font-weight="bold" />
+            <mj-class
+                name="heading"
+                color="var(--theme-primary)"
+                font-size="16px"
+                font-weight="bold"
+                line-height="30px"
+            />
+            <mj-class name="label" color="var(--theme-primary)" font-weight="bold" />
             <mj-class name="small" font-size="12px" line-height="18px" />
             <mj-class
                 name="number"
                 align="right"
                 background-color="#f0f0f0"
                 border-radius="15px"
-                color="#1e3a5f"
+                color="var(--theme-primary)"
                 font-size="12px"
                 inner-padding="8px 15px"
                 padding="0"
@@ -30,13 +36,13 @@
             <mj-column>
                 <mj-text align="center" mj-class="small">
                     Trouble reading this email?
-                    <a href="https://example.com" style="color: #1e3a5f;">Open it in the browser</a>
+                    <a href="https://example.com" style="color: var(--theme-primary);">Open it in the browser</a>
                 </mj-text>
             </mj-column>
         </mj-section>
 
         {{-- Greeting --}}
-        <mj-section background-color="#1e3a5f" border-radius="8px" padding="0">
+        <mj-section background-color="var(--theme-primary)" border-radius="8px" padding="0">
             <mj-column padding="30px" width="55%">
                 <mj-image alt="Acme" src="{{ asset('images/mail/food-delivery/logo.png') }}" width="50px" />
                 <mj-text color="#ffffff" font-size="20px" font-weight="bold" line-height="30px" padding="25px 0 15px">
@@ -236,7 +242,7 @@
         </mj-section>
 
         {{-- Offer --}}
-        <mj-section background-color="#c2410c" border-radius="8px" padding="0">
+        <mj-section background-color="var(--theme-accent)" border-radius="8px" padding="0">
             <mj-column padding="30px" width="55%">
                 <mj-text color="#ffffff" font-size="20px" font-weight="bold" line-height="30px">
                     Sed ut perspiciatis
@@ -246,7 +252,7 @@
                     align="left"
                     background-color="#ffffff"
                     border-radius="8px"
-                    color="#1e3a5f"
+                    color="var(--theme-primary)"
                     font-size="14px"
                     font-weight="bold"
                     href="https://example.com"
@@ -270,8 +276,9 @@
             <mj-column>
                 <mj-text align="center" mj-class="small">
                     <b>Questions about your order?</b><br />
-                    Write to <a href="mailto:help@example.com" style="color: #1e3a5f;">help@example.com</a> or call
-                    <a href="tel:+15550100" style="color: #1e3a5f;">+1 555 0100</a>.
+                    Write to
+                    <a href="mailto:help@example.com" style="color: var(--theme-primary);">help@example.com</a> or call
+                    <a href="tel:+15550100" style="color: var(--theme-primary);">+1 555 0100</a>.
                 </mj-text>
             </mj-column>
         </mj-section>

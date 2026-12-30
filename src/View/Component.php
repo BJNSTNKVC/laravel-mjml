@@ -191,9 +191,9 @@ abstract class Component extends BladeComponent implements Htmlable
     /**
      * Copy the component and its contents into an email.
      */
-    public function place(Defaults $defaults, ?self $parent = null): static
+    public function place(Defaults $defaults, Theme $theme, ?self $parent = null): static
     {
-        $component = $this->withDefaults($defaults, $parent);
+        $component = $this->withDefaults($defaults, $theme, $parent);
         $component->parent = $parent;
 
         // The head is where an email sets its defaults, but MJML does not apply them
@@ -201,12 +201,13 @@ abstract class Component extends BladeComponent implements Htmlable
         // everything in the body receives the defaults we have been given.
         $inner = $this->componentName === 'mj-head' ? new Defaults : $defaults;
 
+        $markup = $theme->fill($this->markup());
         $parts = [];
         $index = 0;
 
-        foreach ($this->parts() as $part) {
+        foreach ($this->placeholders->split($markup) as $part) {
             if ($part instanceof self) {
-                $part = $part->place($inner, $component);
+                $part = $part->place($inner, $theme, $component);
                 $part->index = $index++;
             } else {
                 $index += Str::matchAll('~<!--.*?-->~s', $part)->count();
@@ -220,7 +221,7 @@ abstract class Component extends BladeComponent implements Htmlable
         foreach ($component->children as $child) {
             $child->total = $index;
         }
-        $component->viewData['slot'] = new Slot($this->markup(), $parts);
+        $component->viewData['slot'] = new Slot($markup, $parts);
 
         return $component;
     }
@@ -295,6 +296,21 @@ abstract class Component extends BladeComponent implements Htmlable
     public function elements(): array
     {
         return Placeholders::elements($this->slot());
+    }
+
+    /**
+     * Names of the values this component needs and a theme lacks.
+     *
+     * @return array<int, string>
+     */
+    public function missing(Theme $theme): array
+    {
+        $texts = Collection::make($this->written())
+            ->filter(fn (mixed $value): bool => is_string($value))
+            ->push($this->slot())
+            ->implode("\n");
+
+        return $theme->missing($texts);
     }
 
     /**
@@ -385,19 +401,24 @@ abstract class Component extends BladeComponent implements Htmlable
     }
 
     /**
-     * Copy the component with its defaults and passed attributes.
+     * Copy the component with every attribute it takes.
      */
-    private function withDefaults(Defaults $defaults, ?self $parent): static
+    private function withDefaults(Defaults $defaults, Theme $theme, ?self $parent): static
     {
         $attributes = $parent instanceof self
             ? $defaults->for($this->componentName, $this->classes() ?? '', $parent->outerClasses(), $parent->childAttributes())
             : [];
 
-        if ($attributes === [] && $this->passed === []) {
+        $filled = Arr::map(
+            [...$attributes, ...$this->passed, ...$this->given],
+            fn (mixed $value): mixed => is_string($value) ? $theme->fill($value) : $value,
+        );
+
+        if ($filled === $this->given) {
             return clone $this;
         }
 
-        $component = static::resolve([...$attributes, ...$this->passed, ...$this->given]);
+        $component = static::resolve($filled);
         $component->componentName = $this->componentName;
         $component->attributes = $this->attributes;
         $component->viewData = $this->viewData;

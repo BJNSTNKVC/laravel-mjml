@@ -4,10 +4,10 @@
         <mj-title>Tickets go on sale Friday</mj-title>
         <mj-preview>Choose yours before everyone else. The password is inside.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="14px" line-height="1.5" />
-            <mj-button background-color="#c2410c" color="#ffffff" font-size="16px" font-weight="bold" />
-            <mj-class name="heading" color="#1e3a5f" font-size="20px" font-weight="bold" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="14px" line-height="1.5" />
+            <mj-button background-color="var(--theme-accent)" color="#ffffff" font-size="16px" font-weight="bold" />
+            <mj-class name="heading" color="var(--theme-primary)" font-size="20px" font-weight="bold" />
             <mj-class name="small" font-size="12px" />
         </mj-attributes>
     </mj-head>
@@ -20,7 +20,7 @@
                 </mj-column>
                 <mj-column>
                     <mj-text align="right" mj-class="small">
-                        <a href="https://example.com" style="color: #1e3a5f">View online</a>
+                        <a href="https://example.com" style="color: var(--theme-primary)">View online</a>
                     </mj-text>
                 </mj-column>
             </mj-group>
@@ -49,7 +49,7 @@
 
         {{-- Tickets and password --}}
         <mj-section
-            background-color="#1e3a5f"
+            background-color="var(--theme-primary)"
             background-repeat="no-repeat"
             background-size="cover"
             background-url="{{ asset('images/mail/ticket-presale/fairground.png') }}"
@@ -89,7 +89,12 @@
         {{-- Sponsors --}}
         <mj-section padding="10px 0">
             <mj-column>
-                <mj-button background-color="#1e3a5f" border-radius="0" color="#fbd38d" href="https://example.com">
+                <mj-button
+                    background-color="var(--theme-primary)"
+                    border-radius="0"
+                    color="#fbd38d"
+                    href="https://example.com"
+                >
                     Meet the sponsors
                 </mj-button>
             </mj-column>
@@ -126,7 +131,7 @@
             <mj-column vertical-align="middle">
                 <mj-text align="center" mj-class="heading" padding-bottom="0">555-0100</mj-text>
                 <mj-text align="center">
-                    <a href="https://example.com" style="color: #1e3a5f">How we use your data</a>
+                    <a href="https://example.com" style="color: var(--theme-primary)">How we use your data</a>
                 </mj-text>
             </mj-column>
             <mj-column vertical-align="middle">

@@ -43,6 +43,23 @@ class MjmlServiceProviderTest extends TestCase
     }
 
     #[Test]
+    public function it_completes_the_default_theme_of_the_app(): void
+    {
+        Config::set('mjml.themes', ['default' => ['primary' => '#7c2d12'], 'winter' => ['primary' => '#0c4a6e']]);
+
+        $this->app?->register(MjmlServiceProvider::class, true);
+
+        $this->assertSame(['primary' => '#0c4a6e'], Config::array('mjml.themes.winter'));
+        $this->assertSame([
+            'primary' => '#7c2d12',
+            'accent' => '#c2410c',
+            'text' => '#525252',
+            'font' => 'Helvetica, Arial, sans-serif',
+            'attributes' => [],
+        ], Config::array('mjml.themes.default'));
+    }
+
+    #[Test]
     #[DataProvider('tags')]
     public function it_publishes_the_icons_of_its_components(string $tag): void
     {

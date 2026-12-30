@@ -4,12 +4,12 @@
         <mj-title>Lorem ipsum dolor</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-all font-family="var(--theme-font)" />
             <mj-text color="#ffffff" font-size="15px" line-height="1.5" />
             <mj-button
                 background-color="#ffffff"
                 border-radius="10px"
-                color="#1e3a5f"
+                color="var(--theme-primary)"
                 font-size="22px"
                 font-weight="bold"
             />
@@ -25,7 +25,7 @@
         </mj-section>
 
         {{-- Title --}}
-        <mj-section background-color="#1e3a5f" padding="0">
+        <mj-section background-color="var(--theme-primary)" padding="0">
             <mj-column>
                 <mj-text font-size="45px" font-weight="bold" line-height="1.2" padding="50px 25px 30px">
                     Lorem ipsum dolor
@@ -34,7 +34,7 @@
         </mj-section>
 
         {{-- Message --}}
-        <mj-section background-color="#1e3a5f">
+        <mj-section background-color="var(--theme-primary)">
             <mj-column>
                 <mj-text color="#fbd38d" mj-class="greeting">Dolor sit amet,</mj-text>
                 <mj-text mj-class="greeting">Consectetur adipiscing elit.</mj-text>

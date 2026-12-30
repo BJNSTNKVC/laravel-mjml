@@ -39,6 +39,26 @@ class Message
     }
 
     /**
+     * Describe a theme the app doesn't have.
+     */
+    public static function unknownTheme(string $name): string
+    {
+        return "Theme {$name} doesn't exist";
+    }
+
+    /**
+     * Describe values a theme doesn't have.
+     *
+     * @param  non-empty-array<int, string>  $names
+     */
+    public static function missingValues(array $names, string $theme): string
+    {
+        $list = Arr::join($names, ', ');
+
+        return "Theme {$theme} has no {$list}";
+    }
+
+    /**
      * Describe an email without a body.
      */
     public static function missingBody(): string

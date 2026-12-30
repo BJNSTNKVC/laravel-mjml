@@ -100,6 +100,18 @@ class ValidatorTest extends TestCase
         $this->assertSame($problems, $this->problems(fn (): string => $this->html($email)));
     }
 
+    /**
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('themes')]
+    public function it_reports_mistakes_with_themes(string $email, array $problems): void
+    {
+        Config::set('mjml.themes.winter', ['attributes' => ['mj-text' => ['color' => 'var(--theme-ice)']]]);
+
+        $this->assertSame($problems, $this->problems(fn (): string => $this->html($email)));
+    }
+
     #[Test]
     public function it_logs_invalid_markup_and_renders_the_email(): void
     {
@@ -198,6 +210,37 @@ class ValidatorTest extends TestCase
             ],
             'attributes for every tag' => [
                 '<x-mjml><x-mj-head><x-mj-attributes><x-mj-all font-family="Arial" /></x-mj-attributes></x-mj-head><x-mj-body /></x-mjml>',
+                [],
+            ],
+        ];
+    }
+
+    /**
+     * Emails with a theme and the problems in them.
+     *
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function themes(): array
+    {
+        return [
+            'values of the theme' => [
+                '<x-mjml theme="default"><x-mj-body background-color="var(--theme-primary)" /></x-mjml>',
+                [],
+            ],
+            'unknown theme' => [
+                '<x-mjml theme="summer"><x-mj-body /></x-mjml>',
+                ["mjml — Theme summer doesn't exist"],
+            ],
+            'unknown value in the theme' => [
+                '<x-mjml theme="winter"><x-mj-body /></x-mjml>',
+                ['mjml — Theme winter has no ice'],
+            ],
+            'unknown values in an attribute and a style' => [
+                '<x-mjml><x-mj-head><x-mj-style>a { color: var(--theme-link); fill: var(--theme-link); margin: var(--theme-gap); }</x-mj-style></x-mj-head><x-mj-body background-color="var(--theme-page)" /></x-mjml>',
+                ['mj-style — Theme default has no link, gap', 'mj-body — Theme default has no page'],
+            ],
+            'unknown value with another to fall back on' => [
+                '<x-mjml><x-mj-body background-color="var(--theme-page, #ffffff)" /></x-mjml>',
                 [],
             ],
         ];

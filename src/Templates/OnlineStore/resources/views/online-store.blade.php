@@ -4,7 +4,7 @@
         <mj-title>Forty new plants in our store</mj-title>
         <mj-preview>From a cactus for your desk to a whole garden in a jar.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-all font-family="var(--theme-font)" />
             <mj-text color="#43213f" font-size="15px" line-height="1.5" />
             <mj-image padding="0" />
             <mj-button

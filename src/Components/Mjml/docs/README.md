@@ -47,6 +47,7 @@ whole email is, so without it they don't render.
 | `owa`     | None    | Set to `desktop` to show the desktop version in older, self-hosted Outlook.com inboxes. |
 | `lang`    | `und`   | Language the email is written in, such as `es`. `und` stands for an unknown one.        |
 | `dir`     | `auto`  | Direction the email is read in: `ltr`, `rtl` or `auto`.                                 |
+| `theme`   | None    | [Theme](../../../../docs/theming.md) of the email, instead of the one of the app.       |
 
 An empty attribute counts as a missing one. As in MJML, every other attribute is left out of the email.
 
@@ -116,4 +117,5 @@ breaks readers never see. Text that shows them keeps them. See
 
 The document is the one MJML 5.4 makes, apart from its whitespace, which MJML only reduces with its `minify` option.
 MJML refuses an email without a body, while here it comes out empty and is
-[reported](../../../../docs/finding-mistakes.md), unless the package is set to be strict.
+[reported](../../../../docs/finding-mistakes.md), unless the package is set to be strict. The `theme` attribute isn't part
+of MJML.

@@ -4,21 +4,27 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="14px" line-height="1.5" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="14px" line-height="1.5" />
             <mj-button
-                background-color="#c2410c"
+                background-color="var(--theme-accent)"
                 border-radius="6px"
                 color="#ffffff"
                 font-size="14px"
                 font-weight="bold"
             />
             <mj-divider border-color="#c3cfde" border-width="1px" />
-            <mj-class name="heading" color="#1e3a5f" font-size="20px" font-weight="bold" line-height="1.2" />
+            <mj-class
+                name="heading"
+                color="var(--theme-primary)"
+                font-size="20px"
+                font-weight="bold"
+                line-height="1.2"
+            />
             <mj-class name="small" font-size="12px" />
         </mj-attributes>
         <mj-style inline="inline">
-            a { color: #1e3a5f; }
+            a { color: var(--theme-primary); }
         </mj-style>
     </mj-head>
     <mj-body background-color="#f0f0f0">
@@ -35,7 +41,7 @@
         </mj-section>
 
         {{-- Introduction --}}
-        <mj-section background-color="#1e3a5f">
+        <mj-section background-color="var(--theme-primary)">
             <mj-column>
                 <mj-text color="#ffffff" mj-class="heading">Hello John,</mj-text>
                 <mj-text color="#dbe3ee">
@@ -115,7 +121,7 @@
         </mj-section>
 
         {{-- Closing --}}
-        <mj-section background-color="#1e3a5f">
+        <mj-section background-color="var(--theme-primary)">
             <mj-column>
                 <mj-text color="#ffffff">
                     Until the next song,<br />
