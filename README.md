@@ -1,8 +1,8 @@
 # Laravel MJML
 
-[MJML](https://mjml.io) for Laravel, written in pure Blade. Write emails with MJML's own tags right in your views, next
-to the variables, loops and conditions you already use. They look right on phones and in classic Outlook, and render
-in PHP alone, with no Node, binary or outside service.
+An unofficial port of [MJML](https://mjml.io) for Laravel, written in pure Blade. Write emails with MJML's own tags
+right in your views, next to the variables, loops and conditions you already use. They look right on phones and in
+classic Outlook, and render in PHP alone, with no Node, binary or outside service.
 
 <picture>
     <source
@@ -150,6 +150,8 @@ See [contributing](CONTRIBUTING.md) to run the package locally.
 - [Juice](https://github.com/Automattic/juice) by Automattic, which the code that puts CSS on the elements is ported
   from.
 - [Simple Icons](https://simpleicons.org), where the icons of the social networks come from.
+
+MJML is made by Mailjet. This package is a separate project, neither affiliated with Mailjet nor endorsed by them.
 
 ## License
 
