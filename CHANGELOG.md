@@ -78,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A guide for those who know MJML, with the same email in both and everything that works differently in Blade.
 - Guidelines and a skill for AI assistants that use Laravel Boost, so they write emails with the right attributes.
 - A README with a picture of the emails, a quick start and links to every component, template and guide.
+- Credits for MJML and Juice, which the package is ported from, with their copyright notices in the license.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
