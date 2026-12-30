@@ -598,6 +598,19 @@ its size and that it has no mistakes. The tests of a template cover the rest:
 - The browser test extends `Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase`, which serves the template with its images.
   It also checks that they all load and that nothing is wider than a phone, which leaves the layout to the test itself.
 
+## AI guidelines
+
+[Laravel Boost](https://github.com/laravel/boost) gives the files in `resources/boost` to
+[AI assistants](docs/ai-assistants.md) in apps that use the package:
+
+- `guidelines/core.blade.php` is in every session of an assistant, so keep it to the rules that matter most. Boost
+  renders it with Blade, which is why all of it is in `@verbatim`.
+- `skills/mjml-development/SKILL.md` has everything else, and is read when an assistant works on an email.
+
+The docs aren't part of what Composer installs, so neither file can link to them. `AiGuidelinesTest` compares the
+attributes, defaults and nesting in the skill with the components, looks for every command and option, and renders the
+emails. Update the text by hand when any of them changes how it works.
+
 ## Comparing with MJML
 
 Components are tested against the output of MJML itself. Each fixture is an `.mjml` file in a `Fixtures` folder, with
