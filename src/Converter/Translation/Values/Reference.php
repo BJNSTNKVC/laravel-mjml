@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation\Values;
 
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Operand;
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Override;
 
-readonly class Reference
+readonly class Reference extends Operand
 {
     /**
      * Pattern of a key that is safe in a view.
@@ -17,22 +20,22 @@ readonly class Reference
     /**
      * Create a new reference instance.
      *
-     * @param  string  $base  PHP that gives the value the path starts at.
-     * @param  string  $optional  The same, for a view that may lack its variable.
-     * @param  list<string>  $variables  Names of the variables a view has to get.
+     * @param  string  $base  Value the path starts at, in PHP.
+     * @param  string  $optional  The same, when its variable may be missing.
+     * @param  list<string>  $variables  Names of the variables it needs.
      * @param  list<string>  $keys  Path to the value.
      * @param  string|null  $name  Name of the variable it starts at.
-     * @param  bool  $isBoolean  Whether the value is always true or false.
+     * @param  Kind  $kind  Kind of the value.
      */
     private function __construct(
         private string $base,
         private string $optional,
-        public array $variables = [],
+        array $variables = [],
         private array $keys = [],
         private ?string $name = null,
-        public bool $isBoolean = false,
+        Kind $kind = Kind::Unknown,
     ) {
-        //
+        parent::__construct($variables, $kind);
     }
 
     /**
@@ -46,9 +49,17 @@ readonly class Reference
     /**
      * Refer to a variable that the view sets itself.
      */
-    public static function local(string $name): self
+    public static function local(string $name, Kind $kind = Kind::Unknown): self
     {
-        return new self("\${$name}", "\${$name}", name: $name);
+        return new self("\${$name}", "\${$name}", name: $name, kind: $kind);
+    }
+
+    /**
+     * Refer to a variable that the view only sometimes sets.
+     */
+    public static function possible(string $name, Kind $kind = Kind::Unknown): self
+    {
+        return new self("\${$name} ?? null", "\${$name} ?? null", [$name], name: $name, kind: $kind);
     }
 
     /**
@@ -56,7 +67,9 @@ readonly class Reference
      */
     public static function loop(string $property, bool $isBoolean = false): self
     {
-        return new self("\$loop->{$property}", "\$loop->{$property}", isBoolean: $isBoolean);
+        $php = "\$loop->{$property}";
+
+        return new self($php, $php, kind: $isBoolean ? Kind::Boolean : Kind::Number);
     }
 
     /**
@@ -65,6 +78,31 @@ readonly class Reference
     public static function accepts(string $key): bool
     {
         return Str::isMatch(self::KEY, $key);
+    }
+
+    /**
+     * Write the value in PHP.
+     */
+    public function php(): string
+    {
+        return $this->at($this->base);
+    }
+
+    /**
+     * Write the value in PHP, even without its variable.
+     */
+    public function optional(): string
+    {
+        return $this->at($this->optional);
+    }
+
+    /**
+     * Name of the value.
+     */
+    #[Override]
+    public function name(): ?string
+    {
+        return Collection::make($this->keys)->last() ?? $this->name;
     }
 
     /**
@@ -82,9 +120,10 @@ readonly class Reference
     /**
      * Refer to the value inside this one under another's name.
      */
-    public function lookup(self $key): self
+    public function lookup(Operand $key): self
     {
-        $php = "data_get({$this->optional()}, [{$key->optional()}])";
+        $text = $key->kind === Kind::Text ? "(string) {$key->part(isOptional: true)}" : $key->optional();
+        $php = "data_get({$this->optional()}, [{$text}])";
         $variables = Collection::make([...$this->variables, ...$key->variables])->unique()->all();
 
         return new self($php, $php, array_values($variables));
@@ -99,42 +138,7 @@ readonly class Reference
     }
 
     /**
-     * Name of the value.
-     */
-    public function name(): ?string
-    {
-        return Collection::make($this->keys)->last() ?? $this->name;
-    }
-
-    /**
-     * Write PHP that gives the value.
-     */
-    public function php(): string
-    {
-        return $this->at($this->base);
-    }
-
-    /**
-     * Write PHP that gives the value of an optional variable.
-     */
-    public function optional(): string
-    {
-        return $this->at($this->optional);
-    }
-
-    /**
-     * Write PHP that gives the value, or an empty list.
-     */
-    public function items(): string
-    {
-        return Str::of($this->optional())
-            ->replaceEnd(' ?? null', '')
-            ->append(' ?? []')
-            ->toString();
-    }
-
-    /**
-     * Write PHP that follows the path from a value.
+     * Write the path to the value in PHP.
      */
     private function at(string $base): string
     {

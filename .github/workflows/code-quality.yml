@@ -75,6 +75,9 @@ jobs:
       - name: Install MJML
         run: npm ci --no-audit --no-fund
 
+      - name: Install Jinja
+        run: sudo apt-get install --yes python3-jinja2
+
       - name: Generate the official output
         run: npm run fixtures
 

@@ -8,12 +8,20 @@ use Bjnstnkvc\Mjml\Converter\Document;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
 use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Variable;
+use Bjnstnkvc\Mjml\Helpers\Value;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 readonly class Translation
 {
+    /**
+     * Classes that statements can call.
+     *
+     * @var list<class-string>
+     */
+    private const array CLASSES = [Value::class, Str::class];
+
     /**
      * Create a new translation instance.
      *
@@ -71,12 +79,16 @@ readonly class Translation
     }
 
     /**
-     * Whether the email has to check values.
+     * Classes that the email calls.
+     *
+     * @return list<class-string>
      */
-    public function checksValues(): bool
+    public function classes(): array
     {
-        return Collection::make($this->statements)
-            ->contains(fn (Statement $statement): bool => Str::contains($statement->toBlade(), 'Value::'));
+        $blade = Collection::make($this->statements)->map(fn (Statement $statement): string => $statement->toBlade())->implode("\n");
+        $classes = Arr::where(self::CLASSES, fn (string $class): bool => Str::contains($blade, class_basename($class).'::'));
+
+        return array_values($classes);
     }
 
     /**

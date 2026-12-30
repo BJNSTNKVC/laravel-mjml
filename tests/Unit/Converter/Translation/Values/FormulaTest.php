@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bjnstnkvc\Mjml\Tests\Unit\Converter\Translation\Values;
+
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Operand;
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
+use Bjnstnkvc\Mjml\Converter\Translation\Values\Formula;
+use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+class FormulaTest extends TestCase
+{
+    /**
+     * @param  list<string>  $variables
+     */
+    #[Test]
+    #[DataProvider('formulas')]
+    public function it_writes_a_value_in_php(Operand $formula, string $php, string $optional, string $condition, array $variables): void
+    {
+        $this->assertSame($php, $formula->php());
+        $this->assertSame($optional, $formula->optional());
+        $this->assertSame($condition, $formula->condition());
+        $this->assertSame($variables, $formula->variables);
+        $this->assertNull($formula->name());
+    }
+
+    #[Test]
+    #[DataProvider('texts')]
+    public function it_writes_a_text_that_blade_never_runs(string $text, string $php): void
+    {
+        $formula = Formula::text($text);
+
+        $this->assertSame($php, $formula->php());
+        $this->assertSame($text, $formula->text);
+    }
+
+    #[Test]
+    public function it_writes_a_value_to_go_through(): void
+    {
+        $a = Reference::variable('a');
+        $list = Formula::list($a);
+
+        $this->assertSame('[$a ?? null]', $list->items());
+        $this->assertSame('$a ?? [$a ?? null]', Formula::fallback($a, $list)->items());
+        $this->assertSame('(Value::isTruthy($a ?? null) ? ($a ?? null) : ($a ?? null)) ?? []', Formula::choice($a, $a, $a)->items());
+    }
+
+    #[Test]
+    public function it_only_adds_the_brackets_that_php_needs(): void
+    {
+        $a = Reference::variable('a');
+        $sum = Formula::operation($a, '-', $a, Kind::Number);
+        $product = Formula::operation($a, '*', $a, Kind::Number);
+
+        $this->assertSame('$a - $a - $a', Formula::operation($sum, '-', $a, Kind::Number)->php());
+        $this->assertSame('$a - ($a - $a)', Formula::operation($a, '-', $sum, Kind::Number)->php());
+        $this->assertSame('($a - $a) * $a', Formula::operation($sum, '*', $a, Kind::Number)->php());
+        $this->assertSame('$a - $a * $a', Formula::operation($a, '-', $product, Kind::Number)->php());
+        $this->assertSame('-($a - $a)', Formula::negative($sum)->php());
+        $this->assertSame('($a > $a) === $a', Formula::operation(Formula::operation($a, '>', $a, Kind::Boolean), '===', $a, Kind::Boolean)->php());
+    }
+
+    /**
+     * Formulas, with their PHP, their condition and their variables.
+     *
+     * @return array<string, array{Operand, string, string, string, list<string>}>
+     */
+    public static function formulas(): array
+    {
+        $a = Reference::variable('a');
+        $b = Reference::variable('b');
+        $isLast = Reference::loop('last', isBoolean: true);
+
+        return [
+            'number' => [Formula::number('5'), '5', '5', 'Value::isTruthy(5)', []],
+            'true' => [Formula::boolean(true), 'true', 'true', 'true', []],
+            'nothing' => [Formula::nothing(), 'null', 'null', 'Value::isTruthy(null)', []],
+            'blank' => [Formula::blank(), 'null', 'null', 'Value::isTruthy(null)', []],
+            'call' => [Formula::call('abs', Kind::Number, $a), 'abs($a)', 'abs($a ?? null)', 'Value::isTruthy(abs($a ?? null))', ['a']],
+            'methods for texts' => [
+                Formula::fluent(Formula::fluent($a, 'trim'), 'upper'),
+                'Str::of($a)->trim()->upper()',
+                'Str::of($a ?? null)->trim()->upper()',
+                'Value::isTruthy(Str::of($a ?? null)->trim()->upper())',
+                ['a'],
+            ],
+            'values that take turns' => [
+                Formula::cycle(Reference::loop('index'), [$a, $b]),
+                '[$a, $b][$loop->index % 2]',
+                '[$a ?? null, $b ?? null][$loop->index % 2]',
+                'Value::isTruthy([$a ?? null, $b ?? null][$loop->index % 2])',
+                ['a', 'b'],
+            ],
+            'any' => [
+                Formula::any([$a, $b]),
+                'Value::isTruthy($a ?? null) ? $a : $b',
+                'Value::isTruthy($a ?? null) ? ($a ?? null) : ($b ?? null)',
+                'Value::isTruthy($a ?? null) || Value::isTruthy($b ?? null)',
+                ['a', 'b'],
+            ],
+            'all' => [
+                Formula::all([$a, $isLast, $isLast]),
+                'Value::isTruthy($a ?? null) ? ($loop->last ? $loop->last : $loop->last) : $a',
+                'Value::isTruthy($a ?? null) ? ($loop->last ? $loop->last : $loop->last) : ($a ?? null)',
+                'Value::isTruthy($a ?? null) && $loop->last && $loop->last',
+                ['a'],
+            ],
+            'all true or false' => [
+                Formula::all([$isLast, Formula::not($a)]),
+                '$loop->last && Value::isFalsy($a ?? null)',
+                '$loop->last && Value::isFalsy($a ?? null)',
+                '$loop->last && Value::isFalsy($a ?? null)',
+                ['a'],
+            ],
+            'only one' => [Formula::any([$isLast]), '$loop->last', '$loop->last', '$loop->last', []],
+            'opposite of several' => [
+                Formula::not(Formula::any([$a, $b])),
+                '! (Value::isTruthy($a ?? null) || Value::isTruthy($b ?? null))',
+                '! (Value::isTruthy($a ?? null) || Value::isTruthy($b ?? null))',
+                '! (Value::isTruthy($a ?? null) || Value::isTruthy($b ?? null))',
+                ['a', 'b'],
+            ],
+            'opposite of an opposite' => [
+                Formula::not(Formula::not($isLast)),
+                '! (! $loop->last)',
+                '! (! $loop->last)',
+                '! (! $loop->last)',
+                [],
+            ],
+        ];
+    }
+
+    /**
+     * Texts, with their PHP.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function texts(): array
+    {
+        return [
+            'nothing' => ['', "''"],
+            'words' => ['Hello, Zoë!', "'Hello, Zoë!'"],
+            'directive' => ['@if', "chr(64).'if'"],
+            'echo' => ['{{ a }}', "chr(123).chr(123).' a '.chr(125).chr(125)"],
+            'quotes' => ["'\"\\", 'chr(39).chr(34).chr(92)'],
+            'line break' => ["a\nb", "'a'.chr(10).'b'"],
+            'attribute of a component' => [' :a', "' '.chr(58).'a'"],
+            'colon after a word' => ['a: b', "'a: b'"],
+            'variable' => ['$a', "'\$a'"],
+        ];
+    }
+}

@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Converter\Translation\Statements;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Block;
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Operand;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
 use Bjnstnkvc\Mjml\Converter\Translation\Enums\Check;
-use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
+use Illuminate\Support\Collection;
 use Override;
 
 readonly class Condition extends Block
@@ -16,14 +17,16 @@ readonly class Condition extends Block
     /**
      * Create a new condition instance.
      *
-     * @param  string  $php  PHP that gives true or false.
+     * @param  string  $php  Condition in PHP.
      * @param  list<string>  $variables  Names of the variables in it.
      * @param  Scope  $scope  Scope of what is inside it.
+     * @param  list<Assignment>  $defaults  Assignments that run before it.
      */
     public function __construct(
         public string $php,
         private array $variables,
         Scope $scope,
+        private array $defaults = [],
     ) {
         parent::__construct($scope);
     }
@@ -31,9 +34,17 @@ readonly class Condition extends Block
     /**
      * Create the condition that a value passes a check.
      */
-    public static function when(Check $check, Reference $value, Scope $scope): self
+    public static function when(Check $check, Operand $value, Scope $scope): self
     {
         return new self($check->php($value), $value->variables, $scope);
+    }
+
+    /**
+     * Create the condition that a value is truthy.
+     */
+    public static function that(Operand $value, Scope $scope): self
+    {
+        return new self($value->condition(), $value->variables, $scope);
     }
 
     /**
@@ -41,7 +52,9 @@ readonly class Condition extends Block
      */
     public function toBlade(): string
     {
-        return "@if({$this->php})";
+        $defaults = Collection::make($this->defaults)->map(fn (Assignment $default): string => $default->toBlade());
+
+        return "{$defaults->implode('')}@if({$this->php})";
     }
 
     /**
@@ -52,7 +65,9 @@ readonly class Condition extends Block
     #[Override]
     public function variables(): array
     {
-        return $this->variables;
+        $variables = Collection::make($this->defaults)->flatMap(fn (Assignment $default): array => $default->variables());
+
+        return [...$variables, ...$this->variables];
     }
 
     /**
@@ -73,5 +88,15 @@ readonly class Condition extends Block
 
         /** @var list<Otherwise> $others */
         return [$this, ...$others, new End('if')];
+    }
+
+    /**
+     * Copy the condition with assignments that run before it.
+     *
+     * @param  list<Assignment>  $defaults
+     */
+    public function withDefaults(array $defaults): self
+    {
+        return new self($this->php, $this->variables, $this->scope, $defaults);
     }
 }

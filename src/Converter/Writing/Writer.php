@@ -16,7 +16,6 @@ use Bjnstnkvc\Mjml\Converter\Translation\Statements\Note;
 use Bjnstnkvc\Mjml\Converter\Translation\Translation;
 use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Helpers\Tags;
-use Bjnstnkvc\Mjml\Helpers\Value;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -43,11 +42,6 @@ class Writer
     private const string PREFORMATTED = '~<(?:pre|textarea)\b|white-space~i';
 
     /**
-     * Directive that lets a view check values.
-     */
-    private const string CHECKS = "@use('".Value::class."')";
-
-    /**
      * Create a new writer instance.
      *
      * @param  Printer|null  $printer  Printer of what is written in another template language.
@@ -72,7 +66,9 @@ class Writer
     {
         $view = (new self(new Printer($translation)))->document($translation->document);
 
-        return $translation->checksValues() ? self::CHECKS."\n{$view}" : $view;
+        $imports = Collection::make($translation->classes())->map(fn (string $class): string => "@use('{$class}')\n");
+
+        return $imports->implode('').$view;
     }
 
     /**
@@ -191,7 +187,7 @@ class Writer
      */
     private function html(string $html, int $depth): string
     {
-        $needsBlade = Script::isIn($html) || Str::contains($html, ['{{', '{!!', '<?', '@endverbatim']);
+        $needsBlade = Script::isIn($html) || Str::contains($html, ['{{', '{!!', '<?', '@endverbatim', '@endphp']);
 
         if ($needsBlade || Escaper::findsNoComponents($html)) {
             return self::indent($this->text($html), $depth);

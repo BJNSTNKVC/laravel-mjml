@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Console;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Handlebars;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Jinja;
 use Illuminate\Support\Str;
 
 class SyntaxFinder
@@ -17,6 +18,7 @@ class SyntaxFinder
      */
     private const array SYNTAXES = [
         'handlebars' => Handlebars::class,
+        'jinja' => Jinja::class,
     ];
 
     /**

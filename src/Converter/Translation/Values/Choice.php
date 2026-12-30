@@ -18,7 +18,7 @@ readonly class Choice
     /**
      * Create a new choice instance.
      *
-     * @param  string  $condition  PHP that gives true or false.
+     * @param  string  $condition  Condition in PHP.
      * @param  list<self|Output|string>  $contents  What to print when it gives true.
      * @param  list<self|Output|string>  $others  What to print when it gives false.
      */
@@ -107,7 +107,7 @@ readonly class Choice
     }
 
     /**
-     * Write PHP that joins contents.
+     * Write contents in PHP, joined together.
      *
      * @param  list<self|Output|string>  $contents
      * @param  bool  $isHtml  Whether its values are escaped here.
@@ -123,7 +123,7 @@ readonly class Choice
                 $part instanceof self => "({$part->php($isHtml)})",
                 is_string($part) => Escaper::string($part),
                 $isHtml && ! $part->isHtml => "e({$part->php()})",
-                default => $part->isBoolean() ? "({$part->php()})" : $part->php(),
+                default => $part->part(),
             })
             ->implode('.');
     }

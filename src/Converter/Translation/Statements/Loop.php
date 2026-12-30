@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Converter\Translation\Statements;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Block;
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Operand;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
+use Bjnstnkvc\Mjml\Converter\Translation\Values\Formula;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
 
@@ -16,20 +20,26 @@ readonly class Loop extends Block
     /**
      * Create a new loop instance.
      *
-     * @param  Reference  $list  Values to go through.
+     * @param  Operand  $list  Values to go through.
      * @param  string  $item  Variable with the current one.
      * @param  string  $key  Variable with its key.
      * @param  Scope  $scope  Scope of what is inside it.
      * @param  bool  $hasKey  Whether anything uses the key.
      * @param  bool  $hasElse  Whether it has a part for an empty list.
+     * @param  Condition|null  $condition  Condition that its items have to pass.
+     * @param  bool  $mayTakeKeys  Whether it may go through the keys instead.
+     * @param  bool  $takesKeys  Whether it goes through the keys instead.
      */
     private function __construct(
-        private Reference $list,
+        private Operand $list,
         private string $item,
         private string $key,
         Scope $scope,
         private bool $hasKey,
         private bool $hasElse = false,
+        private ?Condition $condition = null,
+        private bool $mayTakeKeys = false,
+        private bool $takesKeys = false,
     ) {
         parent::__construct($scope);
     }
@@ -39,8 +49,9 @@ readonly class Loop extends Block
      *
      * @param  string|null  $item  Name the file gives the current value.
      * @param  string|null  $key  Name the file gives its key.
+     * @param  bool  $mayTakeKeys  Whether it may go through the keys instead.
      */
-    public static function over(Reference $list, Scope $scope, ?string $item = null, ?string $key = null): self
+    public static function over(Operand $list, Scope $scope, ?string $item = null, ?string $key = null, bool $mayTakeKeys = false): self
     {
         $itemVariable = $scope->pick($item ?? self::singular($list));
         $keyVariable = $scope->loop($itemVariable, $itemVariable)->pick($key ?? 'key');
@@ -57,7 +68,7 @@ readonly class Loop extends Block
 
         $inside = $scope->loop($itemVariable, $keyVariable)->with($names);
 
-        return new self($list, $itemVariable, $keyVariable, $inside, $key !== null);
+        return new self($list, $itemVariable, $keyVariable, $inside, $key !== null, mayTakeKeys: $mayTakeKeys);
     }
 
     /**
@@ -68,7 +79,7 @@ readonly class Loop extends Block
         $directive = $this->directive();
         $item = $this->hasKey ? "\${$this->key} => \${$this->item}" : "\${$this->item}";
 
-        return "@{$directive}({$this->list->items()} as {$item})";
+        return "@{$directive}({$this->items()->items()} as {$item})";
     }
 
     /**
@@ -79,7 +90,7 @@ readonly class Loop extends Block
     #[Override]
     public function variables(): array
     {
-        return $this->list->variables;
+        return $this->items()->variables;
     }
 
     /**
@@ -100,7 +111,7 @@ readonly class Loop extends Block
             return null;
         }
 
-        $loop = new self($this->list, $this->item, $this->key, $this->scope, $this->hasKey, hasElse: true);
+        $loop = $this->copy(hasElse: true);
 
         return [$loop, new Otherwise(directive: 'empty'), new End($loop->directive())];
     }
@@ -110,25 +121,87 @@ readonly class Loop extends Block
      */
     public function entered(): self
     {
-        $scope = $this->scope->enter(Reference::local($this->item));
-
-        return new self($this->list, $this->item, $this->key, $scope, $this->hasKey, $this->hasElse);
+        return $this->copy(scope: $this->scope->enter(Reference::local($this->item)));
     }
 
     /**
-     * Copy the loop with its key, if contents use it.
+     * Copy the loop with the items that pass a condition.
+     */
+    public function filter(Condition $condition): self
+    {
+        return $this->copy(condition: $condition);
+    }
+
+    /**
+     * Copy the loop with the keys that its contents use.
      *
      * @param  list<Statement>  $contents
      */
     public function keyedFor(array $contents): self
     {
-        $isUsed = false;
+        $blade = Collection::make($contents)
+            ->map(fn (Statement $statement): string => $statement->toBlade())
+            ->push($this->condition->php ?? '')
+            ->implode("\n");
 
-        foreach ($contents as $statement) {
-            $isUsed = $isUsed || Str::isMatch("~\\\${$this->key}\b~", $statement->toBlade());
+        return $this->copy(
+            hasKey: $this->hasKey || Str::isMatch("~\\\${$this->key}\b~", $blade),
+            takesKeys: $this->mayTakeKeys && $this->looksItselfUp($blade),
+        );
+    }
+
+    /**
+     * Copy the loop with some of it changed.
+     */
+    private function copy(
+        ?Scope $scope = null,
+        ?bool $hasKey = null,
+        ?bool $hasElse = null,
+        ?Condition $condition = null,
+        ?bool $takesKeys = null,
+    ): self {
+        return new self(
+            $this->list,
+            $this->item,
+            $this->key,
+            $scope ?? $this->scope,
+            $hasKey ?? $this->hasKey,
+            $hasElse ?? $this->hasElse,
+            $condition ?? $this->condition,
+            $this->mayTakeKeys,
+            $takesKeys ?? $this->takesKeys,
+        );
+    }
+
+    /**
+     * What the loop goes through.
+     */
+    private function items(): Operand
+    {
+        if (! $this->takesKeys && ! $this->condition instanceof Condition) {
+            return $this->list;
         }
 
-        return new self($this->list, $this->item, $this->key, $this->scope, $this->hasKey || $isUsed, $this->hasElse);
+        $values = Formula::call('Value::items', Kind::List, $this->list);
+        $items = $this->takesKeys ? Formula::method($values, 'keys', Kind::List) : $values;
+
+        if (! $this->condition instanceof Condition) {
+            return $items;
+        }
+
+        $usesKey = Str::isMatch("~\\\${$this->key}\b~", $this->condition->php);
+        $names = $usesKey ? "\${$this->item}, \${$this->key}" : "\${$this->item}";
+
+        return Formula::filter($items, $names, $this->condition->php, $this->condition->variables());
+    }
+
+    /**
+     * Whether contents look up the items in the same list.
+     */
+    private function looksItselfUp(string $blade): bool
+    {
+        return $this->list instanceof Reference
+            && Str::contains($blade, $this->list->lookup(Reference::local($this->item))->php());
     }
 
     /**
@@ -142,7 +215,7 @@ readonly class Loop extends Block
     /**
      * Name for one of the values in a list.
      */
-    private static function singular(Reference $list): string
+    private static function singular(Operand $list): string
     {
         $name = Str::replace(['-', ' '], '_', $list->name() ?? '');
         $singular = Str::singular($name);

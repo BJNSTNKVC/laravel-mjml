@@ -34,7 +34,7 @@ class ConvertCommand extends Command
     protected $signature = 'mjml:convert
         {path* : MJML files to convert, or folders of them}
         {--output= : Folder for the Blade emails, resources/views/mail by default}
-        {--syntax= : Template language the files are written in, such as handlebars}
+        {--syntax= : Template language the files are written in, such as handlebars or jinja}
         {--force : Overwrite emails that already exist}';
 
     /**
@@ -147,7 +147,7 @@ class ConvertCommand extends Command
     private static function unsupported(?Syntax $syntax): string
     {
         if ($syntax instanceof Syntax) {
-            return "Not everything in {$syntax->name()} is supported, such as helpers of your own, so emails show what is listed as text.";
+            return "Not everything in {$syntax->name()} is supported, such as helpers or filters of your own, so emails show what is listed as text.";
         }
 
         $names = Collection::make(SyntaxFinder::names())
