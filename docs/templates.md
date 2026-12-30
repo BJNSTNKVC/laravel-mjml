@@ -11,6 +11,7 @@ Each has a page with its previews, its contents and the images to replace:
 |-----------------------------------------------------------------------|-----------------------------------------------------------------------|
 | [Appointment Alert](../src/Templates/AppointmentAlert/docs/README.md) | The date of an appointment, with buttons to reschedule or cancel it.  |
 | [Art Exhibition](../src/Templates/ArtExhibition/docs/README.md)       | An exhibition, with its dates, place, hours and a large picture.      |
+| [Article Digest](../src/Templates/ArticleDigest/docs/README.md)       | One lead article, and three smaller ones with a picture each.         |
 | [Basic](../src/Templates/Basic/docs/README.md)                        | A header, a banner, text and a row of icons.                          |
 | [Black Friday](../src/Templates/BlackFriday/docs/README.md)           | A large image, one big offer with its code and a button.              |
 | [Card](../src/Templates/Card/docs/README.md)                          | A single message with a button, on a card with a picture.             |
