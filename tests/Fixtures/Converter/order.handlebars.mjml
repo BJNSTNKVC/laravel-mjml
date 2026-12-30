@@ -1,0 +1,63 @@
+{{!-- Sent after an order, never to <mj-text> guests --}}
+<mjml lang="{{language}}">
+  <mj-head>
+    <mj-title>Order {{order.number}}{{#if order.paid}} (paid){{/if}}</mj-title>
+    <mj-style>
+      .note { color: {{#if dark}}#ffffff{{else}}#000000{{/if}}; }
+    </mj-style>
+  </mj-head>
+  <mj-body css-class="order{{#if vip}} vip{{else if order.paid}} paid{{else}} open{{/if}}">
+    <mj-section>
+      <mj-column>
+        <!-- {{! Not for readers }}Greeting of {{name}} -->
+        <mj-text>
+          Hello {{name}}{{#unless vip}}, thank you{{/unless}}!
+          {{#if coupons}}Never shown{{/if}}
+          {{#if order.discount includeZero=true}}Discount: {{order.discount}}{{/if}}
+        </mj-text>
+        <mj-raw>{{#if order.note}}</mj-raw>
+        <mj-text css-class="note">{{{order.note}}}</mj-text>
+        <mj-raw>{{/if}}</mj-raw>
+        {{#unless order.paid}}
+        <mj-button href="{{order.url}}?to={{#if vip}}vip{{else}}all{{/if}}">Pay</mj-button>
+        {{/unless}}
+      </mj-column>
+    </mj-section>
+    <mj-raw>{{#each order.products}}</mj-raw>
+    <mj-section css-class="product-{{@index}}{{#if @last}} last{{/if}}">
+      <mj-column width="30%">
+        <mj-image alt="{{name}}" src="{{image}}" />
+      </mj-column>
+      <mj-column width="70%">
+        <mj-text>
+          <b>{{name}}</b> for {{../name}}, {{sizes.length}} sizes of {{@root.order.number}}
+          <ul>
+            {{#each sizes}}
+              <li>{{@../index}}.{{@index}} {{../name}} in {{this}}{{#unless @last}},{{/unless}}</li>
+            {{else}}
+              <li>One size (for all)</li>
+            {{/each}}
+          </ul>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-raw>{{/each}}</mj-raw>
+    {{#each messages}}
+    <mj-section><mj-column><mj-text>Never shown</mj-text></mj-column></mj-section>
+    {{else}}
+    <mj-section><mj-column><mj-text>No messages for {{name}}</mj-text></mj-column></mj-section>
+    {{/each}}
+    {{#with order.address as |address|}}
+    <mj-section>
+      <mj-column>
+        <mj-table>
+          {{#each lines as |line place|}}
+          <tr><td>{{place}}</td><td>{{line}}</td><td>{{address.city}}</td></tr>
+          {{/each}}
+          <tr><td>{{city}}</td><td>{{lookup ../countries country}}</td><td>\{{city}}</td></tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+    {{/with}}
+  </mj-body>
+</mjml>

@@ -22,7 +22,7 @@ readonly class Element extends Node
      * @param  list<Node>  $children  Nodes directly inside it.
      * @param  string|null  $html  Contents of a tag that holds HTML.
      * @param  int  $line  Line of the file it starts on.
-     * @param  list<string>  $data  Names of the variables an include passes on.
+     * @param  array<string, string>  $data  PHP expressions an include passes on, by variable name.
      */
     public function __construct(
         public string $tag,
@@ -48,13 +48,23 @@ readonly class Element extends Node
      */
     public function withAttribute(string $name, string $value): self
     {
-        return new self($this->tag, [...$this->attributes, $name => $value], $this->children, $this->html, $this->line, $this->data);
+        return $this->withAttributes([...$this->attributes, $name => $value]);
     }
 
     /**
-     * Copy the element with other variables to pass on.
+     * Copy the element with other attributes.
      *
-     * @param  list<string>  $data
+     * @param  array<array-key, string>  $attributes
+     */
+    public function withAttributes(array $attributes): self
+    {
+        return new self($this->tag, $attributes, $this->children, $this->html, $this->line, $this->data);
+    }
+
+    /**
+     * Copy the element with other values to pass on.
+     *
+     * @param  array<string, string>  $data
      */
     public function withData(array $data): self
     {
@@ -64,6 +74,14 @@ readonly class Element extends Node
         $attributes = Arr::where($this->attributes, fn (string $value, int|string $name): bool => $name !== 'data');
 
         return new self($this->tag, $attributes, $this->children, $this->html, $this->line, $data);
+    }
+
+    /**
+     * Copy the element with other HTML inside it.
+     */
+    public function withHtml(string $html): self
+    {
+        return new self($this->tag, $this->attributes, $this->children, $html, $this->line, $this->data);
     }
 
     /**

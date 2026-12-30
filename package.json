@@ -5,6 +5,7 @@
         "fixtures": "node tests/Scripts/fixtures.js"
     },
     "devDependencies": {
+        "handlebars": "4.7.10",
         "mjml": "5.4.1"
     }
 }

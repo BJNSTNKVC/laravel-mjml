@@ -49,6 +49,16 @@ class Escaper
     private const string BLOCK = '(?:end)?verbatim|endphp|(?:class|style)\(';
 
     /**
+     * Pattern of a sign that Blade could read on after.
+     */
+    private const string CALL = '(?<!\w)@(?=\w+(?:::\w+)?[ \t]*+\((?![^()\'"`#/<?\\\\]*+\)))';
+
+    /**
+     * Pattern of the characters that attributes can't have in PHP.
+     */
+    private const string UNSAFE = '~[{}!@\'"\\\\<>]|(?<![^\s]):~';
+
+    /**
      * Characters that start code, and their entities.
      */
     private const array ENTITIES = [
@@ -65,19 +75,89 @@ class Escaper
      */
     public static function html(string $html): string
     {
-        $code = Collection::make([self::BRACE, self::BRACKET, self::directive()])->implode('|');
+        return self::fill($html, self::directive(), fn (string $placeholder): ?Variable => Variable::parse($placeholder));
+    }
+
+    /**
+     * Keep Blade from running anything in HTML or CSS.
+     */
+    public static function text(string $html): string
+    {
+        return self::fill($html, self::CALL.'|'.self::directive(), fn (string $placeholder): ?Variable => null);
+    }
+
+    /**
+     * Fill in the variables of a component's attribute, and nothing else.
+     */
+    public static function attribute(string $value): string
+    {
+        // Blade compiles these values twice, and the first time already takes away
+        // the sign that keeps it from running a placeholder. Every component will
+        // decode the entities in its attributes, so those do reach the readers.
+        $pattern = '~'.Variable::PATTERN.'|'.self::code().'~i';
+
+        return self::replace(
+            $pattern,
+            $value,
+            fn (array $match): string => self::ENTITIES[$match[0]] ?? Variable::parse((string) $match[0])?->toBlade() ?? '',
+        );
+    }
+
+    /**
+     * Keep Blade from running anything in a component's attribute.
+     */
+    public static function value(string $value): string
+    {
+        return self::replace(
+            '~'.self::code().'~i',
+            $value,
+            fn (array $match): string => self::ENTITIES[$match[0]] ?? '',
+        );
+    }
+
+    /**
+     * Write part of a component's attribute as a PHP string.
+     */
+    public static function string(string $value): string
+    {
+        $escaped = self::replace(
+            self::UNSAFE,
+            $value,
+            fn (array $match): string => '&#'.ord((string) $match[0]).';',
+        );
+
+        return "'{$escaped}'";
+    }
+
+    /**
+     * Write characters as echoes that print them.
+     */
+    public static function echo(string $characters): string
+    {
+        return Str::replaceMatches('~.~', "{!! '$0' !!}", $characters) ?? $characters;
+    }
+
+    /**
+     * Keep Blade from running HTML, except for some variables.
+     *
+     * @param  string  $directive  Pattern of the signs that start a directive.
+     * @param  callable(string): ?Variable  $find  Finds the variable of a placeholder.
+     */
+    private static function fill(string $html, string $directive, callable $find): string
+    {
+        $code = Collection::make([self::BRACE, self::BRACKET, $directive])->implode('|');
 
         // Braces and signs right in front of code are part of the match, as Blade
         // would otherwise read them together with the echo that we write there.
         // Placeholders come first, so the ones that can stay whole will do so.
         $pattern = '~(?<signs>@*)(?<placeholder>'.self::PLACEHOLDER.")|(?<code>[@{]*?(?:{$code}))~is";
 
-        return self::replace($pattern, $html, function (array $match): string {
+        return self::replace($pattern, $html, function (array $match) use ($find): string {
             if (isset($match['code'])) {
                 return self::echo($match['code']);
             }
 
-            $variable = Variable::parse($match['placeholder'] ?? '');
+            $variable = $find($match['placeholder'] ?? '');
 
             return $variable instanceof Variable
                 ? self::echo($match['signs'] ?? '').$variable->toBlade()
@@ -86,11 +166,11 @@ class Escaper
     }
 
     /**
-     * Fill in the variables of a component's attribute, and nothing else.
+     * Pattern of what starts code in a component's attribute.
      */
-    public static function attribute(string $value): string
+    private static function code(): string
     {
-        $code = Collection::make([
+        return Collection::make([
             self::BRACE,
             self::directive(),
             '@(?=@*\{)',
@@ -99,17 +179,6 @@ class Escaper
             '<',
             '\?>',
         ])->implode('|');
-
-        // Blade compiles these values twice, and the first time already takes away
-        // the sign that keeps it from running a placeholder. Every component will
-        // decode the entities in its attributes, so those do reach the readers.
-        $pattern = '~'.Variable::PATTERN."|{$code}~i";
-
-        return self::replace(
-            $pattern,
-            $value,
-            fn (array $match): string => self::ENTITIES[$match[0]] ?? Variable::parse((string) $match[0])?->toBlade() ?? '',
-        );
     }
 
     /**
@@ -137,14 +206,6 @@ class Escaper
     {
         return preg_replace_callback($pattern, $callback, $contents, flags: PREG_UNMATCHED_AS_NULL)
             ?? throw InvalidMjml::unreadable();
-    }
-
-    /**
-     * Write characters as echoes that print them.
-     */
-    private static function echo(string $characters): string
-    {
-        return Str::replaceMatches('~.~', "{!! '$0' !!}", $characters) ?? $characters;
     }
 
     /**

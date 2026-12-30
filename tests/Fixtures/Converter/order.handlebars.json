@@ -1,0 +1,38 @@
+{
+    "language": "en",
+    "name": "John & Jane",
+    "dark": false,
+    "vip": "",
+    "coupons": [],
+    "countries": {
+        "nl": "Netherlands"
+    },
+    "messages": [],
+    "order": {
+        "number": 42,
+        "paid": false,
+        "discount": 0,
+        "note": "<i>Leave it at the door</i>",
+        "url": "https://example.com/orders/42",
+        "products": [
+            {
+                "name": "Lorem",
+                "image": "https://example.com/images/lorem.png",
+                "sizes": ["0", "Small", "Large"]
+            },
+            {
+                "name": "Ipsum <dolor>",
+                "image": "https://example.com/images/ipsum.png",
+                "sizes": []
+            }
+        ],
+        "address": {
+            "city": "Amsterdam",
+            "country": "nl",
+            "lines": {
+                "street": "Main Street 1",
+                "floor": "0"
+            }
+        }
+    }
+}
