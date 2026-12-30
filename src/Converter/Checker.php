@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter;
 
+use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
-use Bjnstnkvc\Mjml\Converter\Nodes\Node;
 use Bjnstnkvc\Mjml\Validation\Message;
 use Bjnstnkvc\Mjml\Validation\Nesting;
 use Bjnstnkvc\Mjml\Validation\Problem;

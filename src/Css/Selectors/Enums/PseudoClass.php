@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Css\Selectors\Enums;
 
-use Bjnstnkvc\Mjml\Css\Selectors\Conditions\Condition;
+use Bjnstnkvc\Mjml\Css\Selectors\Contracts\Condition;
 use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
 use DOMElement;
 use Illuminate\Support\Str;

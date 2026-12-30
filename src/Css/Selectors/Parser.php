@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Css\Selectors;
 
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\AttributeCondition;
-use Bjnstnkvc\Mjml\Css\Selectors\Conditions\Condition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\DirectionCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\LanguageCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\NeverCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\PositionCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\RelativeCondition;
 use Bjnstnkvc\Mjml\Css\Selectors\Conditions\SelectorCondition;
+use Bjnstnkvc\Mjml\Css\Selectors\Contracts\Condition;
 use Bjnstnkvc\Mjml\Css\Selectors\Enums\Combinator;
 use Bjnstnkvc\Mjml\Css\Selectors\Enums\Operator;
 use Bjnstnkvc\Mjml\Css\Selectors\Enums\PseudoClass;

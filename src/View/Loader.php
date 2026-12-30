@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Enums\IncludeType;
 use Bjnstnkvc\Mjml\Converter\Linker;
-use Bjnstnkvc\Mjml\Converter\Nodes\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Rendered;
 use Bjnstnkvc\Mjml\Converter\Parser;
 use Bjnstnkvc\Mjml\Converter\Values\Inclusion;
