@@ -143,6 +143,15 @@ See the [changelog](CHANGELOG.md) for what changed in each release.
 
 See [contributing](CONTRIBUTING.md) to run the package locally.
 
+## Credits
+
+- [MJML](https://github.com/mjmlio/mjml) by Mailjet, which the components, their markup and the rules for nesting them
+  are ported from.
+- [Juice](https://github.com/Automattic/juice) by Automattic, which the code that puts CSS on the elements is ported
+  from.
+- [Simple Icons](https://simpleicons.org), where the icons of the social networks come from.
+
 ## License
 
-The MIT License (MIT). See the [license file](LICENSE) for more information.
+The MIT License (MIT). See the [license file](LICENSE) for more information, and for the copyright notices of MJML and
+Juice.
