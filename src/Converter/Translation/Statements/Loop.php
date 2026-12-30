@@ -61,6 +61,51 @@ readonly class Loop extends Block
     }
 
     /**
+     * Write the statement in Blade.
+     */
+    public function toBlade(): string
+    {
+        $directive = $this->directive();
+        $item = $this->hasKey ? "\${$this->key} => \${$this->item}" : "\${$this->item}";
+
+        return "@{$directive}({$this->list->items()} as {$item})";
+    }
+
+    /**
+     * Names of the variables a view needs for it.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function variables(): array
+    {
+        return $this->list->variables;
+    }
+
+    /**
+     * Statements for all parts of the block, when they fit.
+     *
+     * @param  list<Statement|null>  $others  Those that start its other parts.
+     * @return list<Statement>|null
+     */
+    public function complete(array $others): ?array
+    {
+        if ($others === []) {
+            return [$this, new End($this->directive())];
+        }
+
+        [$other] = $others;
+
+        if (count($others) > 1 || ! $other instanceof Otherwise || $other->condition instanceof Condition) {
+            return null;
+        }
+
+        $loop = new self($this->list, $this->item, $this->key, $this->scope, $this->hasKey, hasElse: true);
+
+        return [$loop, new Otherwise(directive: 'empty'), new End($loop->directive())];
+    }
+
+    /**
      * Copy the loop with names that refer to its item.
      */
     public function entered(): self
@@ -84,39 +129,6 @@ readonly class Loop extends Block
         }
 
         return new self($this->list, $this->item, $this->key, $this->scope, $this->hasKey || $isUsed, $this->hasElse);
-    }
-
-    #[Override]
-    public function toBlade(): string
-    {
-        $directive = $this->directive();
-        $item = $this->hasKey ? "\${$this->key} => \${$this->item}" : "\${$this->item}";
-
-        return "@{$directive}({$this->list->items()} as {$item})";
-    }
-
-    #[Override]
-    public function variables(): array
-    {
-        return $this->list->variables;
-    }
-
-    #[Override]
-    public function complete(array $others): ?array
-    {
-        if ($others === []) {
-            return [$this, new End($this->directive())];
-        }
-
-        [$other] = $others;
-
-        if (count($others) > 1 || ! $other instanceof Otherwise || $other->condition instanceof Condition) {
-            return null;
-        }
-
-        $loop = new self($this->list, $this->item, $this->key, $this->scope, $this->hasKey, hasElse: true);
-
-        return [$loop, new Otherwise(directive: 'empty'), new End($loop->directive())];
     }
 
     /**

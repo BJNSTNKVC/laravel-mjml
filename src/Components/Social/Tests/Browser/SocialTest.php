@@ -9,13 +9,11 @@ use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class SocialTest extends TestCase
 {
-    #[Override]
     protected function mail(): string
     {
         return <<<'BLADE'

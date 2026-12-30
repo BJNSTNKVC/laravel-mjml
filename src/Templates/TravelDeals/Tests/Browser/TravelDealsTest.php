@@ -7,13 +7,11 @@ namespace Bjnstnkvc\Mjml\Templates\TravelDeals\Tests\Browser;
 use Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase;
 use Illuminate\Support\Collection;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class TravelDealsTest extends TemplateTestCase
 {
-    #[Override]
     protected function template(): string
     {
         return 'travel-deals';

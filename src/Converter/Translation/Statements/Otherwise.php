@@ -22,24 +22,37 @@ readonly class Otherwise extends Statement
         //
     }
 
-    #[Override]
+    /**
+     * Write the statement in Blade.
+     */
     public function toBlade(): string
     {
         return $this->condition instanceof Condition ? "@elseif({$this->condition->php})" : "@{$this->directive}";
     }
 
+    /**
+     * Names of the variables a view needs for it.
+     *
+     * @return list<string>
+     */
     #[Override]
     public function variables(): array
     {
         return $this->condition?->variables() ?? [];
     }
 
+    /**
+     * Whether contents of a block come after it.
+     */
     #[Override]
     public function opensBlock(): bool
     {
         return true;
     }
 
+    /**
+     * Whether contents of a block come before it.
+     */
     #[Override]
     public function closesBlock(): bool
     {

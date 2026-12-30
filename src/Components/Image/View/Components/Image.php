@@ -82,7 +82,6 @@ class Image extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         $isFluid = ! in_array($this->fluidOnMobile, [null, '', 'false'], true);

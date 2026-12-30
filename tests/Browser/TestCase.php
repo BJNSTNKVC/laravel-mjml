@@ -30,11 +30,6 @@ abstract class TestCase extends Testbench
     }
 
     /**
-     * Markup of the email the tests open.
-     */
-    abstract protected function mail(): string;
-
-    /**
      * Serve the email as a rendered mailable.
      *
      * @param  Router  $router
@@ -46,6 +41,11 @@ abstract class TestCase extends Testbench
             ->html(Blade::render($this->mail(), deleteCachedView: true))
             ->render());
     }
+
+    /**
+     * Markup of the email the tests open.
+     */
+    abstract protected function mail(): string;
 
     /**
      * Resize the page, also below Chrome's smallest window.

@@ -6,13 +6,11 @@ namespace Bjnstnkvc\Mjml\Templates\LocationOpening\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class LocationOpeningTest extends TemplateTestCase
 {
-    #[Override]
     protected function template(): string
     {
         return 'location-opening';

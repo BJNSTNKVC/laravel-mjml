@@ -9,7 +9,6 @@ use Bjnstnkvc\Mjml\Helpers\Number;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
-use Override;
 
 class SocialElement extends BodyComponent
 {
@@ -94,7 +93,6 @@ class SocialElement extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         $width = filled($this->iconSize) ? $this->iconSize : null;

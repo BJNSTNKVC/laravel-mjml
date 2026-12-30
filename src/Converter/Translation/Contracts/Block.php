@@ -19,6 +19,9 @@ abstract readonly class Block extends Statement
         //
     }
 
+    /**
+     * Whether contents of a block come after it.
+     */
     #[Override]
     public function opensBlock(): bool
     {

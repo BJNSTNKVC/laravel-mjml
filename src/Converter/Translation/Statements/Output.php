@@ -23,12 +23,19 @@ readonly class Output extends Statement
         //
     }
 
-    #[Override]
+    /**
+     * Write the statement in Blade.
+     */
     public function toBlade(): string
     {
         return $this->isHtml && ! $this->isBoolean() ? "{!! {$this->php()} !!}" : "{{ {$this->php()} }}";
     }
 
+    /**
+     * Names of the variables a view needs for it.
+     *
+     * @return list<string>
+     */
     #[Override]
     public function variables(): array
     {

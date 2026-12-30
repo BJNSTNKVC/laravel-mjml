@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Components\Image\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -17,7 +16,6 @@ class ImageTest extends TestCase
      */
     private const string PHOTO = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22%3E%3Crect width=%22400%22 height=%22200%22 fill=%22%23cccccc%22/%3E%3C/svg%3E';
 
-    #[Override]
     protected function mail(): string
     {
         $photo = self::PHOTO;

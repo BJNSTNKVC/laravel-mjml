@@ -7,13 +7,11 @@ namespace Bjnstnkvc\Mjml\Templates\TechBlog\Tests\Browser;
 use Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase;
 use Illuminate\Support\Arr;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class TechBlogTest extends TemplateTestCase
 {
-    #[Override]
     protected function template(): string
     {
         return 'tech-blog';

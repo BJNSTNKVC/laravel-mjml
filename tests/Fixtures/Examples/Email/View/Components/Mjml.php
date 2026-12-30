@@ -13,7 +13,6 @@ class Mjml extends Component
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         return $this->view('mjml::mjml');

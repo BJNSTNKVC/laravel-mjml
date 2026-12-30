@@ -6,13 +6,11 @@ namespace Bjnstnkvc\Mjml\Templates\BlackFriday\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class BlackFridayTest extends TemplateTestCase
 {
-    #[Override]
     protected function template(): string
     {
         return 'black-friday';

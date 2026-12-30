@@ -6,13 +6,11 @@ namespace Bjnstnkvc\Mjml\Components\Wrapper\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class WrapperTest extends TestCase
 {
-    #[Override]
     protected function mail(): string
     {
         return <<<'BLADE'

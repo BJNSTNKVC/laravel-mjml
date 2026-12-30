@@ -7,7 +7,6 @@ namespace Bjnstnkvc\Mjml\Components\Divider\View\Components;
 use Bjnstnkvc\Mjml\Values\Size;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
-use Override;
 
 class Divider extends BodyComponent
 {
@@ -47,7 +46,6 @@ class Divider extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         return $this->view('mjml::divider');

@@ -39,7 +39,6 @@ class Group extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         $class = Collection::make([$this->widthClass(), 'mj-outlook-group-fix', $this->cssClass])

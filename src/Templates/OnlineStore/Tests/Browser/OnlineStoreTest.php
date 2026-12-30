@@ -7,13 +7,11 @@ namespace Bjnstnkvc\Mjml\Templates\OnlineStore\Tests\Browser;
 use Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase;
 use Illuminate\Support\Collection;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class OnlineStoreTest extends TemplateTestCase
 {
-    #[Override]
     protected function template(): string
     {
         return 'online-store';

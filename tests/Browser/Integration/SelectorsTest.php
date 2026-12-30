@@ -8,7 +8,6 @@ use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
 use Bjnstnkvc\Mjml\Tests\Unit\Css\Selectors\MatcherTest;
 use Illuminate\Support\Collection;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\Test;
 
 class SelectorsTest extends TestCase
@@ -28,7 +27,6 @@ class SelectorsTest extends TestCase
         return arguments[0].map(find);
         JS;
 
-    #[Override]
     protected function mail(): string
     {
         return (string) file_get_contents(__DIR__.'/../../Fixtures/selectors.html');

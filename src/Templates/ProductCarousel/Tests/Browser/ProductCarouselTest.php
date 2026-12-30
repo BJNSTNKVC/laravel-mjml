@@ -7,13 +7,11 @@ namespace Bjnstnkvc\Mjml\Templates\ProductCarousel\Tests\Browser;
 use Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase;
 use Illuminate\Support\Collection;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class ProductCarouselTest extends TemplateTestCase
 {
-    #[Override]
     protected function template(): string
     {
         return 'product-carousel';
