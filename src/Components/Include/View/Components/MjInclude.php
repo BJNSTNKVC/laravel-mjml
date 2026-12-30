@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Components\Include\View\Components;
 use Bjnstnkvc\Mjml\Converter\Values\Inclusion;
 use Bjnstnkvc\Mjml\Validation\Problem;
 use Bjnstnkvc\Mjml\View\Builder;
+use Bjnstnkvc\Mjml\View\Filler;
 use Bjnstnkvc\Mjml\View\HeadComponent;
 use Bjnstnkvc\Mjml\View\Loader;
 use Closure;
@@ -40,11 +41,13 @@ class MjInclude extends HeadComponent
      * @param  string|null  $path  Path of the file, from the folder of the view.
      * @param  string|null  $type  What the file holds, MJML by default.
      * @param  string|null  $cssInline  Whether its CSS goes on the elements it matches.
+     * @param  array<array-key, mixed>|null  $data  Values of the variables in the file, by name.
      */
     public function __construct(
         public readonly ?string $path = null,
         public readonly ?string $type = null,
         public readonly ?string $cssInline = null,
+        public readonly ?array $data = null,
     ) {
         //
     }
@@ -109,7 +112,10 @@ class MjInclude extends HeadComponent
         $view = $this->location()?->view();
         $folder = $view === null ? App::basePath() : dirname($view);
 
-        $loader = new Loader;
+        $data = $written['data'] ?? null;
+        $filler = new Filler(is_array($data) ? $data : []);
+
+        $loader = new Loader($filler);
         $builder = new Builder;
         $parts = $loader->load($inclusion, $folder);
 
