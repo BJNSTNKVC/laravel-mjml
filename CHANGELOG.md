@@ -44,7 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Emails that adapt to phones by default, with room for components to add styles of their own for small screens.
 - Emails written with MJML's own tags, such as `<mj-text>`, next to those with the `x-` prefix of Blade components.
 - A command that converts an MJML file, or a folder of them, to Blade emails without overwriting existing ones.
-- Converted emails that still load the files they shared, with a warning about anything in those Blade can't fill in.
+- Converted emails that still load the files they shared, and pass on the variables in them.
 - Converted emails whose placeholders become Blade variables, with a list of those to pass and of what isn't supported.
 - A list of what a conversion couldn't carry over, such as unknown components and attributes, with the line of each.
 - A command that lists ready-made emails and copies one into the app, with its images, under a name of your choice.

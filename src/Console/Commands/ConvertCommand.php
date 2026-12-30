@@ -183,7 +183,7 @@ class ConvertCommand extends Command
         $target = $this->outputPath("{$conversion->source->name()}.blade.php");
 
         if ($conversion->blade === null && ! $conversion->failure instanceof InvalidMjml) {
-            $this->describe($label, '<fg=gray>LOADED BY EMAILS</>', self::details($conversion));
+            $this->describe($label, '<fg=gray>INCLUDED</>', self::details($conversion));
 
             return Outcome::Kept;
         }
@@ -237,7 +237,7 @@ class ConvertCommand extends Command
     }
 
     /**
-     * Tell which variables an email needs.
+     * Tell which variables a file needs.
      *
      * @param  list<string>  $variables
      */

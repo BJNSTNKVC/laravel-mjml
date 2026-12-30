@@ -21,6 +21,14 @@ class VariableTest extends TestCase
         $this->assertSame($blade, $variable?->toBlade());
     }
 
+    #[Test]
+    public function it_names_the_variables_in_a_text(): void
+    {
+        $names = Variable::names('{{ order.number }}, {!! $name !!}, {{{ order.text }}}, {{ message }}, {{#if vip}}');
+
+        $this->assertSame(['order', 'name'], $names);
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
