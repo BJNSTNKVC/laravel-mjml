@@ -4,7 +4,7 @@
         <mj-title>Four trips got cheaper today</mj-title>
         <mj-preview>Two go where it snows, two go where it never does.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-all font-family="var(--theme-font)" />
             <mj-text color="#24305e" font-size="15px" line-height="1.5" />
             <mj-image padding="0" />
             <mj-button

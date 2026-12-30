@@ -38,11 +38,13 @@ class Mjml extends Component
      * @param  string|null  $owa  Version older Outlook.com inboxes show.
      * @param  string  $lang  Language the email is written in.
      * @param  string  $dir  Direction the email is read in.
+     * @param  string|null  $theme  Theme the email has instead of the app's.
      */
     public function __construct(
         public readonly ?string $owa = null,
         public string $lang = 'und',
         public string $dir = 'auto',
+        public readonly ?string $theme = null,
     ) {
         $this->lang = $lang ?: 'und';
         $this->dir = $dir ?: 'auto';

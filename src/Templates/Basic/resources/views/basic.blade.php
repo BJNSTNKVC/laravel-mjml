@@ -4,10 +4,10 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="14px" line-height="1.5" />
-            <mj-button background-color="#c2410c" color="#ffffff" font-size="14px" font-weight="bold" />
-            <mj-class name="heading" color="#1e3a5f" font-size="20px" font-weight="bold" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="14px" line-height="1.5" />
+            <mj-button background-color="var(--theme-accent)" color="#ffffff" font-size="14px" font-weight="bold" />
+            <mj-class name="heading" color="var(--theme-primary)" font-size="20px" font-weight="bold" />
         </mj-attributes>
     </mj-head>
     <mj-body background-color="#ffffff">
@@ -20,7 +20,7 @@
 
         {{-- Banner --}}
         <mj-section
-            background-color="#1e3a5f"
+            background-color="var(--theme-primary)"
             background-repeat="no-repeat"
             background-size="cover"
             background-url="{{ asset('images/mail/basic/banner.png') }}"

@@ -16,7 +16,7 @@ class MjmlTest extends TestCase
     {
         $mjml = Mjml::resolve([]);
 
-        $this->assertSame([null, 'und', 'auto'], [$mjml->owa, $mjml->lang, $mjml->dir]);
+        $this->assertSame([null, 'und', 'auto', null], [$mjml->owa, $mjml->lang, $mjml->dir, $mjml->theme]);
     }
 
     #[Test]
@@ -37,6 +37,12 @@ class MjmlTest extends TestCase
     public function it_resolves_its_direction(?string $dir, string $expected): void
     {
         $this->assertSame($expected, Mjml::resolve(['dir' => $dir])->dir);
+    }
+
+    #[Test]
+    public function it_accepts_a_theme(): void
+    {
+        $this->assertSame('winter', Mjml::resolve(['theme' => 'winter'])->theme);
     }
 
     /**

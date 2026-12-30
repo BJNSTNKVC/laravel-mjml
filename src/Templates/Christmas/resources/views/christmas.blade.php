@@ -5,11 +5,22 @@
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
             <mj-all font-family="Georgia, serif" />
-            <mj-text color="#525252" font-size="14px" line-height="1.5" />
-            <mj-navbar-link color="#1e3a5f" font-size="14px" padding="10px 15px" />
-            <mj-button background-color="#c2410c" color="#ffffff" font-size="16px" inner-padding="12px 25px" />
+            <mj-text color="var(--theme-text)" font-size="14px" line-height="1.5" />
+            <mj-navbar-link color="var(--theme-primary)" font-size="14px" padding="10px 15px" />
+            <mj-button
+                background-color="var(--theme-accent)"
+                color="#ffffff"
+                font-size="16px"
+                inner-padding="12px 25px"
+            />
             <mj-class name="picture" padding="0 30px 20px" />
-            <mj-class name="heading" color="#1e3a5f" font-size="20px" font-weight="bold" padding="0 30px 10px" />
+            <mj-class
+                name="heading"
+                color="var(--theme-primary)"
+                font-size="20px"
+                font-weight="bold"
+                padding="0 30px 10px"
+            />
             <mj-class name="story" padding="0 30px 10px" />
         </mj-attributes>
     </mj-head>
@@ -40,7 +51,9 @@
         {{-- Title --}}
         <mj-section background-color="#ffffff" padding="30px 0 10px">
             <mj-column>
-                <mj-text align="center" color="#1e3a5f" font-size="30px" line-height="1.2">Merry Christmas</mj-text>
+                <mj-text align="center" color="var(--theme-primary)" font-size="30px" line-height="1.2">
+                    Merry Christmas
+                </mj-text>
             </mj-column>
         </mj-section>
 
@@ -60,7 +73,7 @@
                     pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.
                 </mj-text>
                 <mj-text mj-class="story">
-                    <a href="https://example.com" style="color: #c2410c;">Read more</a>
+                    <a href="https://example.com" style="color: var(--theme-accent);">Read more</a>
                 </mj-text>
             </mj-column>
         </mj-section>
@@ -81,7 +94,7 @@
                     magni dolores eos qui ratione voluptatem sequi nesciunt.
                 </mj-text>
                 <mj-text mj-class="story">
-                    <a href="https://example.com" style="color: #c2410c;">Read more</a>
+                    <a href="https://example.com" style="color: var(--theme-accent);">Read more</a>
                 </mj-text>
             </mj-column>
         </mj-section>
@@ -102,7 +115,7 @@
                     consequat. Quis autem vel eum iure reprehenderit qui in ea voluptate.
                 </mj-text>
                 <mj-text mj-class="story">
-                    <a href="https://example.com" style="color: #c2410c;">Read more</a>
+                    <a href="https://example.com" style="color: var(--theme-accent);">Read more</a>
                 </mj-text>
             </mj-column>
         </mj-section>

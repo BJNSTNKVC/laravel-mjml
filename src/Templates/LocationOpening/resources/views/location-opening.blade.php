@@ -4,8 +4,8 @@
         <mj-title>Our new bakery opens on 4 May</mj-title>
         <mj-preview>Come by on the first day and taste what is in the oven.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="16px" line-height="1.5" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="16px" line-height="1.5" />
             <mj-button
                 border-radius="4px"
                 color="#ffffff"
@@ -23,19 +23,25 @@
                 line-height="1.6"
                 text-transform="uppercase"
             />
-            <mj-class name="title" color="#1e3a5f" font-size="22px" font-weight="bold" line-height="1.3" />
-            <mj-class name="label" color="#1e3a5f" font-size="14px" font-weight="bold" padding-bottom="0" />
+            <mj-class name="title" color="var(--theme-primary)" font-size="22px" font-weight="bold" line-height="1.3" />
+            <mj-class
+                name="label"
+                color="var(--theme-primary)"
+                font-size="14px"
+                font-weight="bold"
+                padding-bottom="0"
+            />
             <mj-class name="small" align="center" font-size="12px" />
         </mj-attributes>
         <mj-style inline="inline">
             .card { box-shadow: 0 4px 12px rgba(30, 58, 95, 0.2); }
-            .link a { color: #c2410c; }
-            .footer a { color: #525252; }
+            .link a { color: var(--theme-accent); }
+            .footer a { color: var(--theme-text); }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">
         {{-- Header --}}
-        <mj-section background-color="#1e3a5f" full-width="full-width" padding="24px 0 0">
+        <mj-section background-color="var(--theme-primary)" full-width="full-width" padding="24px 0 0">
             <mj-column>
                 <mj-image alt="Acme" src="{{ asset('images/mail/location-opening/logo.png') }}" width="128px" />
                 <mj-text color="#ffffff" mj-class="place" padding-top="24px">Example City</mj-text>
@@ -57,7 +63,13 @@
         <mj-section background-color="#fbd38d" padding="0 0 32px">
             <mj-column>
                 <mj-image alt="" padding="0" src="{{ asset('images/mail/location-opening/ribbon-bottom.png') }}" />
-                <mj-text align="center" color="#1e3a5f" font-size="32px" font-weight="bold" line-height="1.2">
+                <mj-text
+                    align="center"
+                    color="var(--theme-primary)"
+                    font-size="32px"
+                    font-weight="bold"
+                    line-height="1.2"
+                >
                     Fresh bread,<br />
                     now closer to you
                 </mj-text>
@@ -98,8 +110,12 @@
             {{-- Buttons --}}
             <mj-section padding="0 15px 16px">
                 <mj-column>
-                    <mj-button background-color="#c2410c" href="https://example.com">Join the first day</mj-button>
-                    <mj-button background-color="#1e3a5f" href="https://example.com">Order a cake</mj-button>
+                    <mj-button background-color="var(--theme-accent)" href="https://example.com">
+                        Join the first day
+                    </mj-button>
+                    <mj-button background-color="var(--theme-primary)" href="https://example.com">
+                        Order a cake
+                    </mj-button>
                 </mj-column>
             </mj-section>
 
@@ -172,19 +188,19 @@
                 <mj-social icon-size="28px" padding="0">
                     <mj-social-element
                         alt="Facebook"
-                        background-color="#1e3a5f"
+                        background-color="var(--theme-primary)"
                         href="https://example.com"
                         name="facebook-noshare"
                     />
                     <mj-social-element
                         alt="Instagram"
-                        background-color="#1e3a5f"
+                        background-color="var(--theme-primary)"
                         href="https://example.com"
                         name="instagram"
                     />
                     <mj-social-element
                         alt="X"
-                        background-color="#1e3a5f"
+                        background-color="var(--theme-primary)"
                         href="https://example.com"
                         name="x-noshare"
                     />

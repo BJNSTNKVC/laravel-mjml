@@ -4,7 +4,7 @@
         <mj-title>Things made by hand</mj-title>
         <mj-preview>Eight turns for one pot, and three crafts to try at home.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-all font-family="var(--theme-font)" />
             <mj-text color="#4d4663" font-size="16px" line-height="1.5" padding="0" />
             <mj-image padding="0" />
             <mj-button
