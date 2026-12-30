@@ -104,8 +104,8 @@ return new Content(
 );
 ```
 
-Only variables are converted. Loops, conditions, filters and the like stay as text, which readers would see, so the
-command lists them:
+Without [`--syntax`](#handlebars), only variables are converted. Loops, conditions, filters and the like stay as text,
+which readers would see, so the command lists them:
 
 ```
 ⇂ Line 7 has {{#if vip}}, which is not supported
@@ -118,11 +118,82 @@ start with `_`, are taken by PHP or Laravel, so rename these to something else.
 
 When the service that sends the emails fills in a placeholder itself, write it as `@{{ first_name }}` in the email.
 
-Nothing else in the file runs either. PHP tags, and words that Blade knows as a directive, such as `@if`, reach readers
+Nothing else in the file runs, with or without `--syntax`. PHP tags, and words that Blade knows as a directive, such as `@if`, reach readers
 as text. Their first character is written as an echo, such as `{!! '@' !!}if`.
 
 An MJML file that already has more Blade in it than variables needs no converting. Rename it to `.blade.php` and put it
 with your views.
+
+## Handlebars
+
+Tell the command when files are written with [Handlebars](https://handlebarsjs.com), and it converts their loops,
+conditions and comments too:
+
+```bash
+php artisan mjml:convert emails --syntax=handlebars
+```
+
+```html
+{{!-- Sent after an order --}}
+<mj-raw>{{#each order.products}}</mj-raw>
+<mj-section css-class="{{#if @last}}last{{/if}}">
+  <mj-column>
+    <mj-text>{{name}}, ordered by {{../customer}}</mj-text>
+  </mj-column>
+</mj-section>
+<mj-raw>{{/each}}</mj-raw>
+```
+
+```blade
+{{-- Sent after an order --}}
+@foreach(data_get($order ?? null, 'products') ?? [] as $product)
+    <mj-section css-class="{{ $loop->last ? 'last' : '' }}">
+        <mj-column>
+            <mj-text>{{ data_get($product, 'name') }}, ordered by {{ $customer }}</mj-text>
+        </mj-column>
+    </mj-section>
+@endforeach
+```
+
+An `<mj-raw>` with nothing but the start or end of a block isn't needed in Blade, so it is left out. Names inside a
+loop belong to its items, so `Needs` only lists what you have to pass to the view: here `$order` and `$customer`.
+
+| Handlebars                                               | Blade                                                  |
+|----------------------------------------------------------|--------------------------------------------------------|
+| `{{name}}`, `{{order.number}}`, `{{order.[line items]}}` | `{{ $name }}`, `{{ data_get($order, 'number') }}`      |
+| `{{{note}}}`, `{{&note}}`                                | `{!! $note !!}`                                        |
+| `{{#if}}`, `{{#unless}}`, `{{else}}`, `{{else if}}`      | `@if`, `@else`, `@elseif`                              |
+| `{{#each products}}`, with or without `{{else}}`         | `@forelse` with `@empty`, or `@foreach`                |
+| `{{#each products as \|product id\|}}`                   | `@foreach($products ?? [] as $id => $product)`         |
+| `{{#with address}}`                                      | `@if`, with the names in it read from `$address`       |
+| `this`, `../name`, `@root.name`                          | The variable or item they refer to                     |
+| `@index`, `@first`, `@last`, `@key`, `@../index`         | `$loop->index`, `$loop->first` and so on, or `$key`    |
+| `{{lookup names id}}`, `products.length`                 | `data_get()`, `Value::length()`                        |
+| `{{! note }}`, `{{log name}}`                            | `{{-- note --}}`                                       |
+| `\{{name}}`                                              | `@{{name}}`, which prints `{{name}}`                   |
+| `{{~name~}}`                                             | `{{ $name }}`, without the spaces next to it           |
+
+Conditions use `Value` from the package, as Handlebars and PHP don't agree on what is false: the text `"0"` is true in
+Handlebars, and an empty collection is false. A variable that is missing makes a condition false and a list empty, as it
+does in Handlebars. One that is printed still has to be passed. Replace the checks with your own, such as `@if($vip)`,
+where the difference doesn't matter.
+
+Everything else stays as text and is listed, along with what is inside it when it is a block:
+
+- Helpers, such as `{{upper name}}` and `{{#if (eq a b)}}`, those of your own included. Work these values out in the
+  [Mailable](sending-emails.md), or write them in Blade.
+- Partials, such as `{{> footer}}`. Use [`@include`](writing-emails.md#partials) instead.
+- Sections, such as `{{#user}}` and `{{^user}}`. Write `{{#if}}`, `{{#with}}` or `{{#each}}` in the file to tell which
+  of these it is.
+- `{{else each}}` and `{{else with}}`, and blocks that don't end in the same tag, attribute or component they start in.
+- Loops in the attributes of a component, as Blade runs no `@foreach` there.
+- `{{this}}` outside of a loop, and names a variable in PHP can't have.
+
+[Shared files](#shared-files) get the variables they need, also from the item of a loop around the `<mj-include>`. Blocks
+inside these files are only listed, with or without `--syntax`, as Blade doesn't run in there.
+
+Handlebars also leaves out the rest of a line that has only the start or end of a block on it. Blade keeps it, which can
+leave a space between two texts. Browsers and email clients show no more than one.
 
 ## Options
 
@@ -130,6 +201,7 @@ with your views.
 |------------|-------------------------------------------------------------------|
 | `--output` | Folder to write the emails to, instead of `resources/views/mail`. |
 | `--force`  | Overwrite emails that already exist.                              |
+| `--syntax` | Template language of the files: `handlebars`.                     |
 
 Without `--force`, an email that already exists is never touched, so one you edited is safe when the command runs again.
 Two files that would become the same email are never both written, not even with `--force`.

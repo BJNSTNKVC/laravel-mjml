@@ -1,5 +1,6 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import handlebars from 'handlebars';
 import mjml2html from 'mjml';
 import { components } from 'mjml-core';
 import parse from 'mjml-parser-xml';
@@ -30,7 +31,24 @@ async function generate(fixture) {
         return write(fixture, 'json', tree(mjml));
     }
 
+    if (fixture.endsWith('.handlebars.mjml')) {
+        return write(fixture, 'html', await email(fill(mjml, fixture), fixture));
+    }
+
     return write(fixture, 'html', await email(mjml, fixture));
+}
+
+/**
+ * Fill in a fixture written with Handlebars.
+ *
+ * @param {string} mjml Contents of the fixture.
+ * @param {string} fixture Path of the fixture, with its data next to it.
+ * @returns {string}
+ */
+function fill(mjml, fixture) {
+    const data = readFileSync(fixture.replace(/mjml$/, 'json'), 'utf8');
+
+    return handlebars.compile(mjml)(JSON.parse(data));
 }
 
 /**

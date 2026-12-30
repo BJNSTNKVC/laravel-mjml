@@ -556,8 +556,9 @@ php artisan mjml:convert emails
 ```
 
 Read its output: it lists the variables each email needs, and the line of everything to fix. Variables such as
-`{{ name }}` become `{{ $name }}`, while loops and conditions of other template languages stay as text to replace with
-Blade. `--force` overwrites emails that exist, edits included, so only use it when asked to.
+`{{ name }}` become `{{ $name }}`. Add `--syntax=handlebars` for files written with Handlebars, to convert loops,
+conditions and comments too. Without it, or in other template languages, these stay as text to replace with Blade. So do
+helpers. `--force` overwrites emails that exist, edits included, so only use it when asked to.
 
 ## Checking an email
 
