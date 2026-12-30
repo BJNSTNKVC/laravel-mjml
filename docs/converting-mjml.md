@@ -48,16 +48,24 @@ The command reads them to find mistakes, and lists them as `LOADED BY EMAILS`. S
 no emails, and those with `<mjml>` that another email includes. Convert one of the latter alone to get an email of its
 own.
 
-Blade doesn't run in these files, so `{{ email }}` would reach readers like that. The command warns about it:
+Blade doesn't run in these files, so `{{ email }}` reaches readers like that unless the email passes a value for it. The
+command warns about it:
 
 ```
 emails/partials/footer.mjml .......................................... LOADED BY EMAILS
 ⇂ Line 3 has {{ email }}, which emails show as it is. Turn this file into a Blade partial to fill it in
 ```
 
-To do so, copy its contents to a view, such as `mail/partials/footer.blade.php`, and put
-[`@include`](writing-emails.md#partials) in place of the `<mj-include>`. Leave the warning be when another service, such
-as the one that sends the emails, fills it in.
+A name such as this one can also stay in the file. [Pass its value](../src/Components/Include/docs/README.md#data) where
+the email includes it:
+
+```blade
+<mj-include path="../../../emails/partials/footer.mjml" :data="['email' => $email]" />
+```
+
+Loops, conditions and anything in CSS files do need a Blade partial. Copy the contents of the file to a view, such as
+`mail/partials/footer.blade.php`, and put [`@include`](writing-emails.md#partials) in place of the `<mj-include>`. Leave
+the warning be when another service, such as the one that sends the emails, fills it in.
 
 ## Placeholders
 

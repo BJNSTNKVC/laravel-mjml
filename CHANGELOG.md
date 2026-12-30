@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An Attributes component that sets defaults once, for all components, for one kind or for those with a class.
 - A Style component that adds CSS to the head, or puts it on the elements it matches for clients without stylesheets.
 - An Include component that loads MJML, CSS and HTML files into an email, so they can stay shared with other tools.
+- Data for included files, so a shared footer can show a name or a link without becoming a Blade view.
 - An HTML Attributes component that adds attributes to any element of the finished email by a CSS selector.
 - Components that fit the space around them, so widths add up without setting them by hand.
 - Emails that lay out in classic Outlook as in other clients, with its markup as compact as MJML makes it.

@@ -38,6 +38,7 @@ The email renders as if the footer was written in it, so columns from a file sha
 | Attribute    | Default | Description                                                                         |
 |--------------|---------|-------------------------------------------------------------------------------------|
 | `css-inline` | None    | Set it to `inline` to put the CSS of the file on the elements, instead of the head. |
+| `data`       | None    | Values for the [variables in the file](#data), as an array by name.                 |
 | `path`       | None    | Path of the file, from the folder of the view. Required.                            |
 | `type`       | `mjml`  | What the file holds: `mjml`, `css` or `html`.                                       |
 
@@ -64,16 +65,52 @@ Never use a path that comes from users. It can lead to any file the app can read
 That way a file can bring the styles, fonts and defaults it needs, wherever it is included. Those of a file in the body
 go after everything the email has in its own head, so they win over it.
 
+## Data
+
+Pass the values a file needs in `:data`, by name:
+
+```html
+<!-- resources/views/mail/partials/footer.mjml -->
+<mj-section>
+  <mj-column>
+    <mj-text align="center">{{ company }}, {{ address.city }}</mj-text>
+    <mj-button href="{{ url }}">Contact us</mj-button>
+  </mj-column>
+</mj-section>
+```
+
+```blade
+<mj-include
+    path="./partials/footer.mjml"
+    :data="['company' => $company, 'address' => $address, 'url' => $url]"
+/>
+```
+
+| In the file                      | In the email                                                         |
+|----------------------------------|----------------------------------------------------------------------|
+| `{{ company }}`                  | The value, escaped as Blade does. `{{ $company }}` works too.        |
+| `{{ address.city }}`             | A value in an array or object, or nothing when it isn't in there.    |
+| `{{{ terms }}}`, `{!! terms !!}` | The value as HTML, without escaping it. Never use it for user input. |
+
+It works in texts, in HTML and in the attributes of components, also in the files that this one includes. These stay as
+they are:
+
+- Names that aren't in `:data`, so the service that sends the emails can fill in its own `{{ unsubscribe_url }}`.
+- Loops, conditions, filters and function calls. Nothing in a file ever runs as Blade or PHP.
+- Files with `type="css"`, and the `path` of an `<mj-include>` in a file.
+
+The file only gets what is in `:data`, not the other variables of the view. A value that isn't text, such as a whole
+array, is an error.
+
 ## Or a Blade partial
 
-Nothing in a file runs as Blade. `{{ $name }}` ends up in the email like that, so a file can't show any data. It can
-only use MJML's components and the class components the app registers. A view has none of these limits, and goes in an
-email with [`@include`](../../../../docs/writing-emails.md#partials):
+A file can only show values, and use MJML's components and the class components the app registers. A view has none of
+these limits, and goes in an email with [`@include`](../../../../docs/writing-emails.md#partials):
 
 | Use            | For                                                                         |
 |----------------|-----------------------------------------------------------------------------|
 | `<mj-include>` | Files that have to stay MJML, CSS or HTML, as something else uses them too. |
-| `@include`     | Everything else, above all parts with data, loops or conditions.            |
+| `@include`     | Everything else, above all parts with loops or conditions.                  |
 
 A file is read each time the email renders, and has to be on the server that does so.
 
@@ -94,6 +131,7 @@ The contents render as by MJML 5.4, with these exceptions:
 
 - MJML only loads files once `ignoreIncludes` is turned off, and none outside of the folder of the email without its
   `includePath`. Here any file works.
+- MJML has no `data`, and leaves everything between braces as it is.
 - MJML leaves a comment in the email in place of a missing file. Here it is an error.
 - MJML doesn't take a file for one with `<mjml>` when that tag has attributes. Here it does.
 - MJML ends up with two heads when a file with just an `<mj-head>` is included next to the one of the email, and drops

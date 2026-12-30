@@ -11,13 +11,14 @@ use PHPUnit\Framework\Attributes\Test;
 class IncludeTest extends TestCase
 {
     #[Test]
-    public function it_has_the_attributes_of_mjml(): void
+    public function it_has_the_attributes_of_mjml_and_data(): void
     {
-        $include = MjInclude::resolve(['path' => 'styles.css', 'type' => 'css', 'css-inline' => 'inline']);
+        $include = MjInclude::resolve(['path' => 'styles.css', 'type' => 'css', 'css-inline' => 'inline', 'data' => ['name' => 'John']]);
 
         $this->assertSame('styles.css', $include->path);
         $this->assertSame('css', $include->type);
         $this->assertSame('inline', $include->cssInline);
+        $this->assertSame(['name' => 'John'], $include->data);
     }
 
     #[Test]
