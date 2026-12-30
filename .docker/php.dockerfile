@@ -73,7 +73,7 @@ RUN apk add --no-cache --virtual .build-deps ${PHPIZE_DEPS} \
     && pecl clear-cache \
     && apk del .build-deps
 
-# Raise the PHP memory limit to 1GB, as the coverage report needs over 512MB on its own
+# Raise the PHP memory limit to 1GB, as merging the coverage of all tests needs almost 512MB
 RUN echo "memory_limit = 1G" > /usr/local/etc/php/conf.d/memory-limit.ini
 
 # Restrict instrumentation to the package source

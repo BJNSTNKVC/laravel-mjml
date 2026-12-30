@@ -48,7 +48,9 @@
             "@php vendor/bin/testbench package:test --parallel --testsuite=Package"
         ],
         "test:coverage": [
-            "@php vendor/bin/testbench package:test --parallel --coverage --min=100 --testsuite=Package --coverage-html=build/coverage"
+            "@php -r \"is_file('build/clover.xml') && unlink('build/clover.xml');\" --",
+            "@php vendor/bin/testbench package:test --parallel --testsuite=Package --coverage-clover=build/clover.xml --coverage-html=build/coverage",
+            "@php tests/Scripts/coverage.php build/clover.xml"
         ],
         "test:browser": [
             "Composer\\Config::disableProcessTimeout",
