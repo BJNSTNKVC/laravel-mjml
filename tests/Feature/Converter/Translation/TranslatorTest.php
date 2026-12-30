@@ -6,7 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Converter\Translation;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Handlebars;
 use Bjnstnkvc\Mjml\Converter\Values\Expression;
-use Bjnstnkvc\Mjml\Converter\Writer;
+use Bjnstnkvc\Mjml\Converter\Writing\Writer;
 use Bjnstnkvc\Mjml\Tests\Concerns\TranslatesMjml;
 use Bjnstnkvc\Mjml\Tests\Support\Percent;
 use Bjnstnkvc\Mjml\Tests\TestCase;

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Feature\Converter;
+namespace Bjnstnkvc\Mjml\Tests\Feature\Converter\Parsing;
 
 use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
-use Bjnstnkvc\Mjml\Converter\Parser;
+use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +18,7 @@ class ParserTest extends TestCase
     /**
      * Folder with the files to read.
      */
-    private const string FIXTURES = __DIR__.'/../../Fixtures/Converter';
+    private const string FIXTURES = __DIR__.'/../../../Fixtures/Converter';
 
     #[Test]
     public function it_reads_a_file_as_mjml_does(): void

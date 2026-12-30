@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Converter;
+namespace Bjnstnkvc\Mjml\Converter\Writing;
 
 use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;

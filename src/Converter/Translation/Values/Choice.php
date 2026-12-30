@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation\Values;
 
-use Bjnstnkvc\Mjml\Converter\Escaper;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Condition;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\End;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Otherwise;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Output;
+use Bjnstnkvc\Mjml\Converter\Writing\Escaper;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 

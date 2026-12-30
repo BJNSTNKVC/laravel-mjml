@@ -6,7 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Unit\Converter;
 
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
-use Bjnstnkvc\Mjml\Converter\Parser;
+use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;

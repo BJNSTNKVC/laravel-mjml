@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Feature\Converter;
 
 use Bjnstnkvc\Mjml\Converter\Checker;
-use Bjnstnkvc\Mjml\Converter\Parser;
+use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Bjnstnkvc\Mjml\Validation\Problem;
 use Illuminate\Support\Arr;
