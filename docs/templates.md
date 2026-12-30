@@ -11,6 +11,7 @@ Each has a page with its previews, its contents and the images to replace:
 |-----------------------------------------------------------------------|-----------------------------------------------------------------------|
 | [Appointment Alert](../src/Templates/AppointmentAlert/docs/README.md) | The date of an appointment, with buttons to reschedule or cancel it.  |
 | [Basic](../src/Templates/Basic/docs/README.md)                        | A header, a banner, text and a row of icons.                          |
+| [Black Friday](../src/Templates/BlackFriday/docs/README.md)           | A large image, one big offer with its code and a button.              |
 | [Food Delivery](../src/Templates/FoodDelivery/docs/README.md)         | A receipt with products, a total and an address, and an offer.        |
 | [Loyalty Reward](../src/Templates/LoyaltyReward/docs/README.md)       | A thank-you with a medal and a code that stands out.                  |
 | [Newsletter](../src/Templates/Newsletter/docs/README.md)              | A few stories with a picture each, a large image and social networks. |
