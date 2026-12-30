@@ -1,6 +1,6 @@
 {
     "name": "bjnstnkvc/mjml",
-    "description": "Port of MJML for Laravel, written in pure Blade.",
+    "description": "Unofficial port of MJML for Laravel, written in pure Blade.",
     "type": "library",
     "license": "MIT",
     "autoload": {
