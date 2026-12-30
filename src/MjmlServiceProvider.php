@@ -16,6 +16,7 @@ use Bjnstnkvc\Mjml\View\Placeholders;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Override;
@@ -29,6 +30,7 @@ class MjmlServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/mjml.php', 'mjml');
+        $this->completeTheme();
 
         $this->app->scoped(Placeholders::class);
     }
@@ -58,5 +60,19 @@ class MjmlServiceProvider extends ServiceProvider
 
             Validator::sent(is_string($html) ? $html : '', App::make(Placeholders::class));
         });
+    }
+
+    /**
+     * Add the values the app leaves out of the default theme.
+     */
+    private function completeTheme(): void
+    {
+        /** @var array{themes: array{default: array<string, mixed>}} $package */
+        $package = require __DIR__.'/../config/mjml.php';
+
+        // Laravel only merges the first level of the configuration, so an app with
+        // a single value in its theme would lose the others. The ready-made ones
+        // need all of them, which is why we will put those missing back here.
+        Config::set('mjml.themes.default', [...$package['themes']['default'], ...Config::array('mjml.themes.default', [])]);
     }
 }

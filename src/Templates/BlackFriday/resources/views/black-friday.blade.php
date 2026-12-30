@@ -4,7 +4,7 @@
         <mj-title>Black Friday starts today</mj-title>
         <mj-preview>Every gift costs less until Monday. The code is inside.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-all font-family="var(--theme-font)" />
             <mj-text align="center" color="#ffffff" font-size="18px" line-height="1.5" />
             <mj-navbar-link color="#ffffff" font-size="14px" padding="10px 20px" />
             <mj-button

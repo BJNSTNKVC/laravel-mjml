@@ -4,11 +4,11 @@
         <mj-title>Our city bike in six colors</mj-title>
         <mj-preview>Seven gears, a basket and a color for everyone.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text align="center" color="#1e3a5f" font-size="16px" line-height="1.6" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text align="center" color="var(--theme-primary)" font-size="16px" line-height="1.6" />
             <mj-image padding="0" />
             <mj-button
-                background-color="#1e3a5f"
+                background-color="var(--theme-primary)"
                 border-radius="4px"
                 color="#ffffff"
                 font-size="16px"
@@ -20,7 +20,7 @@
             <mj-class
                 name="link"
                 background-color="transparent"
-                color="#1e3a5f"
+                color="var(--theme-primary)"
                 inner-padding="8px 24px"
                 padding="0 25px"
                 text-decoration="underline"
@@ -28,8 +28,8 @@
             <mj-class name="small" font-size="12px" padding="0 25px 8px" />
         </mj-attributes>
         <mj-style inline="inline">
-            .plain a { color: #1e3a5f; text-decoration: none; }
-            .link a { color: #1e3a5f; }
+            .plain a { color: var(--theme-primary); text-decoration: none; }
+            .link a { color: var(--theme-primary); }
             .colors .mj-carousel-images { padding-bottom: 12px; }
         </mj-style>
     </mj-head>
@@ -74,8 +74,8 @@
                     left-icon="{{ asset('images/mail/product-carousel/previous.png') }}"
                     right-icon="{{ asset('images/mail/product-carousel/next.png') }}"
                     tb-border-radius="24px"
-                    tb-hover-border-color="#1e3a5f"
-                    tb-selected-border-color="#1e3a5f"
+                    tb-hover-border-color="var(--theme-primary)"
+                    tb-selected-border-color="var(--theme-primary)"
                     tb-width="44px"
                 >
                     <mj-carousel-image
@@ -155,7 +155,7 @@
                 />
             </mj-column>
         </mj-section>
-        <mj-section background-color="#1e3a5f" padding="8px 0 32px">
+        <mj-section background-color="var(--theme-primary)" padding="8px 0 32px">
             <mj-column width="480px">
                 <mj-text mj-class="title light">The first service is free</mj-text>
                 <mj-text mj-class="light">

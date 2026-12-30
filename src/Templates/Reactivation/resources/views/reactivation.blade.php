@@ -4,15 +4,15 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text align="center" color="#525252" font-size="14px" line-height="1.5" />
-            <mj-class name="heading" color="#1e3a5f" font-size="24px" font-weight="bold" />
-            <mj-class name="offer" color="#c2410c" font-size="20px" font-weight="bold" padding-bottom="0" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text align="center" color="var(--theme-text)" font-size="14px" line-height="1.5" />
+            <mj-class name="heading" color="var(--theme-primary)" font-size="24px" font-weight="bold" />
+            <mj-class name="offer" color="var(--theme-accent)" font-size="20px" font-weight="bold" padding-bottom="0" />
         </mj-attributes>
     </mj-head>
     <mj-body background-color="#dbe3ee">
         {{-- Header --}}
-        <mj-section background-color="#1e3a5f">
+        <mj-section background-color="var(--theme-primary)">
             <mj-column vertical-align="middle" width="100px">
                 <mj-image
                     align="left"
@@ -32,7 +32,7 @@
                 <mj-image alt="Suitcase" src="{{ asset('images/mail/reactivation/suitcase.png') }}" width="190px" />
                 <mj-text mj-class="heading">Lorem ipsum dolor,</mj-text>
                 <mj-text mj-class="heading">Ut enim ad minim veniam, quis nostrud exercitation ullamco.</mj-text>
-                <mj-text color="#c2410c" font-size="18px" font-weight="bold">
+                <mj-text color="var(--theme-accent)" font-size="18px" font-weight="bold">
                     Duis aute irure dolor in reprehenderit in voluptate velit.
                 </mj-text>
             </mj-column>
@@ -60,8 +60,8 @@
         {{-- Closing --}}
         <mj-section background-color="#fbd38d">
             <mj-column>
-                <mj-text color="#1e3a5f" font-size="20px">Kind regards,</mj-text>
-                <mj-text color="#1e3a5f" font-size="20px">Acme</mj-text>
+                <mj-text color="var(--theme-primary)" font-size="20px">Kind regards,</mj-text>
+                <mj-text color="var(--theme-primary)" font-size="20px">Acme</mj-text>
             </mj-column>
         </mj-section>
     </mj-body>

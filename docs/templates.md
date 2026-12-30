@@ -55,6 +55,12 @@ Without a name, the email gets the name of the template.
 Put dots or slashes in the name to use folders. Both `orders.shipped` and `orders/shipped` become `mail.orders.shipped`.
 Apart from those, a name can have letters, numbers, hyphens and underscores.
 
+## Colors and font
+
+Templates take their main colors and font from the [theme](theming.md) of the app, so a copy has your brand from the
+start. They write those as `var(--theme-primary)`, which you can keep or replace with a color of your own. The guide
+lists [the few](theming.md#templates) that have their own colors or font.
+
 ## Images
 
 The images of a template are placeholders. They are copied to a folder named after the email in the public folder of the

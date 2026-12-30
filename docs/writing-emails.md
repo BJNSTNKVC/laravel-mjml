@@ -144,6 +144,8 @@ Every email starts with `<mjml>`, so what all of them share can go in a layout c
 
 A layout the email extends with `@extends`, and fills with `@section`, works the same way.
 
+To give all emails the same colors, font and defaults without a layout, set them in a [theme](theming.md).
+
 ## Rendering
 
 Components only render inside `<mjml>`, as their widths depend on the whole email, so a partial rendered on its own

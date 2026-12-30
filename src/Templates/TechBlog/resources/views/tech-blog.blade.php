@@ -4,11 +4,11 @@
         <mj-title>Tried and tested by the Acme team</mj-title>
         <mj-preview>A 3D printer, a drone and a robot, and a few quick reads.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="16px" line-height="1.6" padding="0" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="16px" line-height="1.6" padding="0" />
             <mj-button
                 align="left"
-                background-color="#1e3a5f"
+                background-color="var(--theme-primary)"
                 border-radius="50px"
                 color="#ffffff"
                 font-size="16px"
@@ -19,7 +19,7 @@
             <mj-class
                 name="label"
                 align="right"
-                color="#1e3a5f"
+                color="var(--theme-primary)"
                 container-background-color="#fbd38d"
                 font-size="14px"
                 line-height="1.3"
@@ -27,7 +27,7 @@
             />
             <mj-class
                 name="title"
-                color="#1e3a5f"
+                color="var(--theme-primary)"
                 font-size="22px"
                 font-weight="bold"
                 line-height="1.35"
@@ -38,7 +38,7 @@
         </mj-attributes>
         <mj-style inline="inline">
             .label { border-radius: 0 0 0 10px; }
-            .story a { color: #1e3a5f; text-decoration: none; }
+            .story a { color: var(--theme-primary); text-decoration: none; }
             .footer a { color: #fbd38d; }
         </mj-style>
     </mj-head>
@@ -52,7 +52,7 @@
 
         {{-- Header --}}
         <mj-section
-            background-color="#1e3a5f"
+            background-color="var(--theme-primary)"
             background-position="bottom center"
             background-repeat="no-repeat"
             background-size="cover"
@@ -159,7 +159,13 @@
             padding="40px 30px 12px"
         >
             <mj-column>
-                <mj-text color="#1e3a5f" font-size="26px" font-weight="bold" line-height="1.4" padding-bottom="30px">
+                <mj-text
+                    color="var(--theme-primary)"
+                    font-size="26px"
+                    font-weight="bold"
+                    line-height="1.4"
+                    padding-bottom="30px"
+                >
                     Quick reads
                 </mj-text>
                 <mj-divider />
@@ -187,7 +193,7 @@
         </mj-section>
 
         {{-- Footer --}}
-        <mj-section background-color="#1e3a5f" padding="40px 30px">
+        <mj-section background-color="var(--theme-primary)" padding="40px 30px">
             <mj-column>
                 <mj-text css-class="footer" mj-class="footer">
                     Pictures missing? <a href="https://example.com">See the online version</a>

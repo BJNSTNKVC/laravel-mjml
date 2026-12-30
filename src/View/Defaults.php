@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\View;
 
+use Bjnstnkvc\Mjml\Helpers\Attributes;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class Defaults
@@ -30,9 +32,17 @@ class Defaults
     private array $nested = [];
 
     /**
+     * Defaults of an email and its theme.
+     */
+    public static function of(Component $email, Theme $theme): self
+    {
+        return self::shared($theme)->with(self::own($email));
+    }
+
+    /**
      * Read the defaults an email sets in its head.
      */
-    public static function of(Component $email): self
+    private static function own(Component $email): self
     {
         $defaults = new self;
 
@@ -60,6 +70,72 @@ class Defaults
         $attributes = [...$this->tags['mj-all'] ?? [], ...$inherited, ...$this->tags[$tag] ?? []];
 
         return [...$attributes, ...$this->named($classes), ...$this->nested($outer, $tag)];
+    }
+
+    /**
+     * Read the defaults a theme sets.
+     */
+    private static function shared(Theme $theme): self
+    {
+        $defaults = new self;
+
+        /** @var array<string, array<string, mixed>> $tags */
+        $tags = Arr::except($theme->attributes, 'mj-class');
+
+        $defaults->tags = Arr::map($tags, fn (array $attributes): array => Attributes::normalize($attributes));
+
+        /** @var array<string, array<string, mixed>> $classes */
+        $classes = $theme->attributes['mj-class'] ?? [];
+
+        foreach ($classes as $name => $attributes) {
+            /** @var array<string, array<string, mixed>> $nested */
+            $nested = Arr::where($attributes, fn (mixed $value): bool => is_array($value));
+
+            $defaults->classes[$name] = Attributes::normalize(array_diff_key($attributes, $nested));
+            $defaults->nested[$name] = Arr::map($nested, fn (array $attributes): array => Attributes::normalize($attributes));
+        }
+
+        return $defaults;
+    }
+
+    /**
+     * Add other defaults, which win over these.
+     */
+    private function with(self $others): self
+    {
+        $defaults = new self;
+
+        // Those for a tag win over the ones for all tags, wherever both are set. An
+        // email that changes all of its components would then still get those the
+        // theme has for a tag, so we will leave out any that the email changes.
+        $general = $others->tags['mj-all'] ?? [];
+        $tags = Arr::map($this->tags, fn (array $attributes): array => array_diff_key($attributes, $general));
+
+        $defaults->tags = self::merge($tags, $others->tags);
+        $defaults->classes = self::merge($this->classes, $others->classes);
+        $defaults->nested = $this->nested;
+
+        foreach ($others->nested as $name => $tags) {
+            $defaults->nested[$name] = self::merge($this->nested[$name] ?? [], $tags);
+        }
+
+        return $defaults;
+    }
+
+    /**
+     * Merge attributes by name, the last ones winning.
+     *
+     * @param  array<string, array<string, mixed>>  $attributes
+     * @param  array<string, array<string, mixed>>  $others
+     * @return array<string, array<string, mixed>>
+     */
+    private static function merge(array $attributes, array $others): array
+    {
+        foreach ($others as $name => $values) {
+            $attributes[$name] = [...$attributes[$name] ?? [], ...$values];
+        }
+
+        return $attributes;
     }
 
     /**

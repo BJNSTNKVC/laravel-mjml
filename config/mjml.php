@@ -64,4 +64,41 @@ return [
 
     'breakpoint' => '480px',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Theme
+    |--------------------------------------------------------------------------
+    |
+    | This is the name of the theme that decides how emails look, which must be
+    | one of those listed below. It applies to every email that does not have
+    | another theme of its own in the "theme" attribute of its root tag.
+    |
+    */
+
+    'theme' => env('MJML_THEME', 'default'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Themes
+    |--------------------------------------------------------------------------
+    |
+    | Each theme has values that emails can use by name, "primary" for instance
+    | as var(--theme-primary), and default attributes by tag for all of their
+    | components. Whatever a theme leaves out is taken from the default one.
+    |
+    */
+
+    'themes' => [
+        'default' => [
+            'primary' => '#1e3a5f',
+            'accent' => '#c2410c',
+            'text' => '#525252',
+            'font' => 'Helvetica, Arial, sans-serif',
+
+            'attributes' => [
+                //
+            ],
+        ],
+    ],
+
 ];
