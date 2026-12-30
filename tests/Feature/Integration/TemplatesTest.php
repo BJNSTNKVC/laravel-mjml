@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Integration;
 
 use Bjnstnkvc\Mjml\Console\TemplateFinder;
 use Bjnstnkvc\Mjml\Console\Values\Template;
+use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
@@ -15,6 +16,8 @@ use PHPUnit\Framework\Attributes\Test;
 
 class TemplatesTest extends TestCase
 {
+    use ComparesWithMjml;
+
     /**
      * Size from which Gmail cuts off an email, in bytes.
      */
@@ -68,7 +71,7 @@ class TemplatesTest extends TestCase
 
         Config::set('mjml.tags', false);
 
-        $this->assertSame($html, $this->html($template->email($template->name())));
+        $this->assertSameMarkup($html, $this->html($template->email($template->name())));
     }
 
     /**
