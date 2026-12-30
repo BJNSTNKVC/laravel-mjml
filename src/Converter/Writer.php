@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Converter;
 
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
+use Bjnstnkvc\Mjml\Converter\Nodes\Directive;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
 use Bjnstnkvc\Mjml\Converter\Nodes\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
+use Bjnstnkvc\Mjml\Converter\Translation\Printer;
+use Bjnstnkvc\Mjml\Converter\Translation\Script;
+use Bjnstnkvc\Mjml\Converter\Translation\Statements\Note;
+use Bjnstnkvc\Mjml\Converter\Translation\Translation;
 use Bjnstnkvc\Mjml\Helpers\Html;
 use Bjnstnkvc\Mjml\Helpers\Tags;
+use Bjnstnkvc\Mjml\Helpers\Value;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -36,21 +42,36 @@ class Writer
     private const string PREFORMATTED = '~<(?:pre|textarea)\b|white-space~i';
 
     /**
+     * Directive that lets a view check values.
+     */
+    private const string CHECKS = "@use('".Value::class."')";
+
+    /**
+     * Create a new writer instance.
+     *
+     * @param  Printer|null  $printer  Printer of what is written in another template language.
+     */
+    private function __construct(private readonly ?Printer $printer = null)
+    {
+        //
+    }
+
+    /**
      * Write the email of a document as a Blade view.
      */
     public static function write(Document $document): string
     {
-        $email = $document->email();
+        return (new self)->document($document);
+    }
 
-        return Collection::make($document->nodes)
-            ->map(fn (Node $node): ?string => match (true) {
-                $node === $email => self::element($email, 0),
-                $node instanceof Comment => self::note($node->text),
-                default => null,
-            })
-            ->whereNotNull()
-            ->map(fn (string $part): string => "{$part}\n")
-            ->implode('');
+    /**
+     * Write a translated email as a Blade view.
+     */
+    public static function translation(Translation $translation): string
+    {
+        $view = (new self(new Printer($translation)))->document($translation->document);
+
+        return $translation->checksValues() ? self::CHECKS."\n{$view}" : $view;
     }
 
     /**
@@ -70,14 +91,58 @@ class Writer
     }
 
     /**
+     * Write a document, without the texts outside of its email.
+     */
+    private function document(Document $document): string
+    {
+        $email = $document->email();
+
+        $nodes = Collection::make($document->nodes)->flatMap(fn (Node $node): array => match (true) {
+            $node instanceof Comment => [new Directive(new Note($this->restore($node->text)), $node->line)],
+            $node instanceof Text => $this->printer?->notes($node) ?? [],
+            $node === $email, $node instanceof Directive => [$node],
+            default => [],
+        });
+
+        return $this->nodes(array_values($nodes->all()), 0)."\n";
+    }
+
+    /**
+     * Write nodes, with those in blocks indented further.
+     *
+     * @param  list<Node>  $nodes
+     */
+    private function nodes(array $nodes, int $depth): string
+    {
+        $lines = [];
+
+        foreach ($nodes as $node) {
+            $statement = $node instanceof Directive ? $node->statement : null;
+
+            if ($statement?->closesBlock() === true) {
+                $depth--;
+            }
+
+            $lines[] = $this->node($node, $depth);
+
+            if ($statement?->opensBlock() === true) {
+                $depth++;
+            }
+        }
+
+        return Collection::make($lines)->implode("\n");
+    }
+
+    /**
      * Write a node and everything inside it.
      */
-    private static function node(Node $node, int $depth): string
+    private function node(Node $node, int $depth): string
     {
         return match (true) {
-            $node instanceof Element => self::element($node, $depth),
-            $node instanceof Comment => self::indent(self::comment($node->text), $depth),
-            $node instanceof Text => self::indent(Escaper::html($node->text), $depth),
+            $node instanceof Element => $this->element($node, $depth),
+            $node instanceof Comment => self::indent($this->comment($node->text), $depth),
+            $node instanceof Text => self::indent($this->text($node->text), $depth),
+            $node instanceof Directive => Str::repeat(self::INDENT, $depth).$node->statement->toBlade(),
             default => '',
         };
     }
@@ -85,19 +150,19 @@ class Writer
     /**
      * Write an element and everything inside it.
      */
-    private static function element(Element $element, int $depth): string
+    private function element(Element $element, int $depth): string
     {
         $isComponent = $element->isComponent();
-        $name = Escaper::html($element->tag);
+        $name = $this->text($element->tag);
         $tag = $isComponent && Tags::disabled() ? "x-{$name}" : $name;
         $margin = Str::repeat(self::INDENT, $depth);
-        $contents = self::contents($element, $depth + 1);
+        $contents = $this->contents($element, $depth + 1);
 
         if ($contents === '' && ($isComponent || Html::isVoid($element->tag))) {
-            return $margin.self::opening($tag, $element, $margin, ' />');
+            return $margin.$this->opening($tag, $element, $margin, ' />');
         }
 
-        $opening = $margin.self::opening($tag, $element, $margin, '>');
+        $opening = $margin.$this->opening($tag, $element, $margin, '>');
         $line = $opening.Str::ltrim($contents, ' ')."</{$tag}>";
         $hasOnlyText = Collection::make($element->children)->every(fn (Node $child): bool => $child instanceof Text);
 
@@ -111,26 +176,24 @@ class Writer
     /**
      * Write everything inside an element.
      */
-    private static function contents(Element $element, int $depth): string
+    private function contents(Element $element, int $depth): string
     {
         if ($element->html !== null) {
-            return self::html($element->html, $depth);
+            return $this->html($element->html, $depth);
         }
 
-        return Collection::make($element->children)
-            ->map(fn (Node $child): string => self::node($child, $depth))
-            ->implode("\n");
+        return $this->nodes($element->children, $depth);
     }
 
     /**
      * Write HTML so that Blade only fills in variables.
      */
-    private static function html(string $html, int $depth): string
+    private function html(string $html, int $depth): string
     {
-        $needsBlade = Str::contains($html, ['{{', '{!!', '<?', '@endverbatim']);
+        $needsBlade = Script::isIn($html) || Str::contains($html, ['{{', '{!!', '<?', '@endverbatim']);
 
         if ($needsBlade || Escaper::findsNoComponents($html)) {
-            return self::indent(Escaper::html($html), $depth);
+            return self::indent($this->text($html), $depth);
         }
 
         $margin = Str::repeat(self::INDENT, $depth);
@@ -142,14 +205,14 @@ class Writer
     /**
      * Write an opening tag, over several lines when long.
      */
-    private static function opening(string $tag, Element $element, string $margin, string $end): string
+    private function opening(string $tag, Element $element, string $margin, string $end): string
     {
         $isCompiled = Escaper::findsComponents("<{$tag}");
 
         $attributes = Collection::make($element->attributes)
             ->filter(fn (string $value, int|string $name): bool => self::accepts((string) $name))
             ->map(fn (string $value, int|string $name): string => $name.'='.self::quote(
-                $isCompiled ? Escaper::attribute($value) : Escaper::html($value),
+                $isCompiled ? $this->attribute($value) : $this->text($value),
             ))
             ->merge(self::data($element->data));
 
@@ -167,19 +230,47 @@ class Writer
     }
 
     /**
-     * Write the attribute with the variables an include passes on.
+     * Write HTML or CSS in which only expressions run.
+     */
+    private function text(string $html): string
+    {
+        return match (true) {
+            ! $this->printer instanceof Printer => Escaper::html($html),
+            Str::isMatch(self::PREFORMATTED, $html) => $this->printer->preformatted($html),
+            default => $this->printer->html($html),
+        };
+    }
+
+    /**
+     * Put the expressions back in a text.
+     */
+    private function restore(string $text): string
+    {
+        return $this->printer?->restore($text) ?? $text;
+    }
+
+    /**
+     * Write a component's attribute in which only expressions run.
+     */
+    private function attribute(string $value): string
+    {
+        return $this->printer?->attribute($value) ?? Escaper::attribute($value);
+    }
+
+    /**
+     * Write the attribute with the values an include passes on.
      *
-     * @param  list<string>  $names
+     * @param  array<string, string>  $data
      * @return list<string>
      */
-    private static function data(array $names): array
+    private static function data(array $data): array
     {
-        if ($names === []) {
+        if ($data === []) {
             return [];
         }
 
-        $values = Collection::make($names)
-            ->map(fn (string $name): string => "'{$name}' => \${$name}")
+        $values = Collection::make($data)
+            ->map(fn (string $value, string $name): string => "'{$name}' => {$value}")
             ->implode(', ');
 
         return [":data=\"[{$values}]\""];
@@ -200,22 +291,14 @@ class Writer
     /**
      * Write a comment, for Blade when it holds components.
      */
-    private static function comment(string $text): string
+    private function comment(string $text): string
     {
+        $source = $this->restore($text);
+
         // Blade also compiles the components in an HTML comment, so those that were
         // taken out of an email this way would take part in it again. A comment of
         // Blade leaves them out, and doesn't send them to the readers either.
-        return Escaper::findsComponents($text) ? self::note($text) : '<!--'.Escaper::html($text).'-->';
-    }
-
-    /**
-     * Write a comment that stays in the view.
-     */
-    private static function note(string $text): string
-    {
-        $contents = Str::replaceMatches(['~--}}~', '~@(?=(?:end)?verbatim|endphp)~'], ['-- }}', '@ '], $text);
-
-        return "{{--{$contents}--}}";
+        return Escaper::findsComponents($source) ? (new Note($source))->toBlade() : "<!--{$this->text($text)}-->";
     }
 
     /**

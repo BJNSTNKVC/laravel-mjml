@@ -295,6 +295,58 @@ class ConvertCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_converts_a_file_in_a_template_language(): void
+    {
+        $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-raw>{{#each users}}{{name}}, {{/each}}</mj-raw></mj-body></mjml>');
+
+        [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'handlebars']);
+
+        /** @var view-string $view */
+        $view = 'mail.welcome';
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Needs $users', $output);
+        $this->assertStringContainsString('There is nothing to fix.', $output);
+        $this->assertStringContainsString('John, Jane,', View::make($view, ['users' => [['name' => 'John'], ['name' => 'Jane']]])->render());
+    }
+
+    #[Test]
+    public function it_tells_what_a_template_language_has_that_is_not_supported(): void
+    {
+        $source = $this->write('welcome.mjml', "<mjml>\n<mj-body><mj-raw>{{upper name}}</mj-raw></mj-body></mjml>");
+
+        [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'handlebars']);
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Line 2 has {{upper name}}, which is not supported', $output);
+        $this->assertStringContainsString('Not everything in Handlebars is supported', Str::squish($output));
+        $this->assertStringNotContainsString('Only variables are converted.', $output);
+    }
+
+    #[Test]
+    public function it_mentions_the_template_languages_it_can_convert(): void
+    {
+        $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-raw>{{#if vip}}{{/if}}</mj-raw></mj-body></mjml>');
+
+        [, $output] = $this->convert(['path' => [$source]]);
+
+        $this->assertStringContainsString('Add --syntax=handlebars when the files are written in that language', Str::squish($output));
+    }
+
+    #[Test]
+    public function it_converts_nothing_from_a_template_language_it_does_not_know(): void
+    {
+        $source = $this->write('welcome.mjml', self::EMAIL);
+
+        [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'erb']);
+
+        $this->assertSame(1, $status);
+        $this->assertStringContainsString('There is no syntax named "erb". Those there are: handlebars.', Str::squish($output));
+        $this->assertSame([], $this->views());
+        $this->assertSame(1, $this->convert(['path' => [$source], '--syntax' => ''])[0]);
+    }
+
+    #[Test]
     public function it_names_the_components_the_app_does_not_have(): void
     {
         $chart = "<mjml>\n<mj-body><mj-chart type=\"bar\" /><mj-code /></mj-body></mjml>";

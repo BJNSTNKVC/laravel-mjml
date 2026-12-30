@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Feature\Converter;
 
 use Bjnstnkvc\Mjml\Converter\Converter;
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Handlebars;
 use Bjnstnkvc\Mjml\Converter\Values\Conversion;
 use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Source;
@@ -264,6 +266,54 @@ class ConverterTest extends TestCase
         $this->assertSameMarkup($emails[0], $emails[1]);
     }
 
+    #[Test]
+    public function it_converts_files_in_a_template_language(): void
+    {
+        $email = <<<'MJML'
+            <mjml>
+              <mj-body>
+                {{#each customers}}
+                <mj-include path="./parts/{{!-- a --}}customer.mjml" />
+                <mj-include path="./parts/note.html" type="html" />
+                {{/each}}
+                <mj-section><mj-text {{b}} pading="{{c}}">{{upper d}}</mj-text></mj-section>
+                <mj-chart />
+              </mj-body>
+            </mjml>
+            MJML;
+
+        [$conversion, $customer, $styles, $note] = $this->convert([
+            'email.mjml' => Str::replace('{{!-- a --}}', '', $email),
+            'parts/customer.mjml' => "<mj-text>{{name}} {{#if vip}}{{shop}}{{/if}} {{this.size}}</mj-text>\n<mj-include path=\"./styles.css\" type=\"css\" />",
+            'parts/note.html' => '<p>{{ note }} {{../name}} {{! Hidden }}</p>',
+            'parts/styles.css' => "a {}\n.a { color: {{color}}; }",
+        ], new Handlebars);
+
+        $this->assertStringContainsString(<<<'BLADE'
+                    @foreach($customers ?? [] as $customer)
+                        <mj-include
+                            path="../../parts/customer.mjml"
+                            :data="['name' => data_get($customer, 'name'), 'shop' => data_get($customer, 'shop')]"
+                        />
+            BLADE, (string) $conversion->blade);
+        $this->assertStringContainsString(":data=\"['note' => data_get(\$customer, 'note')]\"", (string) $conversion->blade);
+        $this->assertSame(['customers', 'c'], $conversion->variables);
+        $this->assertSame(['{{b}}', '{{upper d}}'], self::expressions($conversion));
+        $this->assertSame(['mj-chart'], $conversion->missing);
+        $this->assertStringContainsString('Attribute pading is illegal', self::problems($conversion));
+        $this->assertStringContainsString('Attribute {{b}} has a name', self::problems($conversion));
+
+        $this->assertNull($customer->blade);
+        $this->assertSame(['name', 'shop'], $customer->variables);
+        $this->assertSame(['{{#if vip}}', '{{/if}}', '{{this.size}}'], self::expressions($customer));
+
+        $this->assertSame(['note'], $note->variables);
+        $this->assertSame(['{{../name}}', '{{! Hidden }}'], self::expressions($note));
+
+        $this->assertSame([], $styles->variables);
+        $this->assertSame([2], Arr::map($styles->expressions, fn (Expression $expression): int => $expression->line));
+    }
+
     /**
      * @param  array<string, string>  $files
      * @param  array<string, string>  $failures
@@ -474,12 +524,32 @@ class ConverterTest extends TestCase
     }
 
     /**
+     * Mistakes in a file, one per line.
+     */
+    private static function problems(Conversion $conversion): string
+    {
+        return Collection::make($conversion->problems)
+            ->map(fn (Problem $problem): string => $problem->toString())
+            ->implode("\n");
+    }
+
+    /**
+     * Expressions that a file keeps as text.
+     *
+     * @return array<int, string>
+     */
+    private static function expressions(Conversion $conversion): array
+    {
+        return Arr::map($conversion->expressions, fn (Expression $expression): string => $expression->text);
+    }
+
+    /**
      * Write files and convert those with MJML.
      *
      * @param  array<string, string>  $files
      * @return list<Conversion>
      */
-    private function convert(array $files): array
+    private function convert(array $files, ?Syntax $syntax = null): array
     {
         foreach ($files as $name => $contents) {
             File::ensureDirectoryExists(dirname("{$this->folder}/{$name}"));
@@ -491,6 +561,6 @@ class ConverterTest extends TestCase
             ->filter(fn (string $name): bool => Str::endsWith($name, '.mjml'))
             ->map(fn (string $name): Source => Source::in($this->folder, "{$this->folder}/{$name}"));
 
-        return Converter::convert(new Filesystem, array_values($sources->all()), "{$this->folder}/views/mail");
+        return Converter::convert(new Filesystem, array_values($sources->all()), "{$this->folder}/views/mail", $syntax);
     }
 }
