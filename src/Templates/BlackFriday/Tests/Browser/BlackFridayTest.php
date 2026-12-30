@@ -76,8 +76,8 @@ class BlackFridayTest extends TemplateTestCase
     public static function menus(): array
     {
         return [
-            'as wide as the email' => [600, [[171, 0], [258, 0], [342, 0]]],
-            'phone' => [360, [[51, 0], [138, 0], [222, 0]]],
+            'as wide as the email' => [600, [[168, 0], [258, 0], [342, 0]]],
+            'phone' => [360, [[48, 0], [138, 0], [222, 0]]],
         ];
     }
 

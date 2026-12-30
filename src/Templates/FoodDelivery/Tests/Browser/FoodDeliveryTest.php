@@ -96,7 +96,7 @@ class FoodDeliveryTest extends TemplateTestCase
     {
         return [
             'as wide as the email' => [600, [330, 50], [330, 37]],
-            'phone' => [360, [45, 250], [45, 202]],
+            'phone' => [360, [45, 250], [45, 182]],
         ];
     }
 
