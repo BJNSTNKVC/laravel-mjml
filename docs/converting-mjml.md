@@ -8,7 +8,7 @@ php artisan mjml:convert emails/welcome.mjml
 ```
 
 This writes `resources/views/mail/welcome.blade.php`, ready to edit and to [send](sending-emails.md) as `mail.welcome`.
-The MJML file stays as it is.
+The MJML file stays as it is. What works differently from then on is in [Moving from MJML](moving-from-mjml.md).
 
 ## Several files
 

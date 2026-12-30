@@ -139,9 +139,10 @@ switch it off.
 
 ## Differences from MJML
 
-The markup is the one MJML 5.4 renders, apart from its whitespace, with three exceptions:
+The markup is the one MJML 5.4 renders, apart from its whitespace, with four exceptions:
 
 - MJML also drops the components inside an HTML tag it doesn't know, such as a `<div>`. Here only the tag is left out,
   and the components stay.
 - A component inside an HTML comment is rendered, while MJML leaves its tag as text.
 - MJML accepts a `text-padding` attribute without documenting or using it. Here it counts as unknown.
+- A `gutter` in a unit other than pixels or percent is read as pixels, and by MJML as percent.

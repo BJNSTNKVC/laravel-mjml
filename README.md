@@ -10,6 +10,7 @@ The package needs PHP 8.3 or newer and Laravel 12 or 13.
 
 - [Writing emails](docs/writing-emails.md): tags, loops, conditions, partials, components of your own and layouts.
 - [Starting from a template](docs/templates.md): copying a ready-made email into the app and making it yours.
+- [Moving from MJML](docs/moving-from-mjml.md): the same email in both, and everything that works differently in Blade.
 - [Converting MJML files](docs/converting-mjml.md): turning existing emails into Blade with one command.
 - [Sending emails](docs/sending-emails.md): Mailables, notifications, queues, previews, images, size and tests.
 - [Finding mistakes](docs/finding-mistakes.md): what is checked, where it is reported and how strict it is.

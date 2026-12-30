@@ -63,3 +63,5 @@ A `padding` on the spacer makes the space higher as well: `height="30px" padding
 
 The markup is the one MJML 5.4 renders, apart from its whitespace. Anything written inside a spacer is left out in both.
 MJML's documentation gives `0px` as the default height, while MJML itself uses `20px`, as this package does.
+
+An `align` set with `<mj-all>` isn't printed around a spacer, as nothing in it shows.
