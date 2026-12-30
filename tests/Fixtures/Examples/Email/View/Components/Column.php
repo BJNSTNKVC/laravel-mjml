@@ -40,7 +40,6 @@ class Column extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         return $this->view('mjml::column');

@@ -6,13 +6,11 @@ namespace Bjnstnkvc\Mjml\Components\Hero\Tests\Browser;
 
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class HeroTest extends TestCase
 {
-    #[Override]
     protected function mail(): string
     {
         return <<<'BLADE'

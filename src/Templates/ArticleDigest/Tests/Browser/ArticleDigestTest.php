@@ -8,7 +8,6 @@ use Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,7 +18,6 @@ class ArticleDigestTest extends TemplateTestCase
      */
     private const string ARTICLES = 'img[src*="knitting"], img[src*="embroidery"], img[src*="carving"]';
 
-    #[Override]
     protected function template(): string
     {
         return 'article-digest';

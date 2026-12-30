@@ -19,12 +19,17 @@ readonly class End extends Statement
         //
     }
 
-    #[Override]
+    /**
+     * Write the statement in Blade.
+     */
     public function toBlade(): string
     {
         return "@end{$this->directive}";
     }
 
+    /**
+     * Whether contents of a block come before it.
+     */
     #[Override]
     public function closesBlock(): bool
     {

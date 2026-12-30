@@ -119,7 +119,7 @@ class has nothing for:
 1. Traits, enum cases, constants and properties.
 2. The constructor, then the static methods that create the class, such as `parse()`.
 3. In components, `render()` and then `toHtml()`.
-4. Public methods that override one of the class it extends, in the order that class has them.
+4. Public methods that override one of the class it extends, or that an interface requires, in the order they have there.
 5. Its own public methods.
 6. Protected methods, again with those that override one first.
 7. Private methods.
@@ -149,6 +149,29 @@ class Example extends BodyComponent
 The blank lines only show the steps and subjects here. Classes have no comments that name them.
 
 Tests of methods follow the same order, after those of the attributes.
+
+A method that overrides another, or that an interface or abstract class requires, repeats the description of that method,
+so nobody has to open another file to learn what it does. Describe it in its own words only when it does something more
+specific. The `mail()` and `template()` methods of browser tests go without a description.
+
+Add `#[Override]` only to methods that replace one with a body. Without it, such a method would silently stop being called
+once the other is renamed. PHP already fails when a required method is missing, so those go without the attribute:
+
+```php
+readonly class End extends Statement
+{
+    /**
+     * Write the statement in Blade.
+     */
+    public function toBlade(): string
+
+    /**
+     * Whether contents of a block come before it.
+     */
+    #[Override]
+    public function closesBlock(): bool
+}
+```
 
 ## Global helpers
 

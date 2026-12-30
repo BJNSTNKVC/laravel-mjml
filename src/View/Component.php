@@ -104,7 +104,6 @@ abstract class Component extends BladeComponent implements Htmlable
     /**
      * Get the view or markup that represents the component.
      */
-    #[Override]
     abstract public function render(): View|Htmlable;
 
     /**

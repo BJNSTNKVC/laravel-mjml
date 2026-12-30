@@ -35,7 +35,6 @@ class Body extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         // The title and preview of an email may hold a body by mistake, which would then

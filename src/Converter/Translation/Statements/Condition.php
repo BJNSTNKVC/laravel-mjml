@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Converter\Translation\Statements;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Block;
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
 use Bjnstnkvc\Mjml\Converter\Translation\Enums\Check;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
@@ -35,19 +36,31 @@ readonly class Condition extends Block
         return new self($check->php($value), $value->variables, $scope);
     }
 
-    #[Override]
+    /**
+     * Write the statement in Blade.
+     */
     public function toBlade(): string
     {
         return "@if({$this->php})";
     }
 
+    /**
+     * Names of the variables a view needs for it.
+     *
+     * @return list<string>
+     */
     #[Override]
     public function variables(): array
     {
         return $this->variables;
     }
 
-    #[Override]
+    /**
+     * Statements for all parts of the block, when they fit.
+     *
+     * @param  list<Statement|null>  $others  Those that start its other parts.
+     * @return list<Statement>|null
+     */
     public function complete(array $others): ?array
     {
         $last = count($others) - 1;

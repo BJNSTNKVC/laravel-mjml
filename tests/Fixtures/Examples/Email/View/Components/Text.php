@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Tests\Fixtures\Examples\Email\View\Components;
 
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
-use Override;
 
 class Text extends BodyComponent
 {
@@ -36,7 +35,6 @@ class Text extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         return $this->view('mjml::text');

@@ -15,17 +15,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 abstract class TemplateTestCase extends TestCase
 {
     /**
-     * Name of the template the tests open.
-     */
-    abstract protected function template(): string;
-
-    #[Override]
-    protected function mail(): string
-    {
-        return $this->find()->email($this->template());
-    }
-
-    /**
      * Serve the images of the template next to the email.
      *
      * @param  Router  $router
@@ -39,6 +28,16 @@ abstract class TemplateTestCase extends TestCase
             $router->get("{$this->folder()}/".basename($image), fn (): BinaryFileResponse => new BinaryFileResponse($image));
         }
     }
+
+    protected function mail(): string
+    {
+        return $this->find()->email($this->template());
+    }
+
+    /**
+     * Name of the template the tests open.
+     */
+    abstract protected function template(): string;
 
     #[Test]
     public function it_loads_all_of_its_images(): void

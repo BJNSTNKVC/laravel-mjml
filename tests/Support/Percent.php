@@ -15,23 +15,28 @@ use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Role;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
 use Illuminate\Support\Str;
-use Override;
 
 readonly class Percent implements Syntax
 {
-    #[Override]
+    /**
+     * Name of the template language.
+     */
     public function name(): string
     {
         return 'Percent';
     }
 
-    #[Override]
+    /**
+     * Pattern that finds each expression, with its delimiters.
+     */
     public function pattern(): string
     {
         return '~\{%.*?%}|\{\{.*?}}~s';
     }
 
-    #[Override]
+    /**
+     * Part an expression has in a block.
+     */
     public function role(string $expression): Role
     {
         $word = Str::match('~^\{%\s*(\w+)~', $expression);
@@ -44,7 +49,9 @@ readonly class Percent implements Syntax
         };
     }
 
-    #[Override]
+    /**
+     * Translate an expression, unless it is not supported.
+     */
     public function translate(string $expression, Scope $scope): ?Statement
     {
         $words = Str::of($expression)->trim('{%} ')->explode(' ')->all();

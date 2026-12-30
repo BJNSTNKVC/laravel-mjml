@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Converter\Translation\Statements;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
 use Illuminate\Support\Str;
-use Override;
 
 readonly class Note extends Statement
 {
@@ -20,7 +19,9 @@ readonly class Note extends Statement
         //
     }
 
-    #[Override]
+    /**
+     * Write the statement in Blade.
+     */
     public function toBlade(): string
     {
         $contents = Str::replaceMatches(['~--}}~', '~@(?=(?:end)?verbatim|endphp)~'], ['-- }}', '@ '], $this->text);

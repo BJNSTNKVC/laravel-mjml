@@ -19,7 +19,6 @@ use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Override;
 
 readonly class Handlebars implements Syntax
 {
@@ -68,13 +67,17 @@ readonly class Handlebars implements Syntax
      */
     private const array VALUES = ['true', 'false', 'null', 'undefined'];
 
-    #[Override]
+    /**
+     * Name of the template language.
+     */
     public function name(): string
     {
         return 'Handlebars';
     }
 
-    #[Override]
+    /**
+     * Pattern that finds each expression, with its delimiters.
+     */
     public function pattern(): string
     {
         $contents = '(?:'.self::QUOTED.'|'.self::BRACKETED.'|[^"\'[{}])*+';
@@ -93,7 +96,9 @@ readonly class Handlebars implements Syntax
             .')(?:(?<=\~}})\s++)?+~s';
     }
 
-    #[Override]
+    /**
+     * Part an expression has in a block.
+     */
     public function role(string $expression): Role
     {
         [$sign, $body] = self::split($expression);
@@ -107,7 +112,9 @@ readonly class Handlebars implements Syntax
         };
     }
 
-    #[Override]
+    /**
+     * Translate an expression, unless it is not supported.
+     */
     public function translate(string $expression, Scope $scope): ?Statement
     {
         if (Str::startsWith($expression, '\\')) {

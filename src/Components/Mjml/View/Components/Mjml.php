@@ -53,7 +53,6 @@ class Mjml extends Component
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         $html = $this->body()?->toHtml() ?? '';

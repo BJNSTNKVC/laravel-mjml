@@ -8,7 +8,6 @@ use Bjnstnkvc\Mjml\Enums\Side;
 use Bjnstnkvc\Mjml\Values\Size;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
-use Override;
 
 class Button extends BodyComponent
 {
@@ -92,7 +91,6 @@ class Button extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         return $this->view('mjml::button');

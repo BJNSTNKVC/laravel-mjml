@@ -10,7 +10,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Override;
 
 abstract class BodyComponent extends Component
 {
@@ -22,7 +21,6 @@ abstract class BodyComponent extends Component
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     abstract public function render(): View;
 
     /**

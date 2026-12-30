@@ -7,7 +7,6 @@ namespace Bjnstnkvc\Mjml\Components\Navbar\View\Components;
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
-use Override;
 
 class NavbarLink extends BodyComponent
 {
@@ -61,7 +60,6 @@ class NavbarLink extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         $class = Collection::make(['mj-link', $this->cssClass])

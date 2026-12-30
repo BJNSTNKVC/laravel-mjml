@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Components\Spacer\View\Components;
 
 use Bjnstnkvc\Mjml\View\BodyComponent;
 use Illuminate\Contracts\View\View;
-use Override;
 
 class Spacer extends BodyComponent
 {
@@ -38,7 +37,6 @@ class Spacer extends BodyComponent
     /**
      * Get the view that represents the component.
      */
-    #[Override]
     public function render(): View
     {
         return $this->view('mjml::spacer');

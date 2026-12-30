@@ -7,13 +7,11 @@ namespace Bjnstnkvc\Mjml\Components\Text\Tests\Browser;
 use Bjnstnkvc\Mjml\Tests\Browser\TestCase;
 use Illuminate\Support\Arr;
 use Laravel\Dusk\Browser;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class TextTest extends TestCase
 {
-    #[Override]
     protected function mail(): string
     {
         return <<<'BLADE'
