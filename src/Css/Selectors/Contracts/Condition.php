@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Css\Selectors\Conditions;
+namespace Bjnstnkvc\Mjml\Css\Selectors\Contracts;
 
 use Bjnstnkvc\Mjml\Css\Selectors\Matcher;
 use DOMElement;

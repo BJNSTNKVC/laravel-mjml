@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Converter\Nodes;
+namespace Bjnstnkvc\Mjml\Converter\Contracts;
 
 abstract readonly class Node
 {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Unit\Converter;
 
+use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
-use Bjnstnkvc\Mjml\Converter\Nodes\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
 use Bjnstnkvc\Mjml\Converter\Parser;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
