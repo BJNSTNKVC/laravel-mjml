@@ -31,7 +31,7 @@ readonly class End extends Statement
      * Whether contents of a block come before it.
      */
     #[Override]
-    public function closesBlock(): bool
+    public function closes(): bool
     {
         return true;
     }

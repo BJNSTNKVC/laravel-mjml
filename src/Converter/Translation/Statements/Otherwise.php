@@ -45,7 +45,7 @@ readonly class Otherwise extends Statement
      * Whether contents of a block come after it.
      */
     #[Override]
-    public function opensBlock(): bool
+    public function opens(): bool
     {
         return true;
     }
@@ -54,7 +54,7 @@ readonly class Otherwise extends Statement
      * Whether contents of a block come before it.
      */
     #[Override]
-    public function closesBlock(): bool
+    public function closes(): bool
     {
         return true;
     }

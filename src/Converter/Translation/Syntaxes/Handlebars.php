@@ -108,7 +108,7 @@ readonly class Handlebars implements Syntax
             self::isElse($sign, $body) => Role::continues(),
             in_array($sign, ['{{{{', '#', '#*', '#>', '^'], true) => Role::opens($block),
             in_array($sign, ['{{{{/', '/'], true) => Role::closes($block),
-            default => Role::standsAlone(),
+            default => Role::standalone(),
         };
     }
 

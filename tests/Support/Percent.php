@@ -45,7 +45,7 @@ readonly class Percent implements Syntax
             in_array($word, ['if', 'for'], true) => Role::opens($word),
             $word === 'else' => Role::continues(),
             Str::startsWith($word, 'end') => Role::closes(Str::after($word, 'end')),
-            default => Role::standsAlone(),
+            default => Role::standalone(),
         };
     }
 

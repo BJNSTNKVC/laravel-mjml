@@ -351,7 +351,7 @@ readonly class Formula extends Operand
     private static function write(callable $write, array $operands, Kind $kind, ?string $operator = null): self
     {
         $php = fn (bool $isOptional): callable => function (Operand $operand, bool $isLast = false) use ($operator, $isOptional): string {
-            $needsBrackets = $operator !== null && (! $operand instanceof self || ! $operand->goesBefore($operator, $isLast));
+            $needsBrackets = $operator !== null && (! $operand instanceof self || ! $operand->precedes($operator, $isLast));
 
             return match (true) {
                 $needsBrackets => $operand->part($isOptional),
@@ -368,7 +368,7 @@ readonly class Formula extends Operand
      *
      * @param  bool  $isLast  Whether it comes after that operator.
      */
-    private function goesBefore(string $operator, bool $isLast): bool
+    private function precedes(string $operator, bool $isLast): bool
     {
         $own = self::PRECEDENCE[$this->operator ?? ''] ?? 0;
         $other = self::PRECEDENCE[$operator] ?? 0;

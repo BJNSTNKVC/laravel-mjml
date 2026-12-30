@@ -56,7 +56,7 @@ class Linker
         [$heads, $others] = Collection::make($nodes)
             ->partition(fn (Node $node): bool => self::isElement($node, 'mj-head'));
 
-        $head = [...self::contents($heads), ...$linker->takeAdded(), ...$linker->styles];
+        $head = [...self::contents($heads), ...$linker->pull(), ...$linker->styles];
 
         if ($isPartial) {
             return new Parts(array_values($others->all()), $head);
@@ -122,10 +122,10 @@ class Linker
             return $head->withChildren($this->link($head->children));
         }
 
-        $children = $this->takeAdded();
+        $children = $this->pull();
 
         foreach ($head->children as $child) {
-            $children = [...$children, ...$this->node($child), ...$this->takeAdded()];
+            $children = [...$children, ...$this->node($child), ...$this->pull()];
         }
 
         return $head->withChildren($children);
@@ -152,7 +152,7 @@ class Linker
      *
      * @return list<Node>
      */
-    private function takeAdded(): array
+    private function pull(): array
     {
         $added = $this->added;
 
