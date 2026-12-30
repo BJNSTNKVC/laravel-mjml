@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Converter;
+namespace Bjnstnkvc\Mjml\Converter\Writing;
 
 use Bjnstnkvc\Mjml\Converter\Contracts\Node;
+use Bjnstnkvc\Mjml\Converter\Document;
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Directive;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;

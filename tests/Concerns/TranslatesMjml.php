@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Concerns;
 
-use Bjnstnkvc\Mjml\Converter\Parser;
+use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
 use Bjnstnkvc\Mjml\Converter\Translation\Script;
 use Bjnstnkvc\Mjml\Converter\Translation\Translation;
 use Bjnstnkvc\Mjml\Converter\Translation\Translator;
-use Bjnstnkvc\Mjml\Converter\Writer;
+use Bjnstnkvc\Mjml\Converter\Writing\Writer;
 use Illuminate\Support\Str;
 
 trait TranslatesMjml

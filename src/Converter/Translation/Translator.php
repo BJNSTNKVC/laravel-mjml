@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Converter\Translation;
 
 use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Document;
-use Bjnstnkvc\Mjml\Converter\Escaper;
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Directive;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
@@ -21,7 +20,8 @@ use Bjnstnkvc\Mjml\Converter\Translation\Statements\Note;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Role;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
-use Bjnstnkvc\Mjml\Converter\Writer;
+use Bjnstnkvc\Mjml\Converter\Writing\Escaper;
+use Bjnstnkvc\Mjml\Converter\Writing\Writer;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 

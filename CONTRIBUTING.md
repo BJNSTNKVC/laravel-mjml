@@ -449,10 +449,10 @@ lists every component of MJML.
 
 ## Reading MJML files
 
-`Bjnstnkvc\Mjml\Converter\Parser::parse()` reads the contents of an MJML file without Node.js or an XML parser, as
-these files are rarely valid XML. It returns a `Document`, on which `email()` gives the `<mjml>` element. `$nodes` has
-everything outside of it too, which is what a partial without `<mjml>` consists of, and `isPartial()` tells whether a
-file is one. A file is made of these nodes, in `Converter/Nodes`, which all know the `$line` they start on:
+`Bjnstnkvc\Mjml\Converter\Parsing\Parser::parse()` reads the contents of an MJML file without Node.js or an XML parser,
+as these files are rarely valid XML. It returns a `Document`, on which `email()` gives the `<mjml>` element. `$nodes`
+has everything outside of it too, which is what a partial without `<mjml>` consists of, and `isPartial()` tells whether
+a file is one. A file is made of these nodes, in `Converter/Nodes`, which all know the `$line` they start on:
 
 | Class     | Description                                                                              |
 |-----------|------------------------------------------------------------------------------------------|
@@ -486,8 +486,8 @@ inside tags like `<mj-text>` isn't checked, as MJML doesn't change that either.
 1. `View\Loader` reads the file and those it includes, and stops when one is missing or includes itself.
 2. `View\Filler` fills in the variables that are in `:data`. It does so in each file once, before the files are put
    together, so a value that looks like a variable stays as it is.
-3. `Converter\Linker` puts everything in a file where MJML puts it: in place of the include, in the head, or at the end
-   of the head for CSS. The order matters, as later defaults and styles win over earlier ones.
+3. `View\Linker` puts everything in a file where MJML puts it: in place of the include, in the head, or at the end of
+   the head for CSS. The order matters, as later defaults and styles win over earlier ones.
 4. `View\Builder` turns the nodes into components, as a compiled view does. Nothing goes through Blade, so text that
    looks like Blade never runs.
 5. `View\Includes` moves what belongs in the head there, once the whole email is known. Until then, a placeholder of the
@@ -495,7 +495,7 @@ inside tags like `<mj-text>` isn't checked, as MJML doesn't change that either.
 
 ## Writing Blade emails
 
-`Bjnstnkvc\Mjml\Converter\Writer::write()` turns a `Document` into the contents of a Blade view, and the
+`Bjnstnkvc\Mjml\Converter\Writing\Writer::write()` turns a `Document` into the contents of a Blade view, and the
 `mjml:convert` command saves it. The email has to render exactly as MJML renders the file, so the writer takes care of
 what Blade would read differently:
 
