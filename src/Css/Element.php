@@ -78,7 +78,7 @@ class Element
     public function __construct(
         public readonly string $name,
         private readonly string $tag,
-        public readonly ?Element $parent = null,
+        public readonly ?self $parent = null,
     ) {
         //
     }
