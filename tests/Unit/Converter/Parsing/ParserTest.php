@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Unit\Converter;
+namespace Bjnstnkvc\Mjml\Tests\Unit\Converter\Parsing;
 
 use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
-use Bjnstnkvc\Mjml\Converter\Parser;
+use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Validation\Problem;
 use Illuminate\Support\Collection;

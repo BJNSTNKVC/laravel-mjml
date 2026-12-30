@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Bjnstnkvc\Mjml\Tests\Feature\Converter;
+namespace Bjnstnkvc\Mjml\Tests\Feature\Converter\Writing;
 
-use Bjnstnkvc\Mjml\Converter\Escaper;
+use Bjnstnkvc\Mjml\Converter\Writing\Escaper;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Arr;
