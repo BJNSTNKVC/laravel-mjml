@@ -61,6 +61,7 @@
             "@php vendor/bin/pint --test"
         ],
         "analyse": [
+            "@php -r \"require 'vendor/autoload.php'; Orchestra\\Testbench\\Foundation\\Application::createVendorSymlink(null, getcwd().'/vendor');\"",
             "@php vendor/bin/phpstan analyse --memory-limit=1G"
         ],
         "refactor": [

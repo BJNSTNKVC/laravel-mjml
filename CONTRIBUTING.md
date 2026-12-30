@@ -81,6 +81,9 @@ see what is missing.
 In the `test:coverage` script, keep `--parallel`, `--coverage` and `--min` in front of every other option. Testbench stops
 reading at the first option it doesn't know, so the check would pass whatever the coverage is.
 
+In the `analyse` script, keep the command that links the `vendor` folder into Testbench's app in front of Larastan. On a
+fresh install that link is missing, and Larastan's parallel processes would each create it and crash one another.
+
 Browser tests need the browser container running.
 
 ## Folders
