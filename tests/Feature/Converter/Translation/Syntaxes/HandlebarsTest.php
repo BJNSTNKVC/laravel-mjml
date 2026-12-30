@@ -86,7 +86,7 @@ class HandlebarsTest extends TestCase
     }
 
     /**
-     * HTML, with what it becomes and the variables that needs.
+     * HTML, with its translation and the variables it needs.
      *
      * @return array<string, array{0: string, 1: string, 2?: list<string>}>
      */
@@ -101,6 +101,11 @@ class HandlebarsTest extends TestCase
             'path from the root' => ['{{@root.name}}', '{{ $name }}', ['name']],
             'html' => ['{{{note}}} {{&note}}', '{!! $note !!} {!! $note !!}', ['note']],
             'length' => ['{{items.length}}', '{{ Value::length($items) }}', ['items']],
+            'lookup in the list of a loop' => [
+                '{{#each names}}{{lookup ../names this}}{{/each}}',
+                '@foreach($names ?? [] as $name){{ data_get($names ?? null, [$name]) }}@endforeach',
+                ['names'],
+            ],
             'lookup' => [
                 '{{lookup names id}} {{lookup names "first"}} {{lookup (lookup names 0) id}}',
                 "{{ data_get(\$names ?? null, [\$id ?? null]) }} {{ data_get(\$names, 'first') }} {{ data_get(data_get(\$names ?? null, '0'), [\$id ?? null]) }}",
@@ -197,7 +202,7 @@ class HandlebarsTest extends TestCase
     }
 
     /**
-     * Attributes, with what they become and the variables that needs.
+     * Attributes, with their translation and the variables they need.
      *
      * @return array<string, array{string, string, list<string>}>
      */

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Helpers;
 
+use BackedEnum;
 use Countable;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Stringable;
 
@@ -63,5 +66,123 @@ class Value
             is_countable($value) => count($value),
             default => data_get($value, 'length'),
         };
+    }
+
+    /**
+     * Number of items or characters.
+     */
+    public static function count(mixed $value): int
+    {
+        return match (true) {
+            is_countable($value) => count($value),
+            is_string($value), $value instanceof Stringable => Str::length((string) $value),
+            default => 0,
+        };
+    }
+
+    /**
+     * Items of a list, or characters of a text.
+     *
+     * @return Collection<array-key, mixed>
+     */
+    public static function items(mixed $value): Collection
+    {
+        return match (true) {
+            is_iterable($value) => Collection::make(iterator_to_array($value)),
+            $value instanceof Arrayable => Collection::make($value->toArray()),
+            is_string($value), $value instanceof Stringable => Collection::make(mb_str_split((string) $value)),
+            default => new Collection,
+        };
+    }
+
+    /**
+     * Whether two values are the same, whatever their number types.
+     */
+    public static function equals(mixed $value, mixed $other): bool
+    {
+        [$value, $other] = [self::plain($value), self::plain($other)];
+
+        $areComparable = (self::isNumber($value) && self::isNumber($other)) || (is_array($value) && is_array($other));
+
+        return $areComparable ? $value == $other : $value === $other;
+    }
+
+    /**
+     * Whether a list, dictionary or text has a value.
+     */
+    public static function contains(mixed $value, mixed $item): bool
+    {
+        $values = self::plain($value);
+        $text = self::plain($item);
+
+        if (is_string($values)) {
+            return is_scalar($text) && str_contains($values, (string) $text);
+        }
+
+        if (! is_array($values)) {
+            return false;
+        }
+
+        $keys = Collection::make($values)->keys();
+        $hasNames = ! $value instanceof Collection && $keys->contains(fn (int|string $key): bool => is_string($key));
+
+        return Collection::make($hasNames ? $keys : $values)->contains(fn (mixed $other): bool => self::equals($other, $item));
+    }
+
+    /**
+     * Round a number to a number of decimals.
+     */
+    public static function round(float|int|string|null $value, int $decimals = 0): float
+    {
+        return (float) sprintf("%.{$decimals}F", $value);
+    }
+
+    /**
+     * Remainder of a division, with the sign of the divisor.
+     */
+    public static function remainder(float|int|null $value, float|int|null $divisor): float|int
+    {
+        $isWhole = ! is_float($value) && ! is_float($divisor);
+        $remainder = $isWhole ? (int) $value % (int) $divisor : fmod((float) $value, (float) $divisor);
+
+        return match (true) {
+            $remainder == 0 => abs($remainder),
+            ($remainder < 0) !== ($divisor < 0) => $remainder + $divisor,
+            default => $remainder,
+        };
+    }
+
+    /**
+     * Text with a capital at the start of each word.
+     */
+    public static function title(Stringable|float|int|string|null $value): string
+    {
+        return Str::of((string) $value)
+            ->lower()
+            ->split('~(?<=[-\s({[<])~u')
+            ->map(fn (string $word): string => Str::ucfirst($word))
+            ->implode('');
+    }
+
+    /**
+     * Value of an object that stands for one.
+     */
+    private static function plain(mixed $value): mixed
+    {
+        return match (true) {
+            is_bool($value) => (int) $value,
+            $value instanceof BackedEnum => $value->value,
+            $value instanceof Arrayable => $value->toArray(),
+            $value instanceof Stringable => (string) $value,
+            default => $value,
+        };
+    }
+
+    /**
+     * Whether a value is a number.
+     */
+    private static function isNumber(mixed $value): bool
+    {
+        return is_int($value) || is_float($value);
     }
 }

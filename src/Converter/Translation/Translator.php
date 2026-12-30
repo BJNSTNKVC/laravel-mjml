@@ -14,6 +14,7 @@ use Bjnstnkvc\Mjml\Converter\Nodes\Text;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Block;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
+use Bjnstnkvc\Mjml\Converter\Translation\Statements\Assignment;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Condition;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Loop;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Note;
@@ -22,8 +23,10 @@ use Bjnstnkvc\Mjml\Converter\Translation\Values\Role;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
 use Bjnstnkvc\Mjml\Converter\Writing\Escaper;
 use Bjnstnkvc\Mjml\Converter\Writing\Writer;
+use Bjnstnkvc\Mjml\Helpers\Html;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Translator
 {
@@ -49,6 +52,13 @@ class Translator
     private array $passed = [];
 
     /**
+     * Names that the file assigns values to, so far.
+     *
+     * @var list<string>
+     */
+    private array $assigned = [];
+
+    /**
      * Marks in comments that readers never get.
      *
      * @var list<int>
@@ -57,10 +67,13 @@ class Translator
 
     /**
      * Create a new translator instance.
+     *
+     * @param  Scope  $scope  Scope of what is translated next.
      */
     private function __construct(
         private readonly Script $script,
         private readonly Syntax $syntax,
+        private Scope $scope,
     ) {
         //
     }
@@ -73,17 +86,21 @@ class Translator
         // A loop sets a variable that stays around after it, where Blade would then
         // print it in place of the one that the email got. We will find out which
         // ones it gets first, so that none of the loops take the name of those.
-        $variables = (new self($script, $syntax))->document($document, Scope::email())->variables;
+        $draft = new self($script, $syntax, Scope::email());
 
-        return (new self($script, $syntax))->document($document, Scope::email($variables));
+        $draft->document($document);
+
+        $scope = Scope::email([...$draft->variables, ...$draft->scope->taken], $draft->assigned);
+
+        return (new self($script, $syntax, $scope))->document($document);
     }
 
     /**
      * Translate a document.
      */
-    private function document(Document $document, Scope $scope): Translation
+    private function document(Document $document): Translation
     {
-        $nodes = $this->nodes($document->nodes, $scope, isOutside: true);
+        $nodes = $this->nodes($document->nodes, isOutside: true);
 
         return new Translation(
             document: $document->withNodes($nodes),
@@ -105,15 +122,15 @@ class Translator
      * @param  bool  $isOutside  Whether they are in no other node.
      * @return list<Node>
      */
-    private function nodes(array $nodes, Scope $scope, bool $isOutside = false): array
+    private function nodes(array $nodes, bool $isOutside = false): array
     {
         $pieces = Collection::make($nodes)->flatMap(fn (Node $node): array => $this->cut($node))->all();
         $translated = [];
 
         $items = Arr::map($pieces, fn (Node $node): Node|int => $node instanceof Piece ? $node->mark ?? $node : $node);
 
-        $this->walk($items, $scope, function (Node $node, Scope $scope, int $index) use (&$translated, $isOutside): void {
-            $translated[$index] = $this->node($node, $scope, $isOutside);
+        $this->walk($items, function (Node $node, int $index) use (&$translated, $isOutside): void {
+            $translated[$index] = $this->node($node, $isOutside);
         });
 
         return $this->join(Arr::map($pieces, fn (Node $node, int $index): Node => $translated[$index] ?? $this->directive($node)));
@@ -132,18 +149,28 @@ class Translator
             default => '',
         };
 
-        $outline = new Outline($this->roles($this->script->marks($contents)));
+        $roles = $this->roles($this->script->marks($contents));
+        $outline = new Outline($roles);
         $parts = $this->script->split($contents);
-        $isWhole = Collection::make($parts)->doesntContain(fn (int|string $part): bool => is_int($part) && $outline->isLoose($part));
 
-        if ($isWhole || (! $node instanceof Text && ! $node instanceof Element)) {
+        // An assignment that stands between components has to get out of its mj-raw to
+        // run right there. We will leave it where it is when there is anything else
+        // around it, as that would only end up in several elements without a need.
+        $isBare = $node instanceof Text || Collection::make($parts)->every(fn (int|string $part): bool => is_int($part)
+            ? $outline->isLoose($part) || $roles[$part]->isAssignment
+            : Str::trim($part, Html::SPACES) === '');
+
+        $isCut = fn (int|string $part): bool => is_int($part)
+            && ($outline->isLoose($part) || ($isBare && $roles[$part]->isAssignment));
+
+        if (Arr::first($parts, $isCut) === null || (! $node instanceof Text && ! $node instanceof Element)) {
             return [$node];
         }
 
         $pieces = Arr::map($parts, fn (int|string $part): Piece => new Piece(
             origin: $node,
             contents: is_int($part) ? Script::mark($part) : $part,
-            mark: is_int($part) && $outline->isLoose($part) ? $part : null,
+            mark: is_int($part) && $isCut($part) ? $part : null,
         ));
 
         return self::merge($pieces);
@@ -216,60 +243,60 @@ class Translator
     /**
      * Translate a node and everything inside it.
      */
-    private function node(Node $node, Scope $scope, bool $isOutside): Node
+    private function node(Node $node, bool $isOutside): Node
     {
         match (true) {
-            $isOutside && ($node instanceof Piece || $node instanceof Text) => $this->notes($node, $scope),
-            $node instanceof Piece => $this->text($node->contents, $scope),
-            $node instanceof Text => $this->text($node->text, $scope),
-            $node instanceof Comment => $this->comment($node->text, $scope, $isOutside),
+            $isOutside && ($node instanceof Piece || $node instanceof Text) => $this->notes($node),
+            $node instanceof Piece => $this->text($node->contents),
+            $node instanceof Text => $this->text($node->text),
+            $node instanceof Comment => $this->comment($node->text, $isOutside),
             default => null,
         };
 
-        return $node instanceof Element ? $this->element($node, $scope) : $node;
+        return $node instanceof Element ? $this->element($node) : $node;
     }
 
     /**
      * Translate an element and everything inside it.
      */
-    private function element(Element $element, Scope $scope): Element
+    private function element(Element $element): Element
     {
         if ($element->tag === 'mj-include') {
-            return $element->withData($this->data(array_keys($element->data), $scope));
+            return $element->withData($this->data(array_keys($element->data)));
         }
 
         $attributes = Arr::where($element->attributes, fn (string $value, int|string $name): bool => Writer::accepts((string) $name));
 
         foreach ($attributes as $value) {
-            $this->text($value, $scope, isInline: $element->isComponent());
+            $this->text($value, isInline: $element->isComponent());
         }
 
-        $this->text($element->html ?? '', $scope);
+        $this->text($element->html ?? '');
 
-        return $element->withChildren($this->nodes($element->children, $scope));
+        return $element->withChildren($this->nodes($element->children));
     }
 
     /**
      * Translate a comment, unless it stays in the view.
      */
-    private function comment(string $text, Scope $scope, bool $isOutside): void
+    private function comment(string $text, bool $isOutside): void
     {
         if ($isOutside || Escaper::findsComponents($this->script->restore($text))) {
             $this->hidden = [...$this->hidden, ...$this->script->marks($text)];
         } else {
-            $this->text($text, $scope);
+            $this->text($text);
         }
     }
 
     /**
      * Translate only the notes in a text.
      */
-    private function notes(Piece|Text $node, Scope $scope): void
+    private function notes(Piece|Text $node): void
     {
         $contents = $node instanceof Piece ? $node->contents : $node->text;
 
         foreach ($this->script->marks($contents) as $mark) {
-            $statement = $this->read($mark, $scope);
+            $statement = $this->read($mark);
 
             if ($statement instanceof Note) {
                 $this->add($mark, $statement);
@@ -283,12 +310,12 @@ class Translator
      * @param  list<string>  $names
      * @return array<string, string>
      */
-    private function data(array $names, Scope $scope): array
+    private function data(array $names): array
     {
         $data = [];
 
         foreach ($names as $name) {
-            $value = $scope->find($name);
+            $value = $this->scope->find($name);
 
             if ($value instanceof Reference) {
                 $data[$name] = $value->php();
@@ -305,30 +332,31 @@ class Translator
      *
      * @param  bool  $isInline  Whether Blade runs no directives in it.
      */
-    private function text(string $text, Scope $scope, bool $isInline = false): void
+    private function text(string $text, bool $isInline = false): void
     {
-        $this->walk($this->script->marks($text), $scope, isInline: $isInline);
+        $this->walk($this->script->marks($text), isInline: $isInline);
     }
 
     /**
      * Translate expressions, each in its own scope.
      *
      * @param  array<int, Node|int>  $items  Marks of the expressions, and nodes between them.
-     * @param  (callable(Node, Scope, int): void)|null  $visit  Translates such a node.
+     * @param  (callable(Node, int): void)|null  $visit  Translates such a node.
      * @param  bool  $isInline  Whether Blade runs no directives in there.
      */
-    private function walk(array $items, Scope $scope, ?callable $visit = null, bool $isInline = false): void
+    private function walk(array $items, ?callable $visit = null, bool $isInline = false): void
     {
         $marks = array_filter($items, is_int(...));
         $outline = new Outline($this->roles($marks));
+        $before = null;
 
-        /** @var array<int, Scope> $scopes */
-        $scopes = [];
+        /** @var array<int, array{int, Branches}> $blocks */
+        $blocks = [];
 
         foreach ($items as $index => $item) {
             if ($item instanceof Node) {
                 if ($visit !== null) {
-                    $visit($item, $scope, $index);
+                    $visit($item, $index);
                 }
 
                 continue;
@@ -337,38 +365,61 @@ class Translator
             $block = $outline->block($item);
 
             if ($block !== null) {
-                $statement = $this->block($block, $scope, $isInline);
-                $outer = $statement instanceof Block ? $scope : $scope->unknown();
+                $branches = new Branches($this->scope, $this->block($block, $isInline));
+                $blocks += array_fill_keys(array_slice($block, 1), [$item, $branches]);
 
-                // Other parts of a block and what follows it are no longer in the scope
-                // of its first part. Without a translation nobody knows what the names
-                // in the other parts refer to either, though they do after its end.
-                foreach (array_slice($block, 1, -1) as $mark) {
-                    $scopes[$mark] = $outer;
-                }
-
-                $scopes[Arr::last($block)] = $scope;
-                $scope = $statement instanceof Block ? $statement->scope : $outer;
-            } elseif (Arr::exists($scopes, $item)) {
-                $scope = $scopes[$item];
+                $this->scope = $branches->first();
+            } elseif (Arr::exists($blocks, $item)) {
+                $this->leave($item, $outline, ...$blocks[$item]);
             } elseif ($outline->isUnfinished($item)) {
-                $scope = $this->unfinished($item, $scope);
+                $before ??= $this->scope;
+
+                $this->scope = $this->unfinished($item);
             } elseif (! $outline->isLoose($item)) {
-                $this->alone($item, $scope);
+                $this->alone($item, $isInline);
             }
         }
+
+        $this->scope = $before ?? $this->scope;
 
         $this->addKeys($outline, $marks);
     }
 
     /**
+     * Leave a part of a block for what comes next.
+     *
+     * @param  int  $first  Mark that starts the block.
+     */
+    private function leave(int $mark, Outline $outline, int $first, Branches $branches): void
+    {
+        if (! $outline->isEnd($mark)) {
+            $this->scope = $branches->next($this->scope);
+
+            return;
+        }
+
+        $this->scope = $branches->finish($this->scope);
+
+        $condition = $branches->condition();
+
+        if ($condition instanceof Condition) {
+            $this->add($first, $condition);
+        }
+    }
+
+    /**
      * Translate an expression that belongs to no block.
      */
-    private function alone(int $mark, Scope $scope): void
+    private function alone(int $mark, bool $isInline): void
     {
-        $statement = $this->read($mark, $scope);
+        $statement = $this->read($mark);
 
-        if ($statement instanceof Statement && ! $statement->isDirective()) {
+        if ($statement instanceof Assignment && ! $isInline) {
+            $this->add($mark, $statement);
+
+            $this->assigned[] = $statement->name;
+            $this->scope = $statement->scope;
+        } elseif ($statement instanceof Statement && ! $statement->isDirective()) {
             $this->add($mark, $statement);
         }
     }
@@ -377,37 +428,34 @@ class Translator
      * Translate the expressions a block consists of.
      *
      * @param  non-empty-list<int>  $marks
+     * @return list<Statement>
      */
-    private function block(array $marks, Scope $scope, bool $isInline): ?Block
+    private function block(array $marks, bool $isInline): array
     {
-        $block = $this->read($marks[0], $scope);
+        $block = $this->read($marks[0]);
 
         if (! $block instanceof Block || ($isInline && ! $block instanceof Condition)) {
-            return null;
+            return [];
         }
 
-        $others = Arr::map(array_slice($marks, 1, -1), fn (int $mark): ?Statement => $this->read($mark, $scope));
-        $statements = $block->complete(array_values($others));
+        $others = Arr::map(array_slice($marks, 1, -1), fn (int $mark): ?Statement => $this->read($mark));
+        $statements = $block->complete(array_values($others)) ?? [];
 
-        if ($statements === null) {
-            return null;
+        foreach ($statements as $index => $statement) {
+            $this->add($marks[$index], $statement);
         }
 
-        foreach ($marks as $index => $mark) {
-            $this->add($mark, $statements[$index]);
-        }
-
-        return $block;
+        return $statements;
     }
 
     /**
      * Scope of what comes after a block that never ends.
      */
-    private function unfinished(int $mark, Scope $scope): Scope
+    private function unfinished(int $mark): Scope
     {
-        $statement = $this->read($mark, $scope);
+        $statement = $this->read($mark);
 
-        return $statement instanceof Condition && $statement->scope === $scope ? $scope : $scope->unknown();
+        return $statement instanceof Condition && $statement->scope === $this->scope ? $this->scope : $this->scope->unknown();
     }
 
     /**
@@ -435,9 +483,9 @@ class Translator
     /**
      * Translate an expression, when it is supported.
      */
-    private function read(int $mark, Scope $scope): ?Statement
+    private function read(int $mark): ?Statement
     {
-        return $this->syntax->translate($this->script->expressions[$mark]->source, $scope);
+        return $this->syntax->translate($this->script->expressions[$mark]->source, $this->scope);
     }
 
     /**

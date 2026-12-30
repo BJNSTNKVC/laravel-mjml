@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation\Values;
 
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
+use Bjnstnkvc\Mjml\Converter\Translation\Statements\Assignment;
 use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 readonly class Scope
@@ -14,15 +17,19 @@ readonly class Scope
      * Create a new scope instance.
      *
      * @param  list<string>  $taken  Names of variables that blocks can't use.
+     * @param  list<string>  $assigned  Names the file assigns values to.
      * @param  list<Reference|null>  $contexts  Values that names refer to, from the outside in.
-     * @param  array<string, Reference>  $names  Values the blocks around give a name.
+     * @param  array<string, Reference>  $names  Values that blocks and assignments give a name.
      * @param  list<string>  $loops  Variables with the keys of the loops around.
+     * @param  list<string>|null  $own  Names from the loop itself, inside of one.
      */
     private function __construct(
-        private array $taken,
+        public array $taken,
+        private array $assigned,
         private array $contexts,
         private array $names = [],
         private array $loops = [],
+        private ?array $own = null,
     ) {
         //
     }
@@ -30,11 +37,12 @@ readonly class Scope
     /**
      * Create the scope of a whole email.
      *
-     * @param  list<string>  $taken  Names of the variables it gets.
+     * @param  list<string>  $taken  Names of the variables it uses.
+     * @param  list<string>  $assigned  Names it assigns values to.
      */
-    public static function email(array $taken = []): self
+    public static function email(array $taken = [], array $assigned = []): self
     {
-        return new self($taken, [null]);
+        return new self($taken, $assigned, [null]);
     }
 
     /**
@@ -42,7 +50,7 @@ readonly class Scope
      */
     public function unknown(): self
     {
-        return new self($this->taken, []);
+        return new self($this->taken, $this->assigned, []);
     }
 
     /**
@@ -50,7 +58,7 @@ readonly class Scope
      */
     public function enter(Reference $context): self
     {
-        return new self($this->taken, [...$this->contexts, $context], $this->names, $this->loops);
+        return new self($this->taken, $this->assigned, [...$this->contexts, $context], $this->names, $this->loops, $this->own);
     }
 
     /**
@@ -60,7 +68,9 @@ readonly class Scope
      */
     public function with(array $names): self
     {
-        return new self($this->taken, $this->contexts, [...$this->names, ...$names], $this->loops);
+        $own = $this->own === null ? null : [...$this->own, ...array_keys($names)];
+
+        return new self($this->taken, $this->assigned, $this->contexts, [...$this->names, ...$names], $this->loops, $own);
     }
 
     /**
@@ -71,7 +81,80 @@ readonly class Scope
      */
     public function loop(string $item, string $key): self
     {
-        return new self([...$this->taken, $item, $key], $this->contexts, $this->names, [...$this->loops, $key]);
+        return new self([...$this->taken, $item, $key], $this->assigned, $this->contexts, $this->names, [...$this->loops, $key], []);
+    }
+
+    /**
+     * Create the scope of a part with its own assignments.
+     */
+    public function nested(): self
+    {
+        return new self($this->taken, $this->assigned, $this->contexts, $this->names, $this->loops, []);
+    }
+
+    /**
+     * Copy the scope with nothing about the loops around.
+     */
+    public function withoutLoops(): self
+    {
+        return new self($this->taken, $this->assigned, $this->contexts, $this->names, own: $this->own);
+    }
+
+    /**
+     * Create the scope after an assignment.
+     */
+    public function assign(string $name, Kind $kind): ?self
+    {
+        if ($this->contexts === [] || ! self::accepts($name)) {
+            return null;
+        }
+
+        $variable = $this->owns($name) ? $this->named($name)?->name() ?? $name : $this->pick($name);
+
+        return $this->with([$name => Reference::local($variable, $kind)])->take([$variable]);
+    }
+
+    /**
+     * Create the scope after a condition.
+     *
+     * @param  non-empty-list<self>  $outcomes  Scopes that its parts can end with.
+     */
+    public function join(array $outcomes): self
+    {
+        $names = [];
+
+        foreach ($this->changes($outcomes) as $name => $variable) {
+            $values = Arr::map($outcomes, fn (self $outcome): ?Reference => $outcome->named($name));
+            $kind = Kind::common(...Arr::map($values, fn (?Reference $value): Kind => $value->kind ?? Kind::Unknown));
+
+            $isCertain = $this->own !== null
+                || Collection::make($values)->every(fn (?Reference $value): bool => $value?->variables === []);
+
+            $names[$name] = $isCertain ? Reference::local($variable, $kind) : Reference::possible($variable, $kind);
+        }
+
+        return $names === [] ? $this : $this->with($names)->take(array_values($this->changes($outcomes)));
+    }
+
+    /**
+     * Assignments a loop runs before a condition.
+     *
+     * @param  non-empty-list<self>  $outcomes  Scopes that its parts can end with.
+     * @return list<Assignment>
+     */
+    public function defaults(array $outcomes): array
+    {
+        if ($this->own === null) {
+            return [];
+        }
+
+        $defaults = Collection::make($this->changes($outcomes))
+            ->keys()
+            ->reject(fn (string $name): bool => Collection::make($outcomes)->every(fn (self $outcome): bool => $outcome->owns($name)))
+            ->map(fn (string $name): ?Assignment => Assignment::to($name, $this->named($name) ?? Reference::possible($name), $this))
+            ->whereNotNull();
+
+        return array_values($defaults->all());
     }
 
     /**
@@ -83,7 +166,7 @@ readonly class Scope
     }
 
     /**
-     * Find a value that a block around gave a name.
+     * Find a value named by a block or assignment.
      */
     public function named(string $name): ?Reference
     {
@@ -155,13 +238,59 @@ readonly class Scope
     public function pick(string $wanted): string
     {
         $name = self::accepts($wanted) ? $wanted : 'item';
-        $free = $name;
 
-        for ($number = 2; in_array($free, $this->taken, true); $number++) {
-            $free = "{$name}{$number}";
+        if (! in_array($name, $this->taken, true)) {
+            return $name;
         }
 
-        return $free;
+        $used = [...$this->taken, ...$this->assigned];
+
+        for ($number = 2; in_array("{$name}{$number}", $used, true); $number++) {
+            //
+        }
+
+        return "{$name}{$number}";
+    }
+
+    /**
+     * Whether a name keeps its variable in an assignment.
+     */
+    private function owns(string $name): bool
+    {
+        return $this->own === null || in_array($name, $this->own, true);
+    }
+
+    /**
+     * Copy the scope with variables that nothing else can use.
+     *
+     * @param  list<string>  $variables
+     */
+    private function take(array $variables): self
+    {
+        $taken = Collection::make([...$this->taken, ...$variables])->unique();
+
+        return new self(array_values($taken->all()), $this->assigned, $this->contexts, $this->names, $this->loops, $this->own);
+    }
+
+    /**
+     * Variables of the names a condition assigns.
+     *
+     * @param  non-empty-list<self>  $outcomes
+     * @return array<string, string>
+     */
+    private function changes(array $outcomes): array
+    {
+        $changes = [];
+
+        foreach ($outcomes as $outcome) {
+            foreach ($outcome->names as $name => $value) {
+                if ($value !== $this->named($name)) {
+                    $changes[$name] = $value->name() ?? $name;
+                }
+            }
+        }
+
+        return $changes;
     }
 
     /**

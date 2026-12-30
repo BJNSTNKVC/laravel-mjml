@@ -585,30 +585,41 @@ A language is a class in `Syntaxes` that implements `Contracts\Syntax`, and noth
 |---------------|----------------------------------------------------------------------------------------------------|
 | `name()`      | Name for people, such as `Handlebars`.                                                             |
 | `pattern()`   | Regular expression that finds every expression with its delimiters, comments included.             |
-| `role()`      | Whether an expression opens, continues or closes a block, or stands alone. Both ends share a name. |
+| `role()`      | Whether an expression opens, continues or closes a block, assigns a value, or stands alone.         |
 | `translate()` | The `Statement` an expression becomes, or `null` when it isn't supported.                          |
 
 These are the statements, in `Statements`:
 
-| Class       | Description                                                                                           |
-|-------------|-------------------------------------------------------------------------------------------------------|
-| `Output`    | Prints a value, escaped unless it is HTML.                                                            |
-| `Condition` | Starts an `@if`. `when()` takes one of the checks in `Enums/Check` and the value to check.            |
-| `Loop`      | Starts a `@foreach`. `over()` names the item, and `entered()` makes names refer to it as well.        |
-| `Otherwise` | Starts another part of a block, with or without a condition.                                          |
-| `Note`      | Comment for those who edit the view.                                                                  |
-| `Literal`   | Text that the language itself keeps from running.                                                     |
+| Class        | Description                                                                                    |
+|--------------|------------------------------------------------------------------------------------------------|
+| `Output`     | Prints a value, escaped unless it is HTML.                                                     |
+| `Condition`  | Starts an `@if`. `when()` takes one of the checks in `Enums/Check` and the value to check.     |
+| `Loop`       | Starts a `@foreach`. `over()` names the item, and `entered()` makes names refer to it as well. |
+| `Otherwise`  | Starts another part of a block, with or without a condition.                                   |
+| `Assignment` | Gives a value a name with `@php`. `to()` takes the name, the value and the scope.              |
+| `Note`       | Comment for those who edit the view.                                                           |
+| `Literal`    | Text that the language itself keeps from running.                                              |
 
-Never write a value as PHP by hand. Ask the `Scope` for a `Reference` with `find()`, `read()` or `shared()`, and follow a
-path with `get()`, after `Reference::accepts()` has checked its keys. The scope knows which names belong to a loop, and
-`Needs` lists the variables of the references an email ends up with. `Tests\Support\Percent` is a small example, with
-`{% %}` and loops that name their items.
+Never write a value as PHP by hand. Ask the `Scope` for a `Reference` with `find()`, `read()` or `shared()`, and follow
+a path with `get()`, after `Reference::accepts()` has checked its keys. The scope knows which names belong to a loop or
+an assignment, and `Branches` works out what is left of those after a condition. `Needs` lists the variables of the
+references an email ends up with. `Tests\Support\Percent` is a small example, with `{% %}` and loops that name their
+items.
+
+For anything that is calculated, build a `Formula` from those references. It has a method for each kind, such as
+`operation()`, `choice()`, `call()` and `text()`, and takes care of brackets, of variables a view may lack, and of
+texts with characters Blade would read. Its `Kind` tells whether a value can be printed or calculated with. Checks that
+PHP does differently, such as whether two values are the same, are methods of `Helpers\Value`.
+
+A language with operators and filters needs a parser. `Expressions\Tokens` splits an expression into its tokens, and
+`JinjaExpression` and `JinjaFilter` next to it turn those of Jinja into formulas. They throw an `UnsupportedExpression`
+for what has no counterpart, which `Syntaxes\Jinja` catches.
 
 To add a language:
 
 1. Decide from its documentation what has a counterpart in Blade. Return `null` for the rest instead of a guess.
 2. Write the class, and add it to `Console\SyntaxFinder` under the name for `--syntax`.
-3. Add a [fixture](#generating-the-official-output) that the language itself fills in, and a test for every expression
+3. Add a [fixture](#comparing-with-mjml) that the language itself fills in, and a test for every expression
    and for all that isn't supported.
 4. Add a section to [Converting MJML files](docs/converting-mjml.md).
 
@@ -716,7 +727,9 @@ the tests of the validator compare with the package's own.
 Fixtures named `.parsed.mjml` are only read, not rendered. They get a `.json` file with the tags MJML finds in them,
 which the tests of the [converter](#reading-mjml-files) compare with the package's own.
 
-Fixtures named `.handlebars.mjml` are filled in by Handlebars first, with the data in the `.json` file next to them.
+Fixtures named `.handlebars.mjml` or `.jinja.mjml` are filled in by Handlebars or Jinja first, with the data in the
+`.json` file next to them. Jinja runs in Python, which is part of the container. Add `--build` to the first command above
+if yours is older than that.
 
 Files in a `partials` folder are only there for others to include, so they get no output of their own.
 

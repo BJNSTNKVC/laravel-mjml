@@ -13,10 +13,12 @@ readonly class Role
      *
      * @param  Place  $place  Where it is in a block.
      * @param  string  $block  Name that the start and end of the block share.
+     * @param  bool  $isAssignment  Whether it assigns a value and prints nothing.
      */
     private function __construct(
         public Place $place,
         public string $block = '',
+        public bool $isAssignment = false,
     ) {
         //
     }
@@ -51,6 +53,14 @@ readonly class Role
     public static function standsAlone(): self
     {
         return new self(Place::Outside);
+    }
+
+    /**
+     * Create the role of an expression that assigns a value.
+     */
+    public static function assigns(): self
+    {
+        return new self(Place::Outside, isAssignment: true);
     }
 
     /**

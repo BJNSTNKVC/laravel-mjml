@@ -311,6 +311,28 @@ class ConvertCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_converts_a_file_written_with_jinja(): void
+    {
+        $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-raw>{% for user in users if user.active %}{{ user.name|upper }}, {% endfor %}</mj-raw></mj-body></mjml>');
+
+        [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'jinja']);
+
+        /** @var view-string $view */
+        $view = 'mail.welcome';
+
+        $users = [['name' => 'John', 'active' => true], ['name' => 'Jane', 'active' => false]];
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Needs $users', $output);
+        $this->assertStringContainsString('There is nothing to fix.', $output);
+
+        $email = View::make($view, ['users' => $users])->render();
+
+        $this->assertStringContainsString('JOHN,', $email);
+        $this->assertStringNotContainsString('JANE,', $email);
+    }
+
+    #[Test]
     public function it_tells_what_a_template_language_has_that_is_not_supported(): void
     {
         $source = $this->write('welcome.mjml', "<mjml>\n<mj-body><mj-raw>{{upper name}}</mj-raw></mj-body></mjml>");
@@ -324,13 +346,25 @@ class ConvertCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_tells_what_jinja_has_that_is_not_supported(): void
+    {
+        $source = $this->write('welcome.mjml', "<mjml>\n<mj-body><mj-raw>{{ name|shout }}</mj-raw></mj-body></mjml>");
+
+        [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'jinja']);
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Line 2 has {{ name|shout }}, which is not supported', $output);
+        $this->assertStringContainsString('Not everything in Jinja is supported', Str::squish($output));
+    }
+
+    #[Test]
     public function it_mentions_the_template_languages_it_can_convert(): void
     {
         $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-raw>{{#if vip}}{{/if}}</mj-raw></mj-body></mjml>');
 
         [, $output] = $this->convert(['path' => [$source]]);
 
-        $this->assertStringContainsString('Add --syntax=handlebars when the files are written in that language', Str::squish($output));
+        $this->assertStringContainsString('Add --syntax=handlebars or --syntax=jinja when the files are written in that language', Str::squish($output));
     }
 
     #[Test]
@@ -341,7 +375,7 @@ class ConvertCommandTest extends TestCase
         [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'erb']);
 
         $this->assertSame(1, $status);
-        $this->assertStringContainsString('There is no syntax named "erb". Those there are: handlebars.', Str::squish($output));
+        $this->assertStringContainsString('There is no syntax named "erb". Those there are: handlebars and jinja.', Str::squish($output));
         $this->assertSame([], $this->views());
         $this->assertSame(1, $this->convert(['path' => [$source], '--syntax' => ''])[0]);
     }

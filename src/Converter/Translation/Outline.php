@@ -75,6 +75,14 @@ class Outline
     }
 
     /**
+     * Whether an expression ends a block.
+     */
+    public function isEnd(int $mark): bool
+    {
+        return $this->roles[$mark]->place === Place::End;
+    }
+
+    /**
      * Add a part to the innermost block.
      */
     private function continue(int $mark): void

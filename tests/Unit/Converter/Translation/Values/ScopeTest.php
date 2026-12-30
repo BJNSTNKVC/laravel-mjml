@@ -60,6 +60,16 @@ class ScopeTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_out_the_loops_around(): void
+    {
+        $scope = Scope::email()->loop('item', 'key')->with(['line' => Reference::local('item')])->withoutLoops();
+
+        $this->assertNotInstanceOf(Reference::class, $scope->progress('index'));
+        $this->assertSame('$item', $scope->find('line')?->php());
+        $this->assertSame('item2', $scope->pick('item'));
+    }
+
+    #[Test]
     public function it_picks_variables_that_nothing_else_uses(): void
     {
         $scope = Scope::email(['product', 'product2'])->loop('size', 'key');

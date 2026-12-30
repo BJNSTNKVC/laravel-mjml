@@ -104,7 +104,7 @@ return new Content(
 );
 ```
 
-Without [`--syntax`](#handlebars), only variables are converted. Loops, conditions, filters and the like stay as text,
+Without [`--syntax`](#template-languages), only variables are converted. Loops, conditions, filters and the like stay as text,
 which readers would see, so the command lists them:
 
 ```
@@ -124,14 +124,40 @@ as text. Their first character is written as an echo, such as `{!! '@' !!}if`.
 An MJML file that already has more Blade in it than variables needs no converting. Rename it to `.blade.php` and put it
 with your views.
 
-## Handlebars
+## Template languages
 
-Tell the command when files are written with [Handlebars](https://handlebarsjs.com), and it converts their loops,
-conditions and comments too:
+Name the template language that files are written in, and the command converts their loops, conditions and comments too:
 
 ```bash
-php artisan mjml:convert emails --syntax=handlebars
+php artisan mjml:convert emails --syntax=jinja
 ```
+
+| Language                  | Option                |
+|---------------------------|-----------------------|
+| [Handlebars](#handlebars) | `--syntax=handlebars` |
+| [Jinja](#jinja)           | `--syntax=jinja`      |
+
+Pass the right one. Languages that look alike differ in the details, so another one can give an email that looks fine
+and isn't.
+
+An `<mj-raw>` with nothing but the start or end of a block isn't needed in Blade, so it is left out. Names inside a
+loop belong to its items, so `Needs` only lists what you have to pass to the view.
+
+Conditions use `Value` from the package, as other languages and PHP don't agree on what is false: the text `"0"` is true
+in most of them, and an empty collection is false. A variable that is missing makes a condition false and a list empty.
+One that is printed still has to be passed. Replace the checks with your own, such as `@if($vip)`, where the difference
+doesn't matter.
+
+What has no counterpart in Blade stays as text and is listed, along with what is inside it when it is a block. That goes
+for blocks that don't end in the same tag, attribute or component they start in, for loops in the attributes of a
+component, as Blade runs no `@foreach` there, and for names a variable in PHP can't have.
+
+[Shared files](#shared-files) get the variables they need, also from the item of a loop around the `<mj-include>`. Blocks
+inside these files are only listed, with or without `--syntax`, as Blade doesn't run in there.
+
+## Handlebars
+
+With `--syntax=handlebars`, a file written with [Handlebars](https://handlebarsjs.com) becomes:
 
 ```html
 {{!-- Sent after an order --}}
@@ -155,8 +181,7 @@ php artisan mjml:convert emails --syntax=handlebars
 @endforeach
 ```
 
-An `<mj-raw>` with nothing but the start or end of a block isn't needed in Blade, so it is left out. Names inside a
-loop belong to its items, so `Needs` only lists what you have to pass to the view: here `$order` and `$customer`.
+This email needs `$order` and `$customer`.
 
 | Handlebars                                               | Blade                                                  |
 |----------------------------------------------------------|--------------------------------------------------------|
@@ -173,27 +198,108 @@ loop belong to its items, so `Needs` only lists what you have to pass to the vie
 | `\{{name}}`                                              | `@{{name}}`, which prints `{{name}}`                   |
 | `{{~name~}}`                                             | `{{ $name }}`, without the spaces next to it           |
 
-Conditions use `Value` from the package, as Handlebars and PHP don't agree on what is false: the text `"0"` is true in
-Handlebars, and an empty collection is false. A variable that is missing makes a condition false and a list empty, as it
-does in Handlebars. One that is printed still has to be passed. Replace the checks with your own, such as `@if($vip)`,
-where the difference doesn't matter.
-
-Everything else stays as text and is listed, along with what is inside it when it is a block:
+Everything else [stays as text](#template-languages):
 
 - Helpers, such as `{{upper name}}` and `{{#if (eq a b)}}`, those of your own included. Work these values out in the
   [Mailable](sending-emails.md), or write them in Blade.
 - Partials, such as `{{> footer}}`. Use [`@include`](writing-emails.md#partials) instead.
 - Sections, such as `{{#user}}` and `{{^user}}`. Write `{{#if}}`, `{{#with}}` or `{{#each}}` in the file to tell which
   of these it is.
-- `{{else each}}` and `{{else with}}`, and blocks that don't end in the same tag, attribute or component they start in.
-- Loops in the attributes of a component, as Blade runs no `@foreach` there.
-- `{{this}}` outside of a loop, and names a variable in PHP can't have.
-
-[Shared files](#shared-files) get the variables they need, also from the item of a loop around the `<mj-include>`. Blocks
-inside these files are only listed, with or without `--syntax`, as Blade doesn't run in there.
+- `{{else each}}` and `{{else with}}`.
+- `{{this}}` outside of a loop.
 
 Handlebars also leaves out the rest of a line that has only the start or end of a block on it. Blade keeps it, which can
 leave a space between two texts. Browsers and email clients show no more than one.
+
+## Jinja
+
+With `--syntax=jinja`, a file written with [Jinja](https://jinja.palletsprojects.com) becomes:
+
+```html
+{# Sent after an order #}
+<mj-raw>{% for product in order.products if product.stock > 0 %}</mj-raw>
+<mj-section css-class="{{ loop.cycle('odd', 'even') }}">
+  <mj-column>
+    <mj-text>{{ product.name|upper }}, ordered by {{ customer|default('you') }}</mj-text>
+  </mj-column>
+</mj-section>
+<mj-raw>{% endfor %}</mj-raw>
+```
+
+```blade
+@use('Bjnstnkvc\Mjml\Helpers\Value')
+@use('Illuminate\Support\Str')
+{{-- Sent after an order --}}
+@foreach(Value::items(data_get($order ?? null, 'products'))->filter(fn ($product): bool => data_get($product, 'stock') > 0) as $product)
+    <mj-section css-class="{{ ['odd', 'even'][$loop->index % 2] }}">
+        <mj-column>
+            <mj-text>{{ Str::of(data_get($product, 'name'))->upper() }}, ordered by {{ $customer ?? 'you' }}</mj-text>
+        </mj-column>
+    </mj-section>
+@endforeach
+```
+
+This email needs `$order` and `$customer`.
+
+| Jinja                                                               | Blade                                                 |
+|---------------------------------------------------------------------|-------------------------------------------------------|
+| `{{ name }}`, `{{ order.number }}`, `{{ names[id] }}`               | `{{ $name }}`, `data_get()`                           |
+| `{{ note\|safe }}`                                                  | `{!! $note !!}`                                       |
+| `{% if %}`, `{% elif %}`, `{% else %}`                              | `@if`, `@elseif`, `@else`                             |
+| `{{ 'a' if vip else 'b' }}`, `{{ name or 'friend' }}`               | `? :`                                                 |
+| `and`, `or`, `not`                                                  | `&&`, `\|\|`, `!`                                     |
+| `==`, `!=`, `in`, `not in`                                          | `Value::equals()`, `Value::contains()`                |
+| `<`, `>`, `<=`, `>=`, `+`, `-`, `*`, `/`, `~`                       | The same in PHP, with `.` for `~`                     |
+| `%`                                                                 | `Value::remainder()`                                  |
+| `is defined`, `is none`, `is odd`, `is even`, `is divisibleby`      | `!== null`, `% 2 !== 0` and so on                     |
+| `{% for product in products %}`, with or without `{% else %}`       | `@forelse` with `@empty`, or `@foreach`               |
+| `{% for key, value in order.items() %}`                             | `@foreach($order ?? [] as $key => $value)`            |
+| `{% for name in prices %}` with `prices[name]` inside               | `@foreach` with `keys()`                              |
+| `{% set total = price * 2 %}`                                       | `@php($total = $price * 2)`                           |
+| `{% for product in products if product.stock %}`                    | `@foreach` with a `filter()`                          |
+| `loop.index`, `loop.index0`, `loop.first`, `loop.last`              | `$loop->iteration`, `$loop->index` and so on          |
+| `loop.length`, `loop.revindex`, `loop.revindex0`, `loop.cycle()`    | `$loop->count`, `$loop->remaining` and so on          |
+| `{# note #}`                                                        | `{{-- note --}}`                                      |
+| `{{ '{{' }}`, `{% raw %}`                                           | `@{{`, which prints `{{`                              |
+| `{%- if vip -%}`                                                    | `@if`, without the spaces next to it                  |
+
+These filters work too:
+
+| Filter                                                                  | Blade                                       |
+|-------------------------------------------------------------------------|---------------------------------------------|
+| `default`, `d`                                                          | `??`, or `? :` with `true` as second option |
+| `upper`, `lower`, `capitalize`, `trim`, `replace`, `urlencode`          | `Str::of()`                                 |
+| `title`                                                                 | `Value::title()`                            |
+| `length`, `count`                                                       | `Value::count()`                            |
+| `first`, `last`, `join`, `sum`                                          | `Value::items()`                            |
+| `abs`, `int`, `round`                                                   | `abs()`, `intval()`, `Value::round()`       |
+| `format`, also written as `'%.2f' % price`                              | `sprintf()`                                 |
+| `e`, `escape`                                                           | Nothing, as `{{ }}` escapes by itself       |
+
+Everything else [stays as text](#template-languages):
+
+- Other filters, such as `{{ name|truncate(20) }}`, tests, such as `is string`, and functions and methods, such as
+  `{{ url_for('home') }}` and `{{ date.strftime('%d') }}`. Work these values out in the [Mailable](sending-emails.md), or
+  write them in Blade.
+- `{% set %}` with several names, with `{% endset %}`, for a `namespace()` or in an attribute of a component. Pass the
+  variable to the view instead, as `Needs` lists it wherever it is used.
+- `{% include %}`, `{% extends %}` and `{% block %}`. Use [`@include`](writing-emails.md#partials) or
+  [`<mj-include>`](#shared-files) instead.
+- `{% macro %}`, `{% call %}`, `{% with %}`, `{% filter %}`, `{% trans %}` and `{% autoescape %}`.
+- Printing true, false, `none` or a list, and comparing more than two values, as in `{% if 1 < count < 5 %}`.
+
+Check these after a conversion, as PHP and Python work differently here:
+
+- `{{ name }}` is escaped, as Jinja does with `autoescape` on. Without it, add `|safe` to what holds HTML.
+- A loop over a dictionary goes through its keys in Jinja. In Blade it only does when something inside looks up a value
+  with the key, as in `prices[name]`, and goes through the values otherwise. Write `.items()` in the file when it needs
+  the keys. Lists work the same in both.
+- A `{% set %}` inside a loop ends with each item, as in Jinja. The view gives such a variable a name of its own, such as
+  `$total2`, when the email uses the same name outside of the loop.
+- `Needs` also lists a variable that only some parts of an `{% if %}` set, as the app may pass the value for the others.
+- A value that is `null` counts as not defined, so `|default` replaces it as well.
+- PHP prints numbers without needless decimals: `10.0` becomes `10`, and `0.30000000000000004` becomes `0.3`. Use
+  `|format` for prices.
 
 ## Options
 
@@ -201,7 +307,7 @@ leave a space between two texts. Browsers and email clients show no more than on
 |------------|-------------------------------------------------------------------|
 | `--output` | Folder to write the emails to, instead of `resources/views/mail`. |
 | `--force`  | Overwrite emails that already exist.                              |
-| `--syntax` | Template language of the files: `handlebars`.                     |
+| `--syntax` | Template language of the files: `handlebars` or `jinja`.          |
 
 Without `--force`, an email that already exists is never touched, so one you edited is safe when the command runs again.
 Two files that would become the same email are never both written, not even with `--force`.

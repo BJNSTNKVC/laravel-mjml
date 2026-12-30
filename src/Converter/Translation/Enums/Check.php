@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation\Enums;
 
-use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Operand;
 
 enum Check: string
 {
@@ -14,17 +14,17 @@ enum Check: string
     case Missing = 'isMissing';
 
     /**
-     * Write PHP that checks a value, with or without its variable.
+     * Write the check of a value in PHP.
      */
-    public function php(Reference $value): string
+    public function php(Operand $value): string
     {
-        if (! $value->isBoolean) {
+        if (! $value->isBoolean()) {
             return "Value::{$this->value}({$value->optional()})";
         }
 
         return match ($this) {
-            self::Truthy, self::Present => $value->php(),
-            self::Falsy, self::Missing => "! {$value->php()}",
+            self::Truthy, self::Present => $value->optional(),
+            self::Falsy, self::Missing => "! {$value->part(isOptional: true)}",
         };
     }
 }

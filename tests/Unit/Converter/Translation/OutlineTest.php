@@ -30,6 +30,8 @@ class OutlineTest extends TestCase
         $this->assertFalse($outline->isLoose(4));
         $this->assertFalse($outline->isLoose(6));
         $this->assertFalse($outline->isUnfinished(3));
+        $this->assertTrue($outline->isEnd(7));
+        $this->assertFalse($outline->isEnd(6));
     }
 
     #[Test]
