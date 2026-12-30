@@ -67,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Real Estate template with homes for sale on large pictures, each with its price and a few facts, and some tips.
 - A Location Opening template with the address, hours and map of a new location, and buttons to sign up for a visit.
 - An Art Exhibition template with the dates, place and hours of an exhibition, a large picture and a button for tickets.
+- A Product Launch template with pictures of a new product in all of its colors and designs, and buttons to order it.
 - An option to leave MJML's own tags alone, for apps where another package renders them.
 - Emails written with loops, conditions, partials and layouts, laid out as if every component was written by hand.
 - Emails that Mailables and notifications send like any other view, queued or previewed too, with nothing else to install.
