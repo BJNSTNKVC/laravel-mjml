@@ -1,0 +1,123 @@
+<mjml lang="en">
+    <mj-head>
+        <mj-title>Lorem ipsum dolor sit amet</mj-title>
+        <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
+        <mj-attributes>
+            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-text color="#525252" font-size="14px" line-height="1.5" />
+            <mj-button
+                background-color="#c2410c"
+                border-radius="24px"
+                color="#ffffff"
+                font-size="14px"
+                font-weight="bold"
+            />
+            <mj-navbar-link color="#1e3a5f" font-size="14px" text-transform="none" />
+            <mj-class name="heading" color="#1e3a5f" font-size="20px" font-weight="bold" />
+            <mj-class name="feature" color="#c2410c" font-size="16px" font-weight="bold" />
+            <mj-class name="small" font-size="12px" />
+        </mj-attributes>
+    </mj-head>
+    <mj-body background-color="#dbe3ee">
+        <mj-section full-width="full-width" padding="10px 0">
+            <mj-group>
+                <mj-column>
+                    <mj-text mj-class="small">Lorem ipsum dolor sit</mj-text>
+                </mj-column>
+                <mj-column>
+                    <mj-text align="right" mj-class="small">
+                        <a href="https://example.com" style="color: #1e3a5f">View online</a>
+                    </mj-text>
+                </mj-column>
+            </mj-group>
+        </mj-section>
+
+        <mj-section background-color="#ffffff" full-width="full-width" padding="10px 0">
+            <mj-column vertical-align="middle" width="33.33%">
+                <mj-image alt="Acme" src="http://localhost/images/mail/one-page/logo.png" width="140px" />
+            </mj-column>
+            <mj-column vertical-align="middle" width="66.66%">
+                <mj-navbar>
+                    <mj-navbar-link href="https://example.com">About</mj-navbar-link>
+                    <mj-navbar-link href="https://example.com">Services</mj-navbar-link>
+                    <mj-navbar-link href="https://example.com">Projects</mj-navbar-link>
+                </mj-navbar>
+            </mj-column>
+        </mj-section>
+
+        <mj-section
+            background-color="#eaf0f8"
+            background-position="bottom center"
+            background-repeat="no-repeat"
+            background-size="cover"
+            background-url="http://localhost/images/mail/one-page/meadow.png"
+            full-width="full-width"
+            padding="40px 0 60px"
+        >
+            <mj-column>
+                <mj-text align="center" color="#1e3a5f" font-size="30px" line-height="1.2">Lorem ipsum dolor</mj-text>
+                <mj-text align="center" color="#1e3a5f">Consectetur adipiscing elit, sed do eiusmod</mj-text>
+                <mj-button href="https://example.com">Sign up</mj-button>
+            </mj-column>
+        </mj-section>
+
+        <mj-section background-color="#ffffff" full-width="full-width">
+            <mj-column>
+                <mj-image alt="" src="http://localhost/images/mail/one-page/light-bulb.png" width="50px" />
+                <mj-text align="center" mj-class="feature" padding-bottom="0">Ut enim ad minim</mj-text>
+                <mj-text align="center">
+                    At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium.
+                </mj-text>
+            </mj-column>
+            <mj-column>
+                <mj-image alt="" src="http://localhost/images/mail/one-page/compass.png" width="50px" />
+                <mj-text align="center" mj-class="feature" padding-bottom="0">Quis nostrud</mj-text>
+                <mj-text align="center">
+                    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.
+                </mj-text>
+            </mj-column>
+            <mj-column>
+                <mj-image alt="" src="http://localhost/images/mail/one-page/umbrella.png" width="50px" />
+                <mj-text align="center" mj-class="feature" padding-bottom="0">Excepteur sint</mj-text>
+                <mj-text align="center">
+                    Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia.
+                </mj-text>
+            </mj-column>
+        </mj-section>
+
+        <mj-section background-color="#1e3a5f" full-width="full-width">
+            <mj-column>
+                <mj-text align="center" color="#ffffff" mj-class="heading">Sed ut perspiciatis unde omnis</mj-text>
+                <mj-divider border-color="#ffffff" border-width="1px" padding="10px 100px" />
+                <mj-text align="center" color="#dbe3ee">
+                    Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae
+                    dicta sunt explicabo. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, adipisci
+                    velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat.
+                </mj-text>
+            </mj-column>
+        </mj-section>
+
+        <mj-section background-color="#ffffff" full-width="full-width">
+            <mj-column vertical-align="middle">
+                <mj-image alt="Shelf" src="http://localhost/images/mail/one-page/shelf.png" />
+            </mj-column>
+            <mj-column vertical-align="middle">
+                <mj-text mj-class="heading" padding-bottom="0">Nemo enim ipsam voluptatem</mj-text>
+                <mj-text>
+                    Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id
+                    est laborum. Quis autem vel eum iure reprehenderit qui in ea.
+                </mj-text>
+                <mj-button align="left" href="https://example.com">Learn more</mj-button>
+            </mj-column>
+        </mj-section>
+
+        <mj-section full-width="full-width">
+            <mj-column>
+                <mj-text align="center" mj-class="small">
+                    You get this email because you signed up for it.<br />
+                    Acme, 123 Example Street, Example City
+                </mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
