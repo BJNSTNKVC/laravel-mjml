@@ -150,7 +150,8 @@ class Writer
             ->filter(fn (string $value, int|string $name): bool => self::accepts((string) $name))
             ->map(fn (string $value, int|string $name): string => $name.'='.self::quote(
                 $isCompiled ? Escaper::attribute($value) : Escaper::html($value),
-            ));
+            ))
+            ->merge(self::data($element->data));
 
         $line = Collection::make(["<{$tag}", ...$attributes])->implode(' ').$end;
 
@@ -163,6 +164,25 @@ class Writer
             ->implode("\n");
 
         return "<{$tag}\n{$lines}\n{$margin}".Str::ltrim($end);
+    }
+
+    /**
+     * Write the attribute with the variables an include passes on.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    private static function data(array $names): array
+    {
+        if ($names === []) {
+            return [];
+        }
+
+        $values = Collection::make($names)
+            ->map(fn (string $name): string => "'{$name}' => \${$name}")
+            ->implode(', ');
+
+        return [":data=\"[{$values}]\""];
     }
 
     /**

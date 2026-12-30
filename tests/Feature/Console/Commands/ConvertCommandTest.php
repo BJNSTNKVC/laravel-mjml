@@ -220,7 +220,7 @@ class ConvertCommandTest extends TestCase
         $this->assertSame(0, $status);
         $this->assertSame(['mail/orders/shipped.blade.php'], $this->views());
         $this->assertStringContainsString("{$this->folder}/emails/partials/footer.mjml", $output);
-        $this->assertStringContainsString('LOADED BY EMAILS', $output);
+        $this->assertStringContainsString('INCLUDED', $output);
         $this->assertStringContainsString('</mj-wrapper> closes nothing', $output);
         $this->assertStringContainsString('Hello John</div>', View::make($view)->render());
 
@@ -233,12 +233,32 @@ class ConvertCommandTest extends TestCase
     public function it_warns_about_expressions_that_stay_as_they_are(): void
     {
         $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-include path="footer.mjml" /></mj-body></mjml>');
-        $this->write('footer.mjml', "<mj-section>\n<mj-column><mj-text>Sent to {{ email }}</mj-text></mj-column></mj-section>");
+        $this->write('footer.mjml', "<mj-section>\n<mj-column><mj-text>{{#if vip}}</mj-text></mj-column></mj-section>");
 
         [$status, $output] = $this->convert(['path' => [$source]]);
 
         $this->assertSame(0, $status);
-        $this->assertStringContainsString('Line 2 has {{ email }}, which emails show as it is.', Str::squish($output));
+        $this->assertStringContainsString('Line 2 has {{#if vip}}, which emails show as it is.', Str::squish($output));
+    }
+
+    #[Test]
+    public function it_fills_in_the_files_an_email_includes(): void
+    {
+        $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-raw>{{ name }}</mj-raw><mj-include path="footer.mjml" /></mj-body></mjml>');
+        $this->write('footer.mjml', '<mj-section><mj-column><mj-text>Sent to {{ email }}</mj-text></mj-column></mj-section>');
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        /** @var view-string $view */
+        $view = 'mail.welcome';
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Needs $name and $email', $output);
+        $this->assertStringContainsString('There is nothing to fix.', $output);
+        $this->assertStringContainsString(
+            'Sent to john@example.com</div>',
+            View::make($view, ['name' => 'John', 'email' => 'john@example.com'])->render(),
+        );
     }
 
     #[Test]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Nodes;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 readonly class Element extends Node
@@ -21,6 +22,7 @@ readonly class Element extends Node
      * @param  list<Node>  $children  Nodes directly inside it.
      * @param  string|null  $html  Contents of a tag that holds HTML.
      * @param  int  $line  Line of the file it starts on.
+     * @param  list<string>  $data  Names of the variables an include passes on.
      */
     public function __construct(
         public string $tag,
@@ -28,6 +30,7 @@ readonly class Element extends Node
         public array $children,
         public ?string $html,
         int $line,
+        public array $data = [],
     ) {
         parent::__construct($line);
     }
@@ -45,7 +48,22 @@ readonly class Element extends Node
      */
     public function withAttribute(string $name, string $value): self
     {
-        return new self($this->tag, [...$this->attributes, $name => $value], $this->children, $this->html, $this->line);
+        return new self($this->tag, [...$this->attributes, $name => $value], $this->children, $this->html, $this->line, $this->data);
+    }
+
+    /**
+     * Copy the element with other variables to pass on.
+     *
+     * @param  list<string>  $data
+     */
+    public function withData(array $data): self
+    {
+        // MJML has no such attribute and leaves out whatever is in it. The component
+        // does have one and only takes an array, so any text that is still in the
+        // file would be an error there. We will leave it out here just the same.
+        $attributes = Arr::where($this->attributes, fn (string $value, int|string $name): bool => $name !== 'data');
+
+        return new self($this->tag, $attributes, $this->children, $this->html, $this->line, $data);
     }
 
     /**
@@ -55,6 +73,6 @@ readonly class Element extends Node
      */
     public function withChildren(array $children): self
     {
-        return new self($this->tag, $this->attributes, $children, $this->html, $this->line);
+        return new self($this->tag, $this->attributes, $children, $this->html, $this->line, $this->data);
     }
 }

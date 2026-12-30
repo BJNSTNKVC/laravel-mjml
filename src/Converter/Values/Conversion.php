@@ -16,7 +16,7 @@ readonly class Conversion
      * @param  string|null  $blade  Contents of the email it became.
      * @param  array<int, Problem>  $problems  Mistakes the file could be read with.
      * @param  list<Expression>  $expressions  Expressions that stay as they are.
-     * @param  list<string>  $variables  Names of the variables the email needs.
+     * @param  list<string>  $variables  Names of the variables the file needs.
      * @param  list<string>  $missing  Tags the app has no component for.
      * @param  InvalidMjml|null  $failure  Reason it could not be read.
      */
