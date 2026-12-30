@@ -230,7 +230,8 @@ src/Components/Social
 Nothing has to be registered by hand. The package finds the classes and names each tag after its class, so
 `SocialElement` becomes `<mj-social-element>`. Names that already start with `Mj` don't get `mj-` again: `Mjml`
 becomes `<mjml>`, and `MjClass` and `MjInclude` become `<mj-class>` and `<mj-include>`, as PHP reserves the names `Class`
-and `Include`. Views are loaded as `mjml::social-element`, and the test suites pick up the tests.
+and `Include`. Views are loaded as `mjml::social-element`, and the test suites pick up the tests. Only the list in the
+[README](README.md#components) needs a row for it.
 
 Images that emails load go in `resources/images`. The service provider publishes the icons of `<mj-social>`,
 `<mj-accordion>` and `<mj-carousel>` to the public folder of the app, and `routes/mjml.php` serves them until then.
@@ -586,8 +587,8 @@ Write the colors and font of the default theme as `var(--theme-primary)`, `var(-
 stay as they are. MJML has no themes, so the fixture of the template has the default values instead.
 
 Templates show made-up brands, neutral text and placeholder images only. Describe a new one in its `docs/README.md`,
-with the preview images, its contents and the sizes of its images, and add it to the list in
-[the guide](docs/templates.md#templates).
+with the preview images, its contents and the sizes of its images, and add it to the lists in
+[the guide](docs/templates.md#templates) and the [README](README.md#templates).
 
 `tests/Feature/Integration/TemplatesTest.php` checks every template by itself: its description, the images it links to,
 its size and that it has no mistakes. The tests of a template cover the rest:
