@@ -4,10 +4,10 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Tuesday, 1 January 2030 at 10:00.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text align="center" color="#1e3a5f" font-size="18px" line-height="26px" padding="0" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text align="center" color="var(--theme-primary)" font-size="18px" line-height="26px" padding="0" />
             <mj-button border-radius="12px" color="#ffffff" font-size="18px" padding="0" width="100%" />
-            <mj-class name="small" color="#525252" font-size="14px" line-height="24px" />
+            <mj-class name="small" color="var(--theme-text)" font-size="14px" line-height="24px" />
         </mj-attributes>
         <mj-style inline="inline">
             .note { border-radius: 14px; }
@@ -44,7 +44,12 @@
                 <mj-spacer height="14px" />
                 <mj-text><strong>Duration:</strong> 30 minutes</mj-text>
                 <mj-spacer height="30px" />
-                <mj-text color="#525252" container-background-color="#fef3dc" css-class="note" padding="14px 10px">
+                <mj-text
+                    color="var(--theme-text)"
+                    container-background-color="#fef3dc"
+                    css-class="note"
+                    padding="14px 10px"
+                >
                     Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.
                 </mj-text>
             </mj-column>
@@ -53,13 +58,13 @@
         {{-- Buttons --}}
         <mj-section background-color="#f3f6fa" border-radius="0 0 30px 30px" padding="0 40px 50px">
             <mj-column width="48%">
-                <mj-button background-color="#1e3a5f" href="https://example.com">Reschedule</mj-button>
+                <mj-button background-color="var(--theme-primary)" href="https://example.com">Reschedule</mj-button>
             </mj-column>
             <mj-column width="4%">
                 <mj-spacer height="20px" />
             </mj-column>
             <mj-column width="48%">
-                <mj-button background-color="#c2410c" href="https://example.com">Cancel</mj-button>
+                <mj-button background-color="var(--theme-accent)" href="https://example.com">Cancel</mj-button>
             </mj-column>
         </mj-section>
 

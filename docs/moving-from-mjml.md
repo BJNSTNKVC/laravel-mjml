@@ -231,7 +231,8 @@ MJML takes options on the command line, in `.mjmlconfig` or in JavaScript. Here 
 | `juiceOptions`, `juicePreserveTags` | Not supported.                                                                |
 
 MJML has no option for the breakpoint of every email. Here the configuration
-[has one](../src/Components/Breakpoint/docs/README.md#for-every-email).
+[has one](../src/Components/Breakpoint/docs/README.md#for-every-email). Defaults for every email go in a
+[theme](theming.md), which takes the place of a head file each email includes.
 
 ## Every difference
 
@@ -275,6 +276,7 @@ Apart from whitespace, a valid email gives the same HTML in both, except for the
 - [Include](../src/Components/Include/docs/README.md): `:data` fills in placeholders, which MJML leaves as they are. A
   missing file is an error instead of a comment. A file whose `<mjml>` has attributes works, and so does one with just
   an `<mj-head>` next to the head of the email.
+- [MJML](../src/Components/Mjml/docs/README.md): has a `theme` attribute, for the [theme](theming.md) of the email.
 - [Navbar](../src/Components/Navbar/docs/README.md): `hamburger` works without a value. HTML in `ico-open` and
   `ico-close` shows as text. With a `base-url`, a link without an `href` leads nowhere instead of to an address that
   ends in `undefined`.

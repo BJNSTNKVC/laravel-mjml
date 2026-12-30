@@ -4,18 +4,18 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="14px" line-height="1.5" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="14px" line-height="1.5" />
             <mj-button
-                background-color="#c2410c"
+                background-color="var(--theme-accent)"
                 border-radius="24px"
                 color="#ffffff"
                 font-size="14px"
                 font-weight="bold"
             />
-            <mj-navbar-link color="#1e3a5f" font-size="14px" text-transform="none" />
-            <mj-class name="heading" color="#1e3a5f" font-size="20px" font-weight="bold" />
-            <mj-class name="feature" color="#c2410c" font-size="16px" font-weight="bold" />
+            <mj-navbar-link color="var(--theme-primary)" font-size="14px" text-transform="none" />
+            <mj-class name="heading" color="var(--theme-primary)" font-size="20px" font-weight="bold" />
+            <mj-class name="feature" color="var(--theme-accent)" font-size="16px" font-weight="bold" />
             <mj-class name="small" font-size="12px" />
         </mj-attributes>
     </mj-head>
@@ -28,7 +28,7 @@
                 </mj-column>
                 <mj-column>
                     <mj-text align="right" mj-class="small">
-                        <a href="https://example.com" style="color: #1e3a5f">View online</a>
+                        <a href="https://example.com" style="color: var(--theme-primary)">View online</a>
                     </mj-text>
                 </mj-column>
             </mj-group>
@@ -59,8 +59,12 @@
             padding="40px 0 60px"
         >
             <mj-column>
-                <mj-text align="center" color="#1e3a5f" font-size="30px" line-height="1.2">Lorem ipsum dolor</mj-text>
-                <mj-text align="center" color="#1e3a5f">Consectetur adipiscing elit, sed do eiusmod</mj-text>
+                <mj-text align="center" color="var(--theme-primary)" font-size="30px" line-height="1.2">
+                    Lorem ipsum dolor
+                </mj-text>
+                <mj-text align="center" color="var(--theme-primary)">
+                    Consectetur adipiscing elit, sed do eiusmod
+                </mj-text>
                 <mj-button href="https://example.com">Sign up</mj-button>
             </mj-column>
         </mj-section>
@@ -91,7 +95,7 @@
         </mj-section>
 
         {{-- Reasons --}}
-        <mj-section background-color="#1e3a5f" full-width="full-width">
+        <mj-section background-color="var(--theme-primary)" full-width="full-width">
             <mj-column>
                 <mj-text align="center" color="#ffffff" mj-class="heading">Sed ut perspiciatis unde omnis</mj-text>
                 <mj-divider border-color="#ffffff" border-width="1px" padding="10px 100px" />

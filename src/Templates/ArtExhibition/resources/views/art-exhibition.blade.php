@@ -4,12 +4,12 @@
         <mj-title>Shape and Shadow, from 2 June</mj-title>
         <mj-preview>Forty works by twelve artists, on show for four weeks.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#1e3a5f" font-size="16px" line-height="1.5" padding="0" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-primary)" font-size="16px" line-height="1.5" padding="0" />
             <mj-image align="left" padding="0" />
             <mj-class
                 name="title"
-                color="#c2410c"
+                color="var(--theme-accent)"
                 font-family="Georgia, serif"
                 font-size="34px"
                 line-height="1.2"
@@ -18,14 +18,14 @@
             <mj-class name="small" color="#ffffff" font-size="12px" />
         </mj-attributes>
         <mj-style inline="inline">
-            .link a { color: #c2410c; }
-            .link-dark a { color: #1e3a5f; }
+            .link a { color: var(--theme-accent); }
+            .link-dark a { color: var(--theme-primary); }
             .link-light a { color: #fbd38d; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">
         {{-- Link to the email online --}}
-        <mj-section background-color="#1e3a5f" border-bottom="4px solid #fbd38d" padding="14px 30px">
+        <mj-section background-color="var(--theme-primary)" border-bottom="4px solid #fbd38d" padding="14px 30px">
             <mj-column>
                 <mj-text css-class="link-light" mj-class="small">
                     Pictures not showing? <a href="https://example.com">Open the web version</a>
@@ -37,7 +37,7 @@
         <mj-section background-color="#ffffff" padding="48px 30px">
             <mj-column>
                 <mj-text
-                    color="#c2410c"
+                    color="var(--theme-accent)"
                     font-size="18px"
                     font-weight="bold"
                     letter-spacing="1px"
@@ -63,7 +63,7 @@
         </mj-section>
 
         {{-- Quote --}}
-        <mj-section background-color="#c2410c" padding="0 30px 40px">
+        <mj-section background-color="var(--theme-accent)" padding="0 30px 40px">
             <mj-column>
                 <mj-image
                     alt=""
@@ -112,14 +112,14 @@
                     src="{{ asset('images/mail/art-exhibition/arches.png') }}"
                     width="300px"
                 />
-                <mj-text mj-class="title" color="#1e3a5f">Look up close</mj-text>
+                <mj-text mj-class="title" color="var(--theme-primary)">Look up close</mj-text>
                 <mj-text css-class="link-dark" padding-bottom="32px">
                     Entry is free under 18. Duis aute irure dolor in reprehenderit in voluptate velit esse. Bringing a
                     class? <a href="https://example.com">Ask for a guide</a> to join you.
                 </mj-text>
                 <mj-button
                     align="left"
-                    background-color="#1e3a5f"
+                    background-color="var(--theme-primary)"
                     border-radius="0"
                     color="#ffffff"
                     font-size="16px"
@@ -134,7 +134,7 @@
         </mj-section>
 
         {{-- Footer --}}
-        <mj-section background-color="#1e3a5f" border-bottom="4px solid #fbd38d" padding="40px 30px">
+        <mj-section background-color="var(--theme-primary)" border-bottom="4px solid #fbd38d" padding="40px 30px">
             <mj-column>
                 <mj-social align="left" icon-size="24px" inner-padding="0 12px 0 0" padding="0 0 16px">
                     <mj-social-element

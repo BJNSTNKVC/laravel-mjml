@@ -4,8 +4,8 @@
         <mj-title>Our new umbrella is here</mj-title>
         <mj-preview>It fits in your pocket and comes in five colors.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#1e3a5f" font-size="16px" line-height="1.5" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-primary)" font-size="16px" line-height="1.5" />
             <mj-image padding="0" />
             <mj-button
                 background-color="#ffffff"
@@ -26,12 +26,12 @@
             <mj-class name="light" align="center" color="#ffffff" />
         </mj-attributes>
         <mj-style inline="inline">
-            .link a { color: #1e3a5f; }
+            .link a { color: var(--theme-primary); }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">
         {{-- Logo --}}
-        <mj-section background-color="#1e3a5f" padding="20px 0">
+        <mj-section background-color="var(--theme-primary)" padding="20px 0">
             <mj-column>
                 <mj-image
                     alt="Acme"
@@ -67,7 +67,12 @@
                     It weighs <strong style="color: #0f766e;">less than an apple</strong>, so keep it in your bag all
                     year. When it rains, <strong style="color: #9d174d;">one click</strong> opens it.
                 </mj-text>
-                <mj-button align="left" background-color="#1e3a5f" color="#ffffff" href="https://example.com">
+                <mj-button
+                    align="left"
+                    background-color="var(--theme-primary)"
+                    color="#ffffff"
+                    href="https://example.com"
+                >
                     See how it folds
                 </mj-button>
             </mj-column>

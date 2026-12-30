@@ -125,8 +125,11 @@ component that only sets `padding` keeps the default on its left.
 
 ## Sharing defaults between emails
 
-Defaults can come from anywhere Blade can read, such as the configuration of the app, and a layout can set them for
-every email:
+Those for every email of the app go in its [theme](../../../../docs/theming.md#default-attributes), under the same tags
+and classes. What an email sets in its own `<mj-attributes>` wins over them.
+
+To share defaults between some emails only, put them in a layout. They can come from anywhere Blade can read, such as
+the configuration of the app:
 
 ```blade
 {{-- resources/views/components/mail/layout.blade.php --}}

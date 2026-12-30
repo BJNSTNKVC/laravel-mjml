@@ -4,11 +4,11 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-all font-family="var(--theme-font)" />
             <mj-section padding="0" />
-            <mj-text align="center" color="#1e3a5f" font-size="16px" line-height="24px" />
-            <mj-button background-color="#c2410c" color="#ffffff" font-size="16px" font-weight="bold" />
-            <mj-class name="small" color="#525252" font-size="12px" line-height="20px" />
+            <mj-text align="center" color="var(--theme-primary)" font-size="16px" line-height="24px" />
+            <mj-button background-color="var(--theme-accent)" color="#ffffff" font-size="16px" font-weight="bold" />
+            <mj-class name="small" color="var(--theme-text)" font-size="12px" line-height="20px" />
         </mj-attributes>
         <mj-style inline="inline">
             .link { color: inherit; }
@@ -41,7 +41,7 @@
         <mj-section background-color="#ffffff" padding="30px 20px 20px">
             <mj-column>
                 <mj-text font-size="32px" line-height="40px" padding="20px 40px 10px">Lorem ipsum dolor sit amet</mj-text>
-                <mj-divider border-color="#c2410c" border-width="3px" padding="20px 0" width="30px" />
+                <mj-divider border-color="var(--theme-accent)" border-width="3px" padding="20px 0" width="30px" />
                 <mj-text font-weight="bold">Sed do eiusmod tempor incididunt ut labore.</mj-text>
             </mj-column>
         </mj-section>

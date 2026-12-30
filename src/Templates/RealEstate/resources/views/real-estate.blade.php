@@ -4,11 +4,11 @@
         <mj-title>Two homes worth a visit</mj-title>
         <mj-preview>A house by the pool and a cabin in a tree, both open for visits.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
-            <mj-text color="#525252" font-size="15px" line-height="1.6" padding="0" />
+            <mj-all font-family="var(--theme-font)" />
+            <mj-text color="var(--theme-text)" font-size="15px" line-height="1.6" padding="0" />
             <mj-image padding="0" />
             <mj-button
-                background-color="#c2410c"
+                background-color="var(--theme-accent)"
                 border-radius="6px"
                 color="#ffffff"
                 font-size="15px"
@@ -16,11 +16,11 @@
                 inner-padding="12px 24px"
                 padding="0"
             />
-            <mj-divider border-color="#c2410c" border-width="3px" padding="0" width="48px" />
+            <mj-divider border-color="var(--theme-accent)" border-width="3px" padding="0" width="48px" />
             <mj-class
                 name="title"
                 align="center"
-                color="#1e3a5f"
+                color="var(--theme-primary)"
                 font-family="Georgia, serif"
                 font-size="26px"
                 line-height="1.3"
@@ -33,10 +33,17 @@
                 font-size="36px"
                 line-height="1.2"
             />
-            <mj-class name="price" align="center" color="#1e3a5f" font-size="24px" font-weight="bold" line-height="1.3" />
+            <mj-class
+                name="price"
+                align="center"
+                color="var(--theme-primary)"
+                font-size="24px"
+                font-weight="bold"
+                line-height="1.3"
+            />
         </mj-attributes>
         <mj-style inline="inline">
-            .footer a { color: #525252; }
+            .footer a { color: var(--theme-text); }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">
@@ -50,7 +57,7 @@
         {{-- Title --}}
         <mj-section background-color="#ffffff" padding="36px 30px 24px">
             <mj-column>
-                <mj-text color="#1e3a5f" font-family="Georgia, serif" font-size="34px" line-height="1.2">
+                <mj-text color="var(--theme-primary)" font-family="Georgia, serif" font-size="34px" line-height="1.2">
                     Open house week
                 </mj-text>
                 <mj-spacer height="18px" />
@@ -77,7 +84,7 @@
 
         {{-- First home --}}
         <mj-section
-            background-color="#1e3a5f"
+            background-color="var(--theme-primary)"
             background-position="left top"
             background-repeat="no-repeat"
             background-size="600px 400px"

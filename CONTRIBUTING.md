@@ -432,6 +432,10 @@ nothing to do for it. When several set the same attribute, the last of these win
 7. The attribute a component of the app passes on to it.
 8. The attribute written on the component itself.
 
+The [theme](docs/theming.md) of the email sets defaults for steps 2, 4, 5 and 6 as well. `Bjnstnkvc\Mjml\View\Defaults`
+puts those below the email's own. `Bjnstnkvc\Mjml\View\Theme` then replaces each `var(--theme-<name>)` in attributes and
+contents, so components only ever see the value itself.
+
 To fill them in, the component is created again with `resolve()`. Do the same in code and tests, as attributes passed to
 `new` would be lost.
 
@@ -576,6 +580,10 @@ what the template is for. Keep it on one line of at most 60 characters, as the c
 The command leaves out that comment and copies the rest as it is. It copies the images to `images/mail` in the public
 folder of the app, in a folder named after the email. Always link to them with `asset()` and the name of the template,
 as above, so the command can put the name of the email there instead.
+
+Write the colors and font of the default theme as `var(--theme-primary)`, `var(--theme-accent)`, `var(--theme-text)` and
+`var(--theme-font)`, so the template [follows the app](docs/theming.md#templates). Colors that belong to its pictures
+stay as they are. MJML has no themes, so the fixture of the template has the default values instead.
 
 Templates show made-up brands, neutral text and placeholder images only. Describe a new one in its `docs/README.md`,
 with the preview images, its contents and the sizes of its images, and add it to the list in

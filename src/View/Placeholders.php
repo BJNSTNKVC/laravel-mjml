@@ -54,9 +54,11 @@ class Placeholders
         try {
             $problems = $this->hasIncludes() ? Includes::settle($root, $this) : [];
 
-            Validator::check($root, $problems);
+            $theme = Theme::of($root);
 
-            return new HtmlString($root->place(Defaults::of($root))->toHtml());
+            Validator::check($root, $theme, $problems);
+
+            return new HtmlString($root->place(Defaults::of($root, $theme), $theme)->toHtml());
         } finally {
             $this->components = array_diff_key($this->components, $this->used);
             $this->used = [];

@@ -65,6 +65,24 @@ class TemplatesTest extends TestCase
 
     #[Test]
     #[DataProvider('templates')]
+    public function it_follows_the_theme(Template $template): void
+    {
+        Config::set('mjml.themes.default', [
+            'primary' => '#0c4a6e',
+            'accent' => '#be185d',
+            'text' => '#3f3f46',
+            'font' => 'Verdana, sans-serif',
+        ]);
+
+        $html = $this->html($template->email($template->name()));
+
+        $this->assertStringNotContainsString('var(', $html);
+        $this->assertDoesNotMatchRegularExpression('~#c2410c|#525252|(?<!Ubuntu, )Helvetica~i', $html);
+        $this->assertMatchesRegularExpression('~#0c4a6e|Verdana~', $html);
+    }
+
+    #[Test]
+    #[DataProvider('templates')]
     public function it_renders_the_same_with_the_tags_of_blade(Template $template): void
     {
         $html = $this->html($template->email($template->name()));

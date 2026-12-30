@@ -4,7 +4,7 @@
         <mj-title>Lorem ipsum dolor sit amet</mj-title>
         <mj-preview>Consectetur adipiscing elit, sed do eiusmod tempor.</mj-preview>
         <mj-attributes>
-            <mj-all font-family="Helvetica, Arial, sans-serif" />
+            <mj-all font-family="var(--theme-font)" />
             <mj-text align="center" color="#ffffff" font-size="14px" line-height="22px" padding="0" />
             <mj-image padding="0" />
             <mj-class name="muted" color="#c3cfde" />
