@@ -14,6 +14,7 @@ Each has a page with its previews, its contents and the images to replace:
 | [Black Friday](../src/Templates/BlackFriday/docs/README.md)           | A large image, one big offer with its code and a button.              |
 | [Card](../src/Templates/Card/docs/README.md)                          | A single message with a button, on a card with a picture.             |
 | [Christmas](../src/Templates/Christmas/docs/README.md)                | Holiday stories or recipes, each next to its picture.                 |
+| [Company Digest](../src/Templates/CompanyDigest/docs/README.md)       | A round-up of articles, each with a picture and a summary.            |
 | [Food Delivery](../src/Templates/FoodDelivery/docs/README.md)         | A receipt with products, a total and an address, and an offer.        |
 | [Happy New Year](../src/Templates/HappyNewYear/docs/README.md)        | A greeting for the new year, with a large picture.                    |
 | [Loyalty Reward](../src/Templates/LoyaltyReward/docs/README.md)       | A thank-you with a medal and a code that stands out.                  |
