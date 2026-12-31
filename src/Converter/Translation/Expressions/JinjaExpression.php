@@ -4,46 +4,19 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation\Expressions;
 
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Expression;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Operand;
 use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Formula;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
-use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
 use Bjnstnkvc\Mjml\Exceptions\UnsupportedExpression;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 
-readonly class JinjaExpression
+readonly class JinjaExpression extends Expression
 {
     /**
      * Words that are never the name of a value.
      */
     private const array KEYWORDS = ['and', 'or', 'not', 'if', 'else', 'in', 'is'];
-
-    /**
-     * Characters that a text writes with a backslash.
-     */
-    private const array ESCAPES = [
-        '\\\\' => '\\',
-        "\\'" => "'",
-        '\\"' => '"',
-        '\\n' => "\n",
-        '\\r' => "\r",
-        '\\t' => "\t",
-    ];
-
-    /**
-     * Create a new expression instance.
-     *
-     * @param  Tokens  $tokens  Tokens it reads, which are gone afterwards.
-     * @param  Scope  $scope  Scope of the names in it.
-     */
-    public function __construct(
-        private Tokens $tokens,
-        private Scope $scope,
-    ) {
-        //
-    }
 
     /**
      * Read a value, or the choice between two.
@@ -109,25 +82,6 @@ readonly class JinjaExpression
         }
 
         return $value;
-    }
-
-    /**
-     * Read the text that a token between quotes stands for.
-     *
-     * @throws UnsupportedExpression
-     */
-    public static function text(string $token): string
-    {
-        $text = Str::substr($token, 1, -1);
-
-        // Python reads a few more of these, such as those with the number of a letter.
-        // They hardly ever turn up in an email, so we will leave them to the people
-        // who convert the file rather than try to work out what each could mean.
-        if (Str::isMatch('~(?<!\\\\)(?:\\\\\\\\)*+\\\\[^\\\\\'"nrt]~', $text)) {
-            throw new UnsupportedExpression;
-        }
-
-        return strtr($text, self::ESCAPES);
     }
 
     /**
@@ -303,20 +257,6 @@ readonly class JinjaExpression
     }
 
     /**
-     * Read the rest of a value between brackets.
-     *
-     * @throws UnsupportedExpression
-     */
-    private function group(): Operand
-    {
-        $value = $this->value();
-
-        $this->tokens->expect(')');
-
-        return $value;
-    }
-
-    /**
      * Read the rest of what Jinja tells about a loop.
      *
      * @throws UnsupportedExpression
@@ -325,31 +265,10 @@ readonly class JinjaExpression
     {
         $this->tokens->expect('.');
 
-        $value = match ($this->tokens->takeName()) {
-            'index' => $this->scope->progress('iteration'),
-            'index0' => $this->scope->progress('index'),
-            'revindex' => $this->remaining(),
-            'revindex0' => $this->scope->progress('remaining'),
-            'first' => $this->scope->progress('first', isBoolean: true),
-            'last' => $this->scope->progress('last', isBoolean: true),
-            'length' => $this->scope->progress('count'),
-            'cycle' => $this->cycle(),
-            default => null,
-        };
+        $name = $this->tokens->takeName();
+        $value = $name === 'cycle' ? $this->cycle() : $this->progress($name);
 
         return $value ?? throw new UnsupportedExpression;
-    }
-
-    /**
-     * Count the items of a loop from this one on.
-     */
-    private function remaining(): ?Operand
-    {
-        $remaining = $this->scope->progress('remaining');
-
-        return $remaining instanceof Reference
-            ? Formula::operation($remaining, '+', Formula::number('1'), Kind::Number)
-            : null;
     }
 
     /**
@@ -392,72 +311,6 @@ readonly class JinjaExpression
     }
 
     /**
-     * Follow a key from a value.
-     *
-     * @throws UnsupportedExpression
-     */
-    private static function follow(Reference $value, string $key): Reference
-    {
-        return Reference::accepts($key) ? $value->get($key) : throw new UnsupportedExpression;
-    }
-
-    /**
-     * Read values with commas between them, up to a sign.
-     *
-     * @return list<Operand>
-     *
-     * @throws UnsupportedExpression
-     */
-    private function values(string $end): array
-    {
-        $values = [];
-
-        while (! $this->tokens->skip($end)) {
-            if ($values !== []) {
-                $this->tokens->expect(',');
-            }
-
-            if (! $this->tokens->follow($end)) {
-                $values[] = $this->value();
-            }
-        }
-
-        return $values;
-    }
-
-    /**
-     * Read the arguments of a filter, by name or place.
-     *
-     * @return array<int|string, Operand>
-     *
-     * @throws UnsupportedExpression
-     */
-    private function arguments(): array
-    {
-        if (! $this->tokens->skip('(')) {
-            return [];
-        }
-
-        $arguments = [];
-
-        while (! $this->tokens->skip(')')) {
-            if ($arguments !== []) {
-                $this->tokens->expect(',');
-            }
-
-            $name = $this->tokens->next() ?? '';
-
-            if ($this->tokens->skip($name, '=')) {
-                $arguments[$name] = $this->value();
-            } else {
-                $arguments[] = $this->value();
-            }
-        }
-
-        return $arguments;
-    }
-
-    /**
      * Read a filter and apply it to a value.
      *
      * @throws UnsupportedExpression
@@ -486,20 +339,6 @@ readonly class JinjaExpression
             'divisibleby' => self::remainder($value, $this->path(), $same),
             default => throw new UnsupportedExpression,
         };
-    }
-
-    /**
-     * Compare what is left of a division with zero.
-     *
-     * @throws UnsupportedExpression
-     */
-    private static function remainder(Operand $value, Operand $divisor, string $operator): Operand
-    {
-        self::requireNumbers($value, $divisor);
-
-        $remainder = Formula::operation($value, '%', $divisor, Kind::Number);
-
-        return Formula::operation($remainder, $operator, Formula::number('0'), Kind::Boolean);
     }
 
     /**
@@ -544,17 +383,5 @@ readonly class JinjaExpression
         return $operator === '%'
             ? Formula::call('Value::remainder', Kind::Number, $value, $other)
             : Formula::operation($value, $operator, $other, Kind::Number);
-    }
-
-    /**
-     * Require values that can be numbers.
-     *
-     * @throws UnsupportedExpression
-     */
-    private static function requireNumbers(Operand ...$values): void
-    {
-        if (Arr::first($values, fn (Operand $value): bool => ! $value->kind->isNumeric()) !== null) {
-            throw new UnsupportedExpression;
-        }
     }
 }

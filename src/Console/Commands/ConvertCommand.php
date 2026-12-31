@@ -34,7 +34,7 @@ class ConvertCommand extends Command
     protected $signature = 'mjml:convert
         {path* : MJML files to convert, or folders of them}
         {--output= : Folder for the Blade emails, resources/views/mail by default}
-        {--syntax= : Template language the files are written in, such as handlebars or jinja}
+        {--syntax= : Template language the files are written in, such as handlebars, jinja or twig}
         {--force : Overwrite emails that already exist}';
 
     /**

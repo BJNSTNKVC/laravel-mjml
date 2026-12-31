@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation\Expressions;
 
+use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Filter;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Operand;
 use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Formula;
@@ -11,7 +12,7 @@ use Bjnstnkvc\Mjml\Exceptions\UnsupportedExpression;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
-class JinjaFilter
+class JinjaFilter extends Filter
 {
     /**
      * Pattern of format parts that PHP and Python read alike.
@@ -158,58 +159,5 @@ class JinjaFilter
     private static function sum(Operand $value, array $arguments): Operand
     {
         return Formula::method(self::items($value), 'sum', Kind::Number, ...array_values($arguments));
-    }
-
-    /**
-     * Create the formula of the items in a value.
-     */
-    private static function items(Operand $value): Operand
-    {
-        return Formula::call('Value::items', Kind::List, $value);
-    }
-
-    /**
-     * Create the formula of a function for numbers.
-     */
-    private static function number(string $function, Operand $value, Operand ...$arguments): ?Operand
-    {
-        return $value->kind->isNumeric() ? Formula::call($function, Kind::Number, $value, ...$arguments) : null;
-    }
-
-    /**
-     * Create a formula, unless its filter got any arguments.
-     *
-     * @param  array<int|string, Operand>  $arguments
-     * @param  callable(): (Operand|null)  $create
-     */
-    private static function plain(array $arguments, callable $create): ?Operand
-    {
-        return $arguments === [] ? $create() : null;
-    }
-
-    /**
-     * Give arguments the names that belong to their places.
-     *
-     * @param  array<int|string, Operand>  $arguments
-     * @param  list<string>  $names
-     * @return array<string, Operand>
-     *
-     * @throws UnsupportedExpression
-     */
-    private static function named(array $arguments, array $names): array
-    {
-        $named = [];
-
-        foreach ($arguments as $key => $argument) {
-            $name = is_int($key) ? $names[$key] ?? '' : $key;
-
-            if (! in_array($name, $names, true)) {
-                throw new UnsupportedExpression;
-            }
-
-            $named[$name] = $argument;
-        }
-
-        return $named;
     }
 }

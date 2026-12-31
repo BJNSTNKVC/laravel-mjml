@@ -611,9 +611,19 @@ For anything that is calculated, build a `Formula` from those references. It has
 texts with characters Blade would read. Its `Kind` tells whether a value can be printed or calculated with. Checks that
 PHP does differently, such as whether two values are the same, are methods of `Helpers\Value`.
 
-A language with operators and filters needs a parser. `Expressions\Tokens` splits an expression into its tokens, and
-`JinjaExpression` and `JinjaFilter` next to it turn those of Jinja into formulas. They throw an `UnsupportedExpression`
-for what has no counterpart, which `Syntaxes\Jinja` catches.
+A language with `{{ }}`, `{% %}` and `{# #}`, such as Jinja and Twig, extends `Contracts\TagSyntax`. It finds the
+expressions and translates the tags, and leaves these to the language:
+
+| Method         | Description                                                                             |
+|----------------|-----------------------------------------------------------------------------------------|
+| Constructor    | Names of its tags, and the signs that take away the spaces next to one.                 |
+| `expression()` | The reader of an expression, which extends `Contracts\Expression`.                      |
+| `loop()`       | The `Loop` that a `{% for %}` becomes. With `isShared`, what it assigns stays after it. |
+| `output()`     | The `Statement` that a `{{ }}` becomes.                                                 |
+
+`Expressions\Tokens` splits an expression into its tokens. `JinjaExpression` and `TwigExpression` next to it turn those
+into formulas, and `JinjaFilter` and `TwigFilter`, which extend `Contracts\Filter`, do so for filters. They throw an
+`UnsupportedExpression` for what has no counterpart, which `TagSyntax` catches.
 
 To add a language:
 
@@ -727,9 +737,9 @@ the tests of the validator compare with the package's own.
 Fixtures named `.parsed.mjml` are only read, not rendered. They get a `.json` file with the tags MJML finds in them,
 which the tests of the [converter](#reading-mjml-files) compare with the package's own.
 
-Fixtures named `.handlebars.mjml` or `.jinja.mjml` are filled in by Handlebars or Jinja first, with the data in the
-`.json` file next to them. Jinja runs in Python, which is part of the container. Add `--build` to the first command above
-if yours is older than that.
+Fixtures named `.handlebars.mjml`, `.jinja.mjml` or `.twig.mjml` are filled in by that language first, with the data in
+the `.json` file next to them. Jinja runs in Python and Twig in PHP, which are part of the container. Add `--build` to
+the first command above if yours is older than that. Twig itself comes with `composer install`.
 
 Files in a `partials` folder are only there for others to include, so they get no output of their own.
 

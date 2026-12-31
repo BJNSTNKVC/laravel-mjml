@@ -40,6 +40,10 @@ async function generate(fixture) {
         return write(fixture, 'html', await email(fillWithJinja(fixture), fixture));
     }
 
+    if (fixture.endsWith('.twig.mjml')) {
+        return write(fixture, 'html', await email(fillWithTwig(fixture), fixture));
+    }
+
     return write(fixture, 'html', await email(mjml, fixture));
 }
 
@@ -64,6 +68,16 @@ function fill(mjml, fixture) {
  */
 function fillWithJinja(fixture) {
     return execFileSync('python3', [resolve(import.meta.dirname, 'jinja.py'), fixture], { encoding: 'utf8' });
+}
+
+/**
+ * Fill in a fixture written with Twig.
+ *
+ * @param {string} fixture Path of the fixture, with its data next to it.
+ * @returns {string}
+ */
+function fillWithTwig(fixture) {
+    return execFileSync('php', [resolve(import.meta.dirname, 'twig.php'), fixture], { encoding: 'utf8' });
 }
 
 /**

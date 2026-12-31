@@ -73,6 +73,14 @@ readonly class Reference extends Operand
     }
 
     /**
+     * Refer to another value, to follow a path from it.
+     */
+    public static function to(Operand $value): self
+    {
+        return $value instanceof self ? $value : new self($value->php(), $value->optional(), $value->variables);
+    }
+
+    /**
      * Whether a key can be written in a view.
      */
     public static function accepts(string $key): bool
@@ -94,6 +102,14 @@ readonly class Reference extends Operand
     public function optional(): string
     {
         return $this->at($this->optional);
+    }
+
+    /**
+     * Copy the value without its kind.
+     */
+    public function untyped(): self
+    {
+        return new self($this->base, $this->optional, $this->variables, $this->keys, $this->name);
     }
 
     /**

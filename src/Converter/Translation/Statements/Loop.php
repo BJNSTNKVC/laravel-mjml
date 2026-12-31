@@ -11,6 +11,7 @@ use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Formula;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
@@ -29,6 +30,7 @@ readonly class Loop extends Block
      * @param  Condition|null  $condition  Condition that its items have to pass.
      * @param  bool  $mayTakeKeys  Whether it may go through the keys instead.
      * @param  bool  $takesKeys  Whether it goes through the keys instead.
+     * @param  list<string>|null  $names  Names that end with it, when its assignments don't.
      */
     private function __construct(
         private Operand $list,
@@ -40,6 +42,7 @@ readonly class Loop extends Block
         private ?Condition $condition = null,
         private bool $mayTakeKeys = false,
         private bool $takesKeys = false,
+        private ?array $names = null,
     ) {
         parent::__construct($scope);
     }
@@ -50,9 +53,16 @@ readonly class Loop extends Block
      * @param  string|null  $item  Name the file gives the current value.
      * @param  string|null  $key  Name the file gives its key.
      * @param  bool  $mayTakeKeys  Whether it may go through the keys instead.
+     * @param  bool  $isShared  Whether its assignments go on after it.
      */
-    public static function over(Operand $list, Scope $scope, ?string $item = null, ?string $key = null, bool $mayTakeKeys = false): self
-    {
+    public static function over(
+        Operand $list,
+        Scope $scope,
+        ?string $item = null,
+        ?string $key = null,
+        bool $mayTakeKeys = false,
+        bool $isShared = false,
+    ): self {
         $itemVariable = $scope->pick($item ?? self::singular($list));
         $keyVariable = $scope->loop($itemVariable, $itemVariable)->pick($key ?? 'key');
 
@@ -66,9 +76,17 @@ readonly class Loop extends Block
             $names[$key] = Reference::local($keyVariable);
         }
 
-        $inside = $scope->loop($itemVariable, $keyVariable)->with($names);
+        $inside = $scope->loop($itemVariable, $keyVariable, $isShared)->with($names);
 
-        return new self($list, $itemVariable, $keyVariable, $inside, $key !== null, mayTakeKeys: $mayTakeKeys);
+        return new self(
+            $list,
+            $itemVariable,
+            $keyVariable,
+            $inside,
+            $key !== null,
+            mayTakeKeys: $mayTakeKeys,
+            names: $isShared ? array_keys($names) : null,
+        );
     }
 
     /**
@@ -114,6 +132,30 @@ readonly class Loop extends Block
         $loop = $this->copy(hasElse: true);
 
         return [$loop, new Otherwise(directive: 'empty'), new End($loop->directive())];
+    }
+
+    /**
+     * Whether assignments in the loop go on after it.
+     */
+    public function isShared(): bool
+    {
+        return $this->names !== null;
+    }
+
+    /**
+     * Scope of what comes after the loop.
+     *
+     * @param  list<Scope>  $ends  Scopes at the end of its parts.
+     */
+    public function after(Scope $before, array $ends): Scope
+    {
+        if ($this->names === null) {
+            return $before;
+        }
+
+        $outcomes = Arr::map($ends, fn (Scope $end): Scope => $end->restore($this->names, $before));
+
+        return $before->join([...array_values($outcomes), $before]);
     }
 
     /**
@@ -170,6 +212,7 @@ readonly class Loop extends Block
             $condition ?? $this->condition,
             $this->mayTakeKeys,
             $takesKeys ?? $this->takesKeys,
+            $this->names,
         );
     }
 

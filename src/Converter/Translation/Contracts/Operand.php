@@ -34,6 +34,11 @@ abstract readonly class Operand
     abstract public function optional(): string;
 
     /**
+     * Copy the value without its kind.
+     */
+    abstract public function untyped(): self;
+
+    /**
      * Name of the value.
      */
     public function name(): ?string

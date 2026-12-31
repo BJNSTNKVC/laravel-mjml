@@ -7,6 +7,10 @@ namespace Bjnstnkvc\Mjml\Tests\Unit\Helpers;
 use ArrayIterator;
 use Bjnstnkvc\Mjml\Enums\Unit;
 use Bjnstnkvc\Mjml\Helpers\Value;
+use DateTime;
+use DateTimeImmutable;
+use DateTimeZone;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -81,6 +85,59 @@ class ValueTest extends TestCase
         $this->assertSame($rounded, Value::round($number, $decimals));
     }
 
+    #[Test]
+    #[DataProvider('counts')]
+    public function it_counts_a_value_that_has_no_items(mixed $value, int $count): void
+    {
+        $this->assertSame([], Value::items($value)->all());
+        $this->assertSame($count, Value::count($value));
+    }
+
+    #[Test]
+    #[DataProvider('inclusions')]
+    public function it_looks_for_a_value_as_php_does(mixed $value, mixed $item, bool $isIn): void
+    {
+        $this->assertSame($isIn, Value::includes($value, $item));
+    }
+
+    /**
+     * @param  array<array-key, mixed>|string  $part
+     */
+    #[Test]
+    #[DataProvider('slices')]
+    public function it_takes_a_part_of_a_value(mixed $value, int $start, ?int $length, array|string $part): void
+    {
+        $this->assertSame($part, Value::slice($value, $start, $length));
+    }
+
+    #[Test]
+    #[DataProvider('dates')]
+    public function it_reads_a_date(mixed $value, ?string $timezone, string $date): void
+    {
+        $this->assertSame($date, Value::date($value, $timezone)->format('Y-m-d H:i T'));
+    }
+
+    #[Test]
+    public function it_takes_nothing_for_the_date_of_now(): void
+    {
+        Carbon::setTestNow('2026-03-04 05:06');
+
+        $this->assertSame('2026-03-04 05:06', Value::date()->format('Y-m-d H:i'));
+        $this->assertSame('2026-03-04 05:06', Value::date(null)->format('Y-m-d H:i'));
+
+        Carbon::setTestNow();
+    }
+
+    #[Test]
+    public function it_leaves_a_date_as_it_is(): void
+    {
+        $date = new DateTime('2026-03-04 05:06', new DateTimeZone('UTC'));
+
+        Value::date($date, 'Europe/Amsterdam')->modify('+1 day');
+
+        $this->assertSame('2026-03-04 05:06 UTC', $date->format('Y-m-d H:i T'));
+    }
+
     /**
      * Values, with whether they are truthy and present.
      *
@@ -141,8 +198,6 @@ class ValueTest extends TestCase
             'text' => ['Zoë', ['Z', 'o', 'ë']],
             'html' => [new HtmlString('Hi'), ['H', 'i']],
             'empty text' => ['', []],
-            'nothing' => [null, []],
-            'number' => [12, []],
         ];
     }
 
@@ -195,6 +250,86 @@ class ValueTest extends TestCase
             'part of html' => [new HtmlString('John'), 'oh', true],
             'missing value in a text' => ['John', null, false],
             'item of nothing' => [null, 'a', false],
+        ];
+    }
+
+    /**
+     * Values without items, with their count.
+     *
+     * @return array<string, array{mixed, int}>
+     */
+    public static function counts(): array
+    {
+        return [
+            'number' => [12, 2],
+            'true' => [true, 1],
+            'nothing' => [null, 0],
+            'object' => [(object) ['a' => 1], 0],
+        ];
+    }
+
+    /**
+     * Values, with what PHP looks for and the result.
+     *
+     * @return array<string, array{mixed, mixed, bool}>
+     */
+    public static function inclusions(): array
+    {
+        $item = (object) ['name' => 'John'];
+
+        return [
+            'item' => [['open', 'paid'], 'paid', true],
+            'number as a text' => [[1, 2], '2', true],
+            'key' => [['status' => 'paid'], 'status', false],
+            'value with a key' => [['status' => 'paid'], 'paid', true],
+            'item of a collection' => [new Collection(['paid']), 'paid', true],
+            'object' => [[$item], $item, true],
+            'other object that is the same' => [[$item], clone $item, false],
+            'part of a text' => ['john@example.com', '@', true],
+            'number in a text' => ['Order 42', 42, true],
+            'part of html' => [new HtmlString('John'), 'oh', true],
+            'html in a text' => ['John', new HtmlString('oh'), true],
+            'other text' => ['John', 'j', false],
+            'missing value in a text' => ['John', null, false],
+            'item of nothing' => [null, 'a', false],
+        ];
+    }
+
+    /**
+     * Values, with the start and length of a part.
+     *
+     * @return array<string, array{mixed, int, int|null, array<array-key, mixed>|string}>
+     */
+    public static function slices(): array
+    {
+        return [
+            'list' => [['a', 'b', 'c'], 1, 1, ['b']],
+            'rest of a list' => [['a', 'b', 'c'], 1, null, ['b', 'c']],
+            'list with keys' => [['a' => 1, 'b' => 2], 1, null, ['b' => 2]],
+            'collection' => [new Collection(['a', 'b']), -1, null, ['b']],
+            'text' => ['Zoë Doe', 1, 2, 'oë'],
+            'end of a text' => ['Zoë', -1, null, 'ë'],
+            'number' => [2026, 2, null, '26'],
+            'html' => [new HtmlString('John'), 0, 2, 'Jo'],
+            'nothing' => [null, 0, 2, ''],
+        ];
+    }
+
+    /**
+     * Values, with their time zone and date.
+     *
+     * @return array<string, array{mixed, string|null, string}>
+     */
+    public static function dates(): array
+    {
+        return [
+            'text' => ['2026-03-04 05:06', null, '2026-03-04 05:06 UTC'],
+            'text in another time zone' => ['2026-03-04 05:06', 'Europe/Amsterdam', '2026-03-04 06:06 CET'],
+            'timestamp' => [1700000000, null, '2023-11-14 22:13 UTC'],
+            'timestamp as a text' => ['1700000000', null, '2023-11-14 22:13 UTC'],
+            'timestamp with decimals' => [1700000000.5, null, '2023-11-14 22:13 UTC'],
+            'date' => [new DateTimeImmutable('2026-03-04 05:06 UTC'), 'Europe/Amsterdam', '2026-03-04 06:06 CET'],
+            'object that is a text' => [Str::of('2026-03-04'), null, '2026-03-04 00:00 UTC'],
         ];
     }
 

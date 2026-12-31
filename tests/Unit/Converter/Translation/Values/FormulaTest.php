@@ -64,6 +64,27 @@ class FormulaTest extends TestCase
         $this->assertSame('($a > $a) === $a', Formula::operation(Formula::operation($a, '>', $a, Kind::Boolean), '===', $a, Kind::Boolean)->php());
     }
 
+    #[Test]
+    public function it_takes_the_items_of_a_collection(): void
+    {
+        $items = Formula::call('Value::items', Kind::List, Reference::variable('a'));
+        $list = Formula::contents($items);
+
+        $this->assertSame($items, $list->collection);
+        $this->assertSame('Value::items($a)->all()', $list->php());
+        $this->assertNotInstanceOf(Operand::class, $items->collection);
+    }
+
+    #[Test]
+    public function it_copies_a_value_that_can_be_of_any_kind(): void
+    {
+        $isSame = Formula::operation(Reference::variable('a'), '==', Formula::number('1'), Kind::Boolean);
+
+        $this->assertSame(Kind::Unknown, $isSame->untyped()->kind);
+        $this->assertSame('$a == 1', $isSame->untyped()->php());
+        $this->assertSame('($a == 1) . $a', Formula::operation($isSame->untyped(), '.', Reference::variable('a'), Kind::Text)->php());
+    }
+
     /**
      * Formulas, with their PHP, their condition and their variables.
      *
@@ -93,6 +114,36 @@ class FormulaTest extends TestCase
                 '[$a, $b][$loop->index % 2]',
                 '[$a ?? null, $b ?? null][$loop->index % 2]',
                 'Value::isTruthy([$a ?? null, $b ?? null][$loop->index % 2])',
+                ['a', 'b'],
+            ],
+            'values that take turns by a variable' => [
+                Formula::cycle($a, [$b]),
+                '[$b][$a % 1]',
+                '[$b ?? null][($a ?? null) % 1]',
+                'Value::isTruthy([$b ?? null][($a ?? null) % 1])',
+                ['a', 'b'],
+            ],
+            'list with keys' => [
+                Formula::map([[Formula::text('key'), $a], [$b, $a]]),
+                "['key' => \$a, \$b => \$a]",
+                "['key' => \$a ?? null, \$b ?? null => \$a ?? null]",
+                "Value::isTruthy(['key' => \$a ?? null, \$b ?? null => \$a ?? null])",
+                ['a', 'b'],
+            ],
+            'arrow function' => [
+                Formula::arrow(['c', 'd'], $a),
+                'fn ($c, $d) => $a ?? null',
+                'fn ($c, $d) => $a ?? null',
+                'Value::isTruthy(fn ($c, $d) => $a ?? null)',
+                ['a'],
+            ],
+            'value as php sees it' => [Formula::truth($a), '$a ?? null', '$a ?? null', '$a ?? null', ['a']],
+            'boolean as php sees it' => [Formula::truth($isLast), '$loop->last', '$loop->last', '$loop->last', []],
+            'choice by a value as php sees it' => [
+                Formula::choice(Formula::truth($a), $b, Formula::nothing()),
+                '($a ?? null) ? $b : null',
+                '($a ?? null) ? ($b ?? null) : null',
+                '(($a ?? null) ? Value::isTruthy($b ?? null) : Value::isTruthy(null))',
                 ['a', 'b'],
             ],
             'any' => [
