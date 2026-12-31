@@ -48,7 +48,7 @@ class TwigFilter extends Filter
             'date_modify' => self::modify($value, self::named($arguments, ['modifier'])),
             'number_format' => self::numberFormat($value, self::named($arguments, ['decimal', 'decimalPoint', 'thousandSep'])),
             'abs' => self::plain($arguments, fn (): ?Operand => self::number('abs', $value)),
-            'round' => self::round($value, self::named($arguments, ['precision', 'method'])),
+            'round' => self::rounded($value, self::named($arguments, ['precision', 'method'])),
             'length' => self::plain($arguments, fn (): Operand => Formula::call('Value::count', Kind::Number, $value)),
             'slice' => self::slice($value, self::named($arguments, ['start', 'length'])),
             'first', 'last' => self::plain($arguments, fn (): Operand => Formula::method(self::items($value), $name, Kind::Unknown)),
@@ -214,25 +214,6 @@ class TwigFilter extends Filter
         $given = $names->map(fn (string $name): Operand => $arguments[$name] ?? $all[$name])->values()->all();
 
         return $value->kind->isNumeric() ? self::text('number_format', $value, ...$given) : null;
-    }
-
-    /**
-     * Round a number, up or down when asked to.
-     *
-     * @param  array<string, Operand>  $arguments
-     */
-    private static function round(Operand $value, array $arguments): ?Operand
-    {
-        $method = $arguments['method'] ?? Formula::text('common');
-        $precision = $arguments['precision'] ?? Formula::number('0');
-        $isWhole = $precision->php() === '0';
-
-        return match ($method instanceof Formula ? $method->text : null) {
-            'common' => $isWhole ? self::number('round', $value) : self::number('round', $value, $precision),
-            'ceil' => $isWhole ? self::number('ceil', $value) : null,
-            'floor' => $isWhole ? self::number('floor', $value) : null,
-            default => null,
-        };
     }
 
     /**

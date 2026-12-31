@@ -22,6 +22,14 @@ class CheckTest extends TestCase
         $this->assertSame($boolean, $check->php(Reference::loop('last', isBoolean: true)));
     }
 
+    #[Test]
+    #[DataProvider('opposites')]
+    public function it_has_an_opposite(Check $check, Check $opposite): void
+    {
+        $this->assertSame($opposite, $check->opposite());
+        $this->assertSame($check, $opposite->opposite());
+    }
+
     /**
      * Checks, with their PHP for a variable and for a boolean.
      *
@@ -34,6 +42,22 @@ class CheckTest extends TestCase
             'falsy' => [Check::Falsy, 'Value::isFalsy($vip ?? null)', '! $loop->last'],
             'present' => [Check::Present, 'Value::isPresent($vip ?? null)', '$loop->last'],
             'missing' => [Check::Missing, 'Value::isMissing($vip ?? null)', '! $loop->last'],
+            'something' => [Check::Something, 'Value::isSomething($vip ?? null)', '$loop->last'],
+            'nothing' => [Check::Nothing, 'Value::isNothing($vip ?? null)', '! $loop->last'],
+        ];
+    }
+
+    /**
+     * Checks, with the one that passes when they do not.
+     *
+     * @return array<string, array{Check, Check}>
+     */
+    public static function opposites(): array
+    {
+        return [
+            'truthy' => [Check::Truthy, Check::Falsy],
+            'present' => [Check::Present, Check::Missing],
+            'something' => [Check::Something, Check::Nothing],
         ];
     }
 }

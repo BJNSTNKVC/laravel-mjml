@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Converter\Translation\Syntaxes;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\TagSyntax;
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Reach;
 use Bjnstnkvc\Mjml\Converter\Translation\Expressions\Tokens;
 use Bjnstnkvc\Mjml\Converter\Translation\Expressions\TwigExpression;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Loop;
@@ -23,8 +24,8 @@ readonly class Twig extends TagSyntax
     public function __construct()
     {
         parent::__construct(
-            verbatim: 'verbatim',
-            branch: 'elseif',
+            verbatim: ['verbatim'],
+            branches: ['elseif'],
             spaces: ['-' => '[\s\0]', '~' => '[ \t\0\x0B]'],
             blocks: ['apply', 'autoescape', 'block', 'cache', 'embed', 'guard', 'macro', 'sandbox', 'trans', 'with'],
         );
@@ -68,7 +69,7 @@ readonly class Twig extends TagSyntax
 
         $items = $list instanceof Formula ? $list->collection ?? $list : $list;
 
-        return Loop::over($items, $scope, $item, $key, isShared: true);
+        return Loop::over($items, $scope, $item, $key, reach: Reach::Email);
     }
 
     /**

@@ -53,8 +53,8 @@ class Branches
 
         return match (true) {
             $this->statements === [] => $this->before->unknown(),
-            $this->isConditional(), $this->loop()?->isShared() => $this->before,
-            default => $this->before->nested(),
+            $this->isConditional() => $this->before,
+            default => $this->loop()?->otherwise($this->before) ?? $this->before->nested(),
         };
     }
 
@@ -68,6 +68,16 @@ class Branches
         return $this->isConditional()
             ? $this->before->join($this->outcomes())
             : $this->loop()?->after($this->before, $this->ends) ?? $this->before;
+    }
+
+    /**
+     * Names assigned in a loop that end with it.
+     *
+     * @return list<string>
+     */
+    public function own(): array
+    {
+        return $this->loop()?->own($this->before, $this->ends) ?? [];
     }
 
     /**

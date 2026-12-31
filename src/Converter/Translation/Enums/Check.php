@@ -12,6 +12,8 @@ enum Check: string
     case Falsy = 'isFalsy';
     case Present = 'isPresent';
     case Missing = 'isMissing';
+    case Something = 'isSomething';
+    case Nothing = 'isNothing';
 
     /**
      * Write the check of a value in PHP.
@@ -23,8 +25,23 @@ enum Check: string
         }
 
         return match ($this) {
-            self::Truthy, self::Present => $value->optional(),
-            self::Falsy, self::Missing => "! {$value->part(isOptional: true)}",
+            self::Truthy, self::Present, self::Something => $value->optional(),
+            self::Falsy, self::Missing, self::Nothing => "! {$value->part(isOptional: true)}",
+        };
+    }
+
+    /**
+     * Check that passes when this one does not.
+     */
+    public function opposite(): self
+    {
+        return match ($this) {
+            self::Truthy => self::Falsy,
+            self::Falsy => self::Truthy,
+            self::Present => self::Missing,
+            self::Missing => self::Present,
+            self::Something => self::Nothing,
+            self::Nothing => self::Something,
         };
     }
 }

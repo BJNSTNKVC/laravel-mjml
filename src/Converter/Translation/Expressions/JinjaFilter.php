@@ -117,7 +117,7 @@ class JinjaFilter extends Filter
 
         [$search, $replacement] = $arguments;
 
-        // Python puts the replacement around every letter when there is nothing to look
+        // Jinja puts the replacement around every letter when there is nothing to look
         // for, while PHP leaves the text alone. Nobody writes that on purpose, so it
         // is better to point it out than to quietly give another result for it.
         $isEmpty = $search instanceof Formula && $search->text === '';

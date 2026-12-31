@@ -63,11 +63,11 @@ abstract readonly class Operand
     }
 
     /**
-     * Write the condition that the value is truthy.
+     * Write the condition that the value passes a check.
      */
-    public function condition(): string
+    public function condition(Check $check = Check::Truthy): string
     {
-        return Check::Truthy->php($this);
+        return $check->php($this);
     }
 
     /**

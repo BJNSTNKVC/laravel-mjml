@@ -5,6 +5,7 @@ import handlebars from 'handlebars';
 import mjml2html from 'mjml';
 import { components } from 'mjml-core';
 import parse from 'mjml-parser-xml';
+import nunjucks from 'nunjucks';
 
 /**
  * Pattern of the paths of all fixtures.
@@ -40,6 +41,10 @@ async function generate(fixture) {
         return write(fixture, 'html', await email(fillWithJinja(fixture), fixture));
     }
 
+    if (fixture.endsWith('.nunjucks.mjml')) {
+        return write(fixture, 'html', await email(fillWithNunjucks(mjml, fixture), fixture));
+    }
+
     if (fixture.endsWith('.twig.mjml')) {
         return write(fixture, 'html', await email(fillWithTwig(fixture), fixture));
     }
@@ -68,6 +73,19 @@ function fill(mjml, fixture) {
  */
 function fillWithJinja(fixture) {
     return execFileSync('python3', [resolve(import.meta.dirname, 'jinja.py'), fixture], { encoding: 'utf8' });
+}
+
+/**
+ * Fill in a fixture written with Nunjucks.
+ *
+ * @param {string} mjml Contents of the fixture.
+ * @param {string} fixture Path of the fixture, with its data next to it.
+ * @returns {string}
+ */
+function fillWithNunjucks(mjml, fixture) {
+    const data = readFileSync(fixture.replace(/mjml$/, 'json'), 'utf8');
+
+    return new nunjucks.Environment().renderString(mjml, JSON.parse(data));
 }
 
 /**

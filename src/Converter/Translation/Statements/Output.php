@@ -28,7 +28,10 @@ readonly class Output extends Statement
      */
     public function toBlade(): string
     {
-        return $this->isHtml && ! $this->isBoolean() ? "{!! {$this->php()} !!}" : "{{ {$this->php()} }}";
+        // Blade joins HTML in an attribute of a component with what is next to it, but
+        // doesn't put brackets around it. A choice or sum would take the texts on
+        // both sides along without them, or not even be valid PHP any longer.
+        return $this->isHtml && ! $this->isBoolean() ? "{!! {$this->part()} !!}" : "{{ {$this->php()} }}";
     }
 
     /**
@@ -55,9 +58,7 @@ readonly class Output extends Statement
      */
     public function php(): string
     {
-        $php = $this->value->php();
-
-        return $this->isBoolean() ? "{$php} ? 'true' : 'false'" : $php;
+        return $this->isBoolean() ? "{$this->value->part()} ? 'true' : 'false'" : $this->value->php();
     }
 
     /**

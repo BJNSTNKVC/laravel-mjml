@@ -58,6 +58,16 @@ abstract readonly class Expression
     }
 
     /**
+     * Read a value that an assignment gives a name.
+     *
+     * @throws UnsupportedExpression
+     */
+    public function assigned(): Operand
+    {
+        return $this->value();
+    }
+
+    /**
      * Read the text that a token between quotes stands for.
      *
      * @throws UnsupportedExpression
@@ -99,19 +109,34 @@ abstract readonly class Expression
      */
     protected function values(string $end): array
     {
-        $values = [];
+        return $this->sequence($end, fn (): Operand => $this->value());
+    }
+
+    /**
+     * Read anything with commas between, up to a sign.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $read  Reads one of them.
+     * @return list<T>
+     *
+     * @throws UnsupportedExpression
+     */
+    protected function sequence(string $end, callable $read): array
+    {
+        $items = [];
 
         while (! $this->tokens->skip($end)) {
-            if ($values !== []) {
+            if ($items !== []) {
                 $this->tokens->expect(',');
             }
 
             if (! $this->tokens->follow($end)) {
-                $values[] = $this->value();
+                $items[] = $read();
             }
         }
 
-        return $values;
+        return $items;
     }
 
     /**

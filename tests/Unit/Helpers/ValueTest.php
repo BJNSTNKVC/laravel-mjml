@@ -23,12 +23,14 @@ class ValueTest extends TestCase
 {
     #[Test]
     #[DataProvider('values')]
-    public function it_tells_whether_a_value_counts_as_true(mixed $value, bool $isTruthy, bool $isPresent): void
+    public function it_tells_whether_a_value_counts_as_true(mixed $value, bool $isTruthy, bool $isPresent, bool $isSomething): void
     {
         $this->assertSame($isTruthy, Value::isTruthy($value));
         $this->assertSame(! $isTruthy, Value::isFalsy($value));
         $this->assertSame($isPresent, Value::isPresent($value));
         $this->assertSame(! $isPresent, Value::isMissing($value));
+        $this->assertSame($isSomething, Value::isSomething($value));
+        $this->assertSame(! $isSomething, Value::isNothing($value));
     }
 
     #[Test]
@@ -58,6 +60,34 @@ class ValueTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('comparisons')]
+    public function it_compares_values_as_javascript_does(mixed $value, mixed $other, bool $areAlike, bool $areIdentical): void
+    {
+        $this->assertSame($areAlike, Value::alike($value, $other));
+        $this->assertSame($areAlike, Value::alike($other, $value));
+        $this->assertSame($areIdentical, Value::identical($value, $other));
+        $this->assertSame($areIdentical, Value::identical($other, $value));
+    }
+
+    #[Test]
+    #[DataProvider('sums')]
+    public function it_adds_up_or_joins_values(mixed $value, mixed $other, float|int|string $sum): void
+    {
+        $this->assertSame($sum, Value::add($value, $other));
+    }
+
+    /**
+     * @param  list<int|null>  $arguments
+     * @param  list<int>  $numbers
+     */
+    #[Test]
+    #[DataProvider('ranges')]
+    public function it_lists_the_numbers_up_to_an_end(array $arguments, array $numbers): void
+    {
+        $this->assertSame($numbers, Value::range(...$arguments));
+    }
+
+    #[Test]
     #[DataProvider('contents')]
     public function it_looks_for_a_value_in_another(mixed $value, mixed $item, bool $isIn): void
     {
@@ -76,6 +106,13 @@ class ValueTest extends TestCase
     public function it_starts_each_word_with_a_capital(Stringable|int|string|null $value, string $title): void
     {
         $this->assertSame($title, Value::title($value));
+    }
+
+    #[Test]
+    public function it_only_starts_a_word_after_some_signs(): void
+    {
+        $this->assertSame('Anne-marie (doe)', Value::title('anne-marie (doe)', ''));
+        $this->assertSame('Anne-Marie (doe)', Value::title('anne-marie (doe)', '-'));
     }
 
     #[Test]
@@ -139,30 +176,30 @@ class ValueTest extends TestCase
     }
 
     /**
-     * Values, with whether they are truthy and present.
+     * Values, with whether they are truthy, present and something.
      *
-     * @return array<string, array{mixed, bool, bool}>
+     * @return array<string, array{mixed, bool, bool, bool}>
      */
     public static function values(): array
     {
         return [
-            'nothing' => [null, false, false],
-            'true' => [true, true, true],
-            'false' => [false, false, false],
-            'text' => ['John', true, true],
-            'zero as text' => ['0', true, true],
-            'empty text' => ['', false, false],
-            'number' => [1, true, true],
-            'zero' => [0, false, true],
-            'zero with decimals' => [0.0, false, true],
-            'not a number' => [NAN, false, false],
-            'list' => [['John'], true, true],
-            'empty list' => [[], false, false],
-            'collection' => [new Collection(['John']), true, true],
-            'empty collection' => [new Collection, false, false],
-            'object' => [(object) [], true, true],
-            'html' => [new HtmlString('John'), true, true],
-            'empty html' => [new HtmlString(''), false, false],
+            'nothing' => [null, false, false, false],
+            'true' => [true, true, true, true],
+            'false' => [false, false, false, false],
+            'text' => ['John', true, true, true],
+            'zero as text' => ['0', true, true, true],
+            'empty text' => ['', false, false, false],
+            'number' => [1, true, true, true],
+            'zero' => [0, false, true, false],
+            'zero with decimals' => [0.0, false, true, false],
+            'not a number' => [NAN, false, false, false],
+            'list' => [['John'], true, true, true],
+            'empty list' => [[], false, false, true],
+            'collection' => [new Collection(['John']), true, true, true],
+            'empty collection' => [new Collection, false, false, true],
+            'object' => [(object) [], true, true, true],
+            'html' => [new HtmlString('John'), true, true, true],
+            'empty html' => [new HtmlString(''), false, false, false],
         ];
     }
 
@@ -225,6 +262,68 @@ class ValueTest extends TestCase
             'lists' => [['a', 'b'], ['a', 'b'], true],
             'collection and a list' => [new Collection(['a']), ['a'], true],
             'other lists' => [['a', 'b'], ['b', 'a'], false],
+        ];
+    }
+
+    /**
+     * Values, with whether they are alike and identical.
+     *
+     * @return array<string, array{mixed, mixed, bool, bool}>
+     */
+    public static function comparisons(): array
+    {
+        return [
+            'texts' => ['paid', 'paid', true, true],
+            'other texts' => ['1.0', '1', false, false],
+            'number and a text' => [1, '1', true, false],
+            'number and a text with spaces' => [1.5, ' 1.5 ', true, false],
+            'number and a word' => [0, 'paid', false, false],
+            'zero and an empty text' => [0, '', true, false],
+            'numbers' => [1, 1.0, true, true],
+            'true and one' => [true, 1, true, false],
+            'booleans' => [true, true, true, true],
+            'nothing' => [null, null, true, true],
+            'nothing and zero' => [null, 0, false, false],
+            'nothing and an empty text' => [null, '', false, false],
+            'html and a text' => [new HtmlString('paid'), 'paid', true, true],
+        ];
+    }
+
+    /**
+     * Values, with what they add up to.
+     *
+     * @return array<string, array{mixed, mixed, float|int|string}>
+     */
+    public static function sums(): array
+    {
+        return [
+            'numbers' => [1, 2.5, 3.5],
+            'numbers as a text' => ['1', 2, 3],
+            'number and nothing' => [1, null, 1],
+            'nothing' => [null, null, 0],
+            'texts' => ['a', 'b', 'ab'],
+            'text and a number' => ['a', 1, 'a1'],
+            'text and nothing' => ['a', null, 'a'],
+            'text and html' => ['a', new HtmlString('b'), 'ab'],
+            'text and a list' => ['a', ['b'], 'a'],
+        ];
+    }
+
+    /**
+     * Arguments of a range, with its numbers.
+     *
+     * @return array<string, array{list<int|null>, list<int>}>
+     */
+    public static function ranges(): array
+    {
+        return [
+            'end' => [[3], [0, 1, 2]],
+            'start and end' => [[1, 4], [1, 2, 3]],
+            'step' => [[1, 6, 2], [1, 3, 5]],
+            'step back' => [[3, 0, -1], [3, 2, 1]],
+            'step of zero' => [[0, 2, 0], [0, 1]],
+            'end before the start' => [[4, 1], []],
+            'nothing' => [[null], []],
         ];
     }
 

@@ -24,8 +24,8 @@ readonly class Jinja extends TagSyntax
     public function __construct()
     {
         parent::__construct(
-            verbatim: 'raw',
-            branch: 'elif',
+            verbatim: ['raw'],
+            branches: ['elif'],
             spaces: ['-' => '(?:\s|\xC2\xA0)', '+' => ''],
             blocks: ['autoescape', 'block', 'call', 'filter', 'macro', 'trans', 'with'],
         );

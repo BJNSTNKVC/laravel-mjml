@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Converted emails whose placeholders become Blade variables, with a list of those to pass and of what isn't supported.
 - Converted emails that keep the loops, conditions and comments of files written with Handlebars, as Blade.
 - Converted emails that keep the loops, conditions, variables, filters and comments of files written with Jinja, as Blade.
+- Converted emails that keep the loops, conditions, variables, filters and comments of files written with Nunjucks, as Blade.
 - Converted emails that keep the loops, conditions, variables, filters and comments of files written with Twig, as Blade.
 - A list of what a conversion couldn't carry over, such as unknown components and attributes, with the line of each.
 - A command that lists ready-made emails and copies one into the app, with its images, under a name of your choice.

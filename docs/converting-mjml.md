@@ -136,6 +136,7 @@ php artisan mjml:convert emails --syntax=jinja
 |---------------------------|-----------------------|
 | [Handlebars](#handlebars) | `--syntax=handlebars` |
 | [Jinja](#jinja)           | `--syntax=jinja`      |
+| [Nunjucks](#nunjucks)     | `--syntax=nunjucks`   |
 | [Twig](#twig)             | `--syntax=twig`       |
 
 Pass the right one. Languages that look alike differ in the details, so another one can give an email that looks fine
@@ -303,6 +304,118 @@ Check these after a conversion, as PHP and Python work differently here:
 - PHP prints numbers without needless decimals: `10.0` becomes `10`, and `0.30000000000000004` becomes `0.3`. Use
   `|format` for prices.
 
+## Nunjucks
+
+With `--syntax=nunjucks`, a file written with [Nunjucks](https://mozilla.github.io/nunjucks) becomes:
+
+```html
+{# Sent after an order #}
+<mj-raw>{% for product in order.products %}</mj-raw>
+<mj-section css-class="{{ 'odd' if loop.index is odd else 'even' }}">
+  <mj-column>
+    <mj-text>{{ product.name|upper }}, for ${{ product.price.toFixed(2) }}</mj-text>
+  </mj-column>
+</mj-section>
+<mj-raw>{% endfor %}</mj-raw>
+```
+
+```blade
+@use('Illuminate\Support\Str')
+{{-- Sent after an order --}}
+@foreach(data_get($order ?? null, 'products') ?? [] as $product)
+    <mj-section css-class="{{ $loop->iteration % 2 !== 0 ? 'odd' : 'even' }}">
+        <mj-column>
+            <mj-text>{{ Str::of(data_get($product, 'name'))->upper() }}, for ${{ number_format(data_get($product, 'price'), 2, '.', '') }}</mj-text>
+        </mj-column>
+    </mj-section>
+@endforeach
+```
+
+This email needs `$order`.
+
+| Nunjucks                                                          | Blade                                             |
+|-------------------------------------------------------------------|---------------------------------------------------|
+| `{{ name }}`, `{{ order.number }}`, `{{ names[id] }}`             | `{{ $name }}`, `data_get()`                       |
+| `{{ note\|safe }}`                                                | `{!! $note !!}`                                   |
+| `{% if %}`, `{% elif %}` or `{% elseif %}`, `{% else %}`          | `@if`, `@elseif`, `@else`                         |
+| `{{ 'a' if vip else 'b' }}`, `{{ name or 'friend' }}`             | `? :`                                             |
+| `and`, `or`, `not`                                                | `&&`, `\|\|`, `!`                                 |
+| `==`, `!=`, `===`, `!==`                                          | `Value::alike()`, `Value::identical()`            |
+| `in`, `not in`                                                    | `Value::contains()`                               |
+| `<`, `>`, `<=`, `>=`, `-`, `*`, `/`, `%`, `~`                     | The same in PHP, with `.` for `~`                 |
+| `+`, `//`, `**`                                                   | `+`, `.` or `Value::add()`, `floor()` and `pow()` |
+| `is defined`, `is none`, `is odd`, `is even`, `is divisibleby(3)` | `!== null`, `% 2 !== 0` and so on                 |
+| `is eq()`, `is ne()`, `is gt()`, `is ge()`, `is lt()`, `is le()`  | `Value::identical()`, `>` and so on               |
+| `is string`, `is truthy`, `is falsy`                              | `is_string()`, `Value::isSomething()`             |
+| `{% for product in products %}`, with or without `{% else %}`     | `@forelse` with `@empty`, or `@foreach`           |
+| `{% for key, value in order %}`                                   | `@foreach($order ?? [] as $key => $value)`        |
+| `{% for number in range(1, 5) %}`                                 | `@foreach(Value::range(1, 5) as $number)`         |
+| `{% asyncEach %}`, `{% asyncAll %}`, `{% ifAsync %}`              | The same as `{% for %}` and `{% if %}`            |
+| `{% set total = price * 2 %}`                                     | `@php($total = $price * 2)`                       |
+| `loop.index`, `loop.index0`, `loop.first`, `loop.last`            | `$loop->iteration`, `$loop->index` and so on      |
+| `loop.length`, `loop.revindex`, `loop.revindex0`                  | `$loop->count`, `$loop->remaining` and so on      |
+| `{# note #}`                                                      | `{{-- note --}}`                                  |
+| `{{ '{{' }}`, `{% raw %}`, `{% verbatim %}`                       | `@{{`, which prints `{{`                          |
+| `{%- if vip -%}`                                                  | `@if`, without the spaces next to it              |
+
+These filters work too:
+
+| Filter                                                                                  | Blade                                        |
+|-----------------------------------------------------------------------------------------|----------------------------------------------|
+| `default`, `d`                                                                          | `??`, or `? :` with `true` as second option  |
+| `upper`, `lower`, `capitalize`, `trim`, `replace`, `truncate`, `striptags`, `urlencode` | `Str::of()`                                  |
+| `title`                                                                                 | `Value::title()`                             |
+| `length`                                                                                | `Value::count()`                             |
+| `first`, `last`, `join`, `sum`, `reverse`, `dictsort`                                   | `Value::items()`                             |
+| `batch`, `groupby`, `selectattr`, `rejectattr`                                          | `array_chunk()` and `Value::items()`         |
+| `abs`, `int`, `float`, `round`                                                          | `abs()`, `intval()`, `floatval()`, `round()` |
+| `nl2br`                                                                                 | `nl2br()`                                    |
+| `e`, `escape`, `forceescape`                                                            | Nothing, as `{{ }}` escapes by itself        |
+
+So do these methods and properties of JavaScript:
+
+| Method or property                                        | Blade                                  |
+|-----------------------------------------------------------|----------------------------------------|
+| `price.toFixed(2)`                                        | `number_format()`                      |
+| `name.toUpperCase()`, `name.toLowerCase()`, `name.trim()` | `Str::of()`                            |
+| `name.startsWith('a')`, `name.endsWith('a')`              | `Str::startsWith()`, `Str::endsWith()` |
+| `names.includes('a')`                                     | `Value::contains()`                    |
+| `names.join(', ')`, `name.split(' ')`                     | `Value::items()`, `explode()`          |
+| `names.slice(0, 3)`, `names.length`                       | `Value::slice()`, `Value::length()`    |
+
+Everything else [stays as text](#template-languages):
+
+- Other filters, such as `{{ names|sort }}`, tests, such as `is mapping`, and functions and methods, such as
+  `{{ url('home') }}` and `{{ date.getFullYear() }}`. Work these values out in the [Mailable](sending-emails.md), or
+  write them in Blade.
+- Filters with named options, such as `truncate(length=20)`, and regular expressions, such as `r/a/g`.
+- `{% set %}` with several names, with `{% endset %}`, with HTML from `|safe` or in an attribute of a component. Pass the
+  variable to the view instead, as `Needs` lists it wherever it is used.
+- `{% include %}`, `{% extends %}`, `{% import %}` and `{% block %}`. Use [`@include`](writing-emails.md#partials) or
+  [`<mj-include>`](#shared-files) instead.
+- `{% macro %}`, `{% call %}`, `{% filter %}`, `{% switch %}`, `cycler()` and `joiner()`.
+- `not a == b`, which Nunjucks reads as `(not a) == b`. Write `a != b` or `not (a == b)` in the file.
+- Printing a list, and comparing more than two values, as in `{% if 1 < count < 5 %}`.
+
+Check these after a conversion, as PHP and JavaScript work differently here:
+
+- `{{ name }}` is escaped, as Nunjucks does by default. With `autoescape` off, add `|safe` to what holds HTML.
+- An empty list counts as true, as in JavaScript. A file that checks `{% if products %}` instead of
+  `{% if products.length %}` does the same in Blade.
+- A `{% set %}` inside a loop changes a variable that the file set before the loop. Any other ends with the loop, and the
+  view gives it a name of its own, such as `$total2`, when the email uses the same name outside of the loop.
+- The names of a loop, as in `{% for product in products %}`, are empty in its `{% else %}`. In Blade, they are the
+  variables with that name from outside of the loop.
+- With two names, as in `{% for a, b in points %}`, a loop goes through keys and values. Nunjucks takes both names out of
+  each item when `points` is a list, so write `$point[0]` and `$point[1]` for these.
+- `groupby` keeps the order of the list. JavaScript puts groups with a whole number as their key first, from low to high.
+- `{{ vip }}` prints `1` or nothing when the app passes true or false, and not `true` or `false`.
+- `+` adds up two variables that both hold a number, even when these are texts. Use `~` to join them.
+- `%` only counts whole numbers, and `round` and `toFixed()` round halves away from zero.
+- `Needs` also lists a variable that only some parts of an `{% if %}` set, or only a loop, as the app may pass the value
+  for the others.
+- A value that is `null` counts as not defined, so `|default` replaces it as well.
+
 ## Twig
 
 With `--syntax=twig`, a file written with [Twig](https://twig.symfony.com) becomes:
@@ -397,11 +510,11 @@ Check these after a conversion, as Twig and Blade work differently here:
 
 ## Options
 
-| Option     | Description                                                       |
-|------------|-------------------------------------------------------------------|
-| `--output` | Folder to write the emails to, instead of `resources/views/mail`. |
-| `--force`  | Overwrite emails that already exist.                              |
-| `--syntax` | Template language of the files: `handlebars`, `jinja` or `twig`.  |
+| Option     | Description                                                                  |
+|------------|------------------------------------------------------------------------------|
+| `--output` | Folder to write the emails to, instead of `resources/views/mail`.            |
+| `--force`  | Overwrite emails that already exist.                                         |
+| `--syntax` | Template language of the files: `handlebars`, `jinja`, `nunjucks` or `twig`. |
 
 Without `--force`, an email that already exists is never touched, so one you edited is safe when the command runs again.
 Two files that would become the same email are never both written, not even with `--force`.
