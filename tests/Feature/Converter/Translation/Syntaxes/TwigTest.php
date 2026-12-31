@@ -42,7 +42,7 @@ class TwigTest extends TestCase
             ['language', 'order', 'dark', 'vip', 'name', 'coupons', 'messages', 'email', 'countries'],
             $translation->variables,
         );
-        $this->assertSameMarkup(File::get(self::FIXTURE.'.html'), $this->html(Writer::translation($translation), $data));
+        $this->assertSameMarkup(File::get(self::FIXTURE.'.html'), $this->html(Writer::write($translation), $data));
     }
 
     #[Test]
@@ -63,7 +63,7 @@ class TwigTest extends TestCase
         ];
 
         $translation = $this->translate("<mj-section><mj-column><mj-text>{$html}</mj-text></mj-column></mj-section>", new Twig);
-        $email = $this->html(Writer::translation($translation), $data);
+        $email = $this->html(Writer::write($translation), $data);
         $text = Str::betweenFirst($email, 'color:#000000;">', '</div>');
         $expected = (new Environment(new ArrayLoader))->createTemplate($html)->render($data);
 
@@ -161,7 +161,7 @@ class TwigTest extends TestCase
         $html = "{{ a|default(\"{$text}\") }}";
 
         $translation = $this->translate("<mj-section><mj-column><mj-text css-class='".Str::replace("'", '', $html)."'>{$html}</mj-text></mj-column></mj-section>", new Twig);
-        $email = $this->html(Writer::translation($translation), ['a' => null]);
+        $email = $this->html(Writer::write($translation), ['a' => null]);
 
         $this->assertStringContainsString('>'.e($text).'<', $email);
         $this->assertStringContainsString('class="'.e(Str::replace("'", '', $text)).'"', $email);

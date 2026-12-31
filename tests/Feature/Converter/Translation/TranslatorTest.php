@@ -72,15 +72,15 @@ class TranslatorTest extends TestCase
             @endif
             {{-- {{b}} --}}
 
-            BLADE, Writer::translation($translation));
+            BLADE, Writer::write($translation));
         $this->assertSame(['guest'], $translation->variables);
-        $this->assertSame(['{{name}}'], Arr::map($translation->unsupported(), fn (Expression $expression): string => $expression->text));
+        $this->assertSame([], $translation->unsupported());
     }
 
     #[Test]
     public function it_keeps_the_line_breaks_of_preformatted_html(): void
     {
-        $blade = Writer::translation($this->translate(
+        $blade = Writer::write($this->translate(
             "<mj-text><pre>a\n{{#if b}}\nc {{#if b}}d{{/if}}\ne\n  {{/if}}  \nf</pre></mj-text>",
             new Handlebars,
         ));
@@ -99,7 +99,7 @@ class TranslatorTest extends TestCase
             <!-- {$code} --></mj-body></mjml>{$code}
             MJML;
 
-        $blade = Writer::translation($this->translate($email(Str::replace('"', '&quot;', $code)), new Handlebars));
+        $blade = Writer::write($this->translate($email(Str::replace('"', '&quot;', $code)), new Handlebars));
         $tokens = token_get_all(Blade::compileString($blade), TOKEN_PARSE);
         $names = Arr::map($tokens, fn (array|string $token): string => is_array($token) && $token[0] === T_STRING ? $token[1] : '');
 

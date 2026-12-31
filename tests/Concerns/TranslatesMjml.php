@@ -22,7 +22,7 @@ trait TranslatesMjml
         $email = Str::contains($mjml, '<mjml') ? $mjml : "<mjml><mj-body>{$mjml}</mj-body></mjml>";
         $script = Script::read($email, $syntax);
 
-        return Translator::translate(Parser::parse($script->contents), $script, $syntax);
+        return Translator::translate(Parser::script($script), $script, $syntax);
     }
 
     /**
@@ -30,7 +30,7 @@ trait TranslatesMjml
      */
     protected function body(Translation $translation): string
     {
-        return Str::of(Writer::translation($translation))
+        return Str::of(Writer::write($translation))
             ->match('~<mj-body>\n(.*)\n    </mj-body>~s')
             ->replaceMatches('~^ {8}~m', '')
             ->toString();

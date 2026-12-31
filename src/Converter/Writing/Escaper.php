@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Writing;
 
-use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
@@ -51,7 +50,7 @@ class Escaper
     /**
      * Pattern of a sign that Blade could read on after.
      */
-    private const string CALL = '(?<!\w)@(?=\w+(?:::\w+)?[ \t]*+\((?![^()\'"`#/<?\\\\]*+\)))';
+    private const string CALL = '(?<!\w)@(?=\w+(?:::\w+)?[ \t]*+\((?!(?:[^()\'"`#/<?\\\\]|/(?![/*]))*+\)))';
 
     /**
      * Pattern of the characters that attributes can't have in PHP.
@@ -71,35 +70,21 @@ class Escaper
     ];
 
     /**
-     * Fill in the variables of HTML or CSS, and nothing else.
-     */
-    public static function html(string $html): string
-    {
-        return self::fill($html, self::directive(), fn (string $placeholder): ?Variable => Variable::parse($placeholder));
-    }
-
-    /**
      * Keep Blade from running anything in HTML or CSS.
      */
     public static function text(string $html): string
     {
-        return self::fill($html, self::CALL.'|'.self::directive(), fn (string $placeholder): ?Variable => null);
-    }
+        $code = Collection::make([self::BRACE, self::BRACKET, self::CALL, self::directive()])->implode('|');
 
-    /**
-     * Fill in the variables of a component's attribute, and nothing else.
-     */
-    public static function attribute(string $value): string
-    {
-        // Blade compiles these values twice, and the first time already takes away
-        // the sign that keeps it from running a placeholder. Every component will
-        // decode the entities in its attributes, so those do reach the readers.
-        $pattern = '~'.Variable::PATTERN.'|'.self::code().'~i';
+        // Braces and signs right in front of code are part of the match, as Blade
+        // would otherwise read them together with the echo that we write there.
+        // Placeholders come first, so the ones that can stay whole will do so.
+        $pattern = '~@*'.self::PLACEHOLDER."|(?<code>[@{]*?(?:{$code}))~is";
 
         return self::replace(
             $pattern,
-            $value,
-            fn (array $match): string => self::ENTITIES[$match[0]] ?? Variable::parse((string) $match[0])?->toBlade() ?? '',
+            $html,
+            fn (array $match): string => isset($match['code']) ? self::echo($match['code']) : "@{$match[0]}",
         );
     }
 
@@ -108,6 +93,9 @@ class Escaper
      */
     public static function value(string $value): string
     {
+        // Blade compiles these values twice, and the first time already takes away
+        // the sign that keeps it from running a placeholder. Every component will
+        // decode the entities in its attributes, so those do reach the readers.
         return self::replace(
             '~'.self::code().'~i',
             $value,
@@ -135,34 +123,6 @@ class Escaper
     public static function echo(string $characters): string
     {
         return Str::replaceMatches('~.~', "{!! '$0' !!}", $characters) ?? $characters;
-    }
-
-    /**
-     * Keep Blade from running HTML, except for some variables.
-     *
-     * @param  string  $directive  Pattern of the signs that start a directive.
-     * @param  callable(string): ?Variable  $find  Finds the variable of a placeholder.
-     */
-    private static function fill(string $html, string $directive, callable $find): string
-    {
-        $code = Collection::make([self::BRACE, self::BRACKET, $directive])->implode('|');
-
-        // Braces and signs right in front of code are part of the match, as Blade
-        // would otherwise read them together with the echo that we write there.
-        // Placeholders come first, so the ones that can stay whole will do so.
-        $pattern = '~(?<signs>@*)(?<placeholder>'.self::PLACEHOLDER.")|(?<code>[@{]*?(?:{$code}))~is";
-
-        return self::replace($pattern, $html, function (array $match) use ($find): string {
-            if (isset($match['code'])) {
-                return self::echo($match['code']);
-            }
-
-            $variable = $find($match['placeholder'] ?? '');
-
-            return $variable instanceof Variable
-                ? self::echo($match['signs'] ?? '').$variable->toBlade()
-                : "@{$match[0]}";
-        });
     }
 
     /**

@@ -40,7 +40,7 @@ class NunjucksTest extends TestCase
             ['language', 'order', 'dark', 'vip', 'name', 'coupons', 'messages', 'email', 'previous', 'countries'],
             $translation->variables,
         );
-        $this->assertSameMarkup(File::get(self::FIXTURE.'.html'), $this->html(Writer::translation($translation), $data));
+        $this->assertSameMarkup(File::get(self::FIXTURE.'.html'), $this->html(Writer::write($translation), $data));
     }
 
     /**
@@ -134,7 +134,7 @@ class NunjucksTest extends TestCase
     public function it_keeps_values_in_a_loop_as_nunjucks_does(string $html, array $data, string $text): void
     {
         $translation = $this->translate("<mj-section><mj-column><mj-text>{$html}</mj-text></mj-column></mj-section>", new Nunjucks);
-        $email = $this->html(Writer::translation($translation), $data);
+        $email = $this->html(Writer::write($translation), $data);
 
         $this->assertSame([], $translation->unsupported());
         $this->assertStringContainsString(">{$text}<", Str::squish($email));
@@ -144,7 +144,7 @@ class NunjucksTest extends TestCase
     public function it_keeps_html_in_an_attribute_apart_from_the_text_around_it(): void
     {
         $translation = $this->translate("<mj-section css-class='a-{{ (b % 4)|safe }} {{ c|safe if b else d }}'></mj-section>", new Nunjucks);
-        $email = $this->html(Writer::translation($translation), ['b' => 6, 'c' => 'e', 'd' => 'f']);
+        $email = $this->html(Writer::write($translation), ['b' => 6, 'c' => 'e', 'd' => 'f']);
 
         $this->assertStringContainsString('class="a-2 e', $email);
     }
@@ -156,7 +156,7 @@ class NunjucksTest extends TestCase
         $html = "{{ a|default(\"{$text}\") }}";
 
         $translation = $this->translate("<mj-section><mj-column><mj-text css-class='".Str::replace("'", '', $html)."'>{$html}</mj-text></mj-column></mj-section>", new Nunjucks);
-        $email = $this->html(Writer::translation($translation), ['a' => null]);
+        $email = $this->html(Writer::write($translation), ['a' => null]);
 
         $this->assertStringContainsString('>'.e($text).'<', $email);
         $this->assertStringContainsString('class="'.e(Str::replace("'", '', $text)).'"', $email);
