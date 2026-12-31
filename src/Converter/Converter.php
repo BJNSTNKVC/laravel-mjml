@@ -128,7 +128,8 @@ class Converter
             );
         }
 
-        $blade = Writer::write($linked);
+        $email = $linked->withoutBlade();
+        $blade = Writer::write($email);
         $checker = Checker::email($document);
 
         return new Conversion(
@@ -136,7 +137,7 @@ class Converter
             blade: $blade,
             problems: self::problems($document, $checker),
             expressions: self::unsupported($expressions),
-            variables: self::printed(self::variables([$linked->email()]), $blade),
+            variables: self::printed(self::variables([$email->email()]), $blade),
             missing: $checker->missing(),
         );
     }
@@ -151,13 +152,13 @@ class Converter
         $script = Script::read($contents, $syntax);
         $document = Parser::parse($script->contents);
         $linked = $document->withNodes($this->link($source, self::withPaths($document->nodes, $script), $parent));
-        $translation = Translator::translate($linked, $script, $syntax);
 
         if ($isIncluded || $document->isPartial()) {
             // Emails load this file just as it is, and nothing in there knows the language
             // it is written in. We will check what the package is going to read, and
             // only fill in the variables that mean the same without the language.
             $written = Parser::parse($contents);
+            $translation = Translator::translate($linked, $script, $syntax);
 
             return new Conversion(
                 source: $source,
@@ -167,6 +168,7 @@ class Converter
             );
         }
 
+        $translation = Translator::translate($linked->withoutBlade(), $script, $syntax);
         $checker = Checker::email($document);
 
         return new Conversion(

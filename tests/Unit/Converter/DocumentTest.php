@@ -6,6 +6,7 @@ namespace Bjnstnkvc\Mjml\Tests\Unit\Converter;
 
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
+use Bjnstnkvc\Mjml\Converter\Nodes\Text;
 use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -43,6 +44,22 @@ class DocumentTest extends TestCase
         $this->assertTrue(Parser::parse('<mj-section></mj-section>')->isPartial());
         $this->assertTrue(Parser::parse('')->isPartial());
         $this->assertFalse(Parser::parse('<mjml></mjml>')->isPartial());
+    }
+
+    #[Test]
+    public function it_leaves_out_the_tags_of_blade_components(): void
+    {
+        $document = Parser::parse('<x-box><x:slot><mj-section>John<X-Alert /></mj-section></x:slot><!-- Doe --></x-box><xmp></xmp>');
+        $email = $document->withoutBlade();
+
+        $this->assertEquals(
+            [
+                new Element('mj-section', [], [new Text('John', 1)], null, 1),
+                new Comment(' Doe ', 1),
+                new Element('xmp', [], [], null, 1),
+            ],
+            $email->nodes,
+        );
     }
 
     #[Test]

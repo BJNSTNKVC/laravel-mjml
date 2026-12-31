@@ -567,6 +567,10 @@ components, and components in the wrong place. It looks at the nodes of the file
 mistake has its line. Its rules and texts are those of [validation](#validation), in `Validation\Nesting` and
 `Validation\Message`, so the command and the log never disagree. A test compares it with the warnings of MJML itself.
 
+Blade reads any tag that starts with `x-` or `x:` as a component of the app, and an email with one it doesn't know can't
+render. `Document::withoutBlade()` takes these out of an email before anything is translated or written, and keeps what
+is inside them. Included files keep theirs, as Blade never compiles those.
+
 ### Template languages
 
 Files written with a template language, such as Handlebars, take a few more steps on their way to an email. The classes

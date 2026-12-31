@@ -51,6 +51,14 @@ readonly class Document
     }
 
     /**
+     * Copy the document without the tags of Blade components.
+     */
+    public function withoutBlade(): self
+    {
+        return $this->withNodes(self::strip($this->nodes));
+    }
+
+    /**
      * Whether the file holds parts of an email without <mjml>.
      */
     public function isPartial(): bool
@@ -58,5 +66,26 @@ readonly class Document
         return Collection::make($this->nodes)
             ->whereInstanceOf(Element::class)
             ->doesntContain(fn (Element $element): bool => $element->tag === 'mjml');
+    }
+
+    /**
+     * Put what is inside Blade components in their place.
+     *
+     * @param  list<Node>  $nodes
+     * @return list<Node>
+     */
+    private static function strip(array $nodes): array
+    {
+        $stripped = Collection::make($nodes)->flatMap(function (Node $node): array {
+            if (! $node instanceof Element) {
+                return [$node];
+            }
+
+            $children = self::strip($node->children);
+
+            return $node->isBlade() ? $children : [$node->withChildren($children)];
+        });
+
+        return array_values($stripped->all());
     }
 }

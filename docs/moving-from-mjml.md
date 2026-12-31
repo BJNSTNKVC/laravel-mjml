@@ -210,6 +210,7 @@ Blade reads some tags differently, mostly ones that MJML forgives:
 | `<mj-text color="red" color="tan">` | The first one counts  | The last one counts.                           |
 | `<mj-text :color="red">`            | Reported as unknown   | The value runs as PHP.                         |
 | `<mj-chart />`                      | Left out and reported | Error, unless the app has such a component.    |
+| `<x-alert />`                       | Left out and reported | The app's own component, or an error.          |
 | A comment outside of `<mjml>`       | Left out              | Printed around the email. Use a Blade comment. |
 
 `mjml:convert` takes care of these and of the words with an `@`, and lists the components the app doesn't have. So they

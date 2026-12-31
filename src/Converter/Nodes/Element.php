@@ -16,6 +16,11 @@ readonly class Element extends Node
     private const string COMPONENT = '~^mj(?:ml$|-)~D';
 
     /**
+     * Pattern of the tags that Blade reads as components.
+     */
+    private const string BLADE = '~^x[-:]~';
+
+    /**
      * Create a new element instance.
      *
      * @param  string  $tag  Name of the tag, in lower case.
@@ -42,6 +47,14 @@ readonly class Element extends Node
     public function isComponent(): bool
     {
         return Str::isMatch(self::COMPONENT, $this->tag);
+    }
+
+    /**
+     * Whether Blade reads it as a component of the app.
+     */
+    public function isBlade(): bool
+    {
+        return Str::isMatch(self::BLADE, $this->tag);
     }
 
     /**

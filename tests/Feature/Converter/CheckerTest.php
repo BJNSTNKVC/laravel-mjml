@@ -103,6 +103,18 @@ class CheckerTest extends TestCase
                 '<mjml><mj-body><div><p></p></div></mj-body></mjml>',
                 ["Line 1 (div) — Element div doesn't exist or is not registered"],
             ],
+            'tag of a Blade component' => [
+                "<mjml><mj-body>\n<x-alert /></mj-body></mjml>",
+                ['Line 2 (x-alert) — x-alert is not part of MJML, so it is left out'],
+            ],
+            'tags of Blade components in an HTML tag' => [
+                '<mjml><mj-body><div><x-box><x:icon /></x-box></div></mj-body></mjml>',
+                [
+                    "Line 1 (div) — Element div doesn't exist or is not registered",
+                    'Line 1 (x-box) — x-box is not part of MJML, so it is left out',
+                    'Line 1 (x:icon) — x:icon is not part of MJML, so it is left out',
+                ],
+            ],
             'HTML and components in a text' => [
                 '<mjml><mj-body><mj-raw><p><mj-text colour="red"></mj-text></p></mj-raw></mj-body></mjml>',
                 [],
