@@ -442,6 +442,7 @@ emails/welcome.mjml ................ resources/views/mail/welcome.blade.php
 | Component MJML doesn't know    | Stays, and [needs a component](#components-mjml-doesnt-have) in the app. |
 | Component in the wrong place   | Stays, and may look different than you expect.                           |
 | HTML tag between components    | Stays, but readers never get it. Any components inside it still show.    |
+| Tag that starts with `x-`      | Is left out, as Blade would run it. Any components inside it still show. |
 | Tag that isn't closed          | Is closed, and keeps its contents.                                       |
 
 The email is written all the same. A file is only left out, and marked as `FAILED`, when part of the email would be lost:

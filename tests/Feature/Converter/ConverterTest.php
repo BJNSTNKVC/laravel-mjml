@@ -267,6 +267,50 @@ class ConverterTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('bladeTags')]
+    public function it_leaves_out_the_tags_of_blade_components(string $contents, string $expected): void
+    {
+        foreach ([null, new Handlebars] as $syntax) {
+            [$conversion, $official] = $this->convert([
+                'a.mjml' => "<mjml><mj-body>{$contents}</mj-body></mjml>",
+                'b.mjml' => "<mjml><mj-body>{$expected}</mj-body></mjml>",
+            ], $syntax);
+
+            $this->assertSame($official->blade, $conversion->blade);
+            $this->assertSame([], $conversion->variables);
+            $this->assertStringContainsString('is not part of MJML, so it is left out', self::problems($conversion));
+            $this->assertStringContainsString('</html>', $this->html((string) $conversion->blade));
+        }
+    }
+
+    #[Test]
+    public function it_keeps_blocks_whole_around_the_tags_of_blade_components(): void
+    {
+        [$conversion] = $this->convert([
+            'email.mjml' => '<mjml><mj-body><x-box>{{#if vip}}</x-box><mj-section></mj-section>{{/if}}</mj-body></mjml>',
+        ], new Handlebars);
+
+        $this->assertSame([], $conversion->expressions);
+        $this->assertStringNotContainsString('x-box', (string) $conversion->blade);
+    }
+
+    #[Test]
+    public function it_renders_an_email_that_includes_the_tags_of_blade_components(): void
+    {
+        [$conversion, $included] = $this->convert([
+            'email.mjml' => '<mjml><mj-body><mj-include path="a.mjml" /></mj-body></mjml>',
+            'a.mjml' => '<mj-section><mj-column><x-alert /><x- <mj-text>John</mj-text></mj-column></mj-section>',
+        ]);
+
+        $view = "{$this->folder}/views/mail/email.blade.php";
+
+        File::put($view, (string) $conversion->blade);
+
+        $this->assertStringContainsString('</html>', View::file($view)->render());
+        $this->assertStringContainsString("Element x-alert doesn't exist", self::problems($included));
+    }
+
+    #[Test]
     public function it_converts_files_in_a_template_language(): void
     {
         $email = <<<'MJML'
@@ -399,6 +443,28 @@ class ConverterTest extends TestCase
             'head' => ["<mj-section>{$include}</mj-section>", '<mj-head><mj-title>John</mj-title></mj-head>', []],
             'whole email' => [$include, '<mjml><mj-body><mj-section></mj-section></mj-body></mjml>', []],
             'whole email without a body' => [$include, '<mjml><mj-head></mj-head></mjml>', []],
+        ];
+    }
+
+    /**
+     * Contents with the tags of Blade components, and without them.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function bladeTags(): array
+    {
+        $text = '<mj-text>John</mj-text>';
+        $section = "<mj-section><mj-column>{$text}</mj-column></mj-section>";
+
+        return [
+            'empty tag' => ["<mj-section><mj-column><x-alert />{$text}</mj-column></mj-section>", $section],
+            'tag with a colon' => ["<x:alert></x:alert>{$section}", $section],
+            'attributes' => ["<x-alert :type=\"exit()\" title=\"{{ name }}\" />{$section}", $section],
+            'component of Laravel' => ["<x-dynamic-component component=\"mj-text\" />{$section}", $section],
+            'around components' => ["<x-box><x-slot name=\"a\">{$section}</x-slot></x-box>", $section],
+            'inside an HTML tag' => ["<div><x-alert /></div>{$section}", "<div></div>{$section}"],
+            'tag cut short' => ["<mj-section><mj-column><x- <mj-text>John</mj-text>{$text}</mj-column></mj-section>", "<mj-section><mj-column>John{$text}</mj-column></mj-section>"],
+            'tag cut short in front of another' => ["<mj-section><mj-column><x-<mj-text>{$text}</mj-column></mj-section>", $section],
         ];
     }
 

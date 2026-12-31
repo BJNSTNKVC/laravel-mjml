@@ -163,6 +163,12 @@ class Checker
      */
     private function checkHtml(Element $element, ?string $parent): void
     {
+        if ($element->isBlade() && ! $this->isIncluded) {
+            $this->report($element, "{$element->tag} is not part of MJML, so it is left out");
+
+            return;
+        }
+
         if ($parent !== null && Nesting::takesOnlyComponents($parent)) {
             $this->report($element, Message::unknownElement($element->tag));
         }
