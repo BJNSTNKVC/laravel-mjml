@@ -18,6 +18,9 @@ WORKDIR /var/www/html
 # Install Python with Jinja, which fills in the fixtures written with it
 RUN apk add --no-cache python3 py3-jinja2
 
+# Install PHP, which fills in the fixtures written with Twig
+RUN apk add --no-cache php85 php85-ctype php85-mbstring
+
 # Remove the image's own 'node' user and group, which hold UID and GID 1000
 # and would otherwise clash with the user created below
 RUN deluser --remove-home node && (delgroup node 2>/dev/null || true)

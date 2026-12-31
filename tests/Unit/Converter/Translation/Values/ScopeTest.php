@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Unit\Converter\Translation\Values;
 
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
 use PHPUnit\Framework\Attributes\Test;
@@ -57,6 +58,50 @@ class ScopeTest extends TestCase
         $this->assertSame('$loop->index', $scope->progress('index')?->php());
         $this->assertSame('$loop->parent->index', $scope->progress('index', 1)?->php());
         $this->assertNotInstanceOf(Reference::class, $scope->progress('index', 2));
+    }
+
+    #[Test]
+    public function it_shares_assignments_with_a_loop(): void
+    {
+        $scope = Scope::email(assigned: ['total', 'this'])->loop('item', 'key', isShared: true);
+
+        $this->assertSame('$total ?? null', $scope->find('total')?->php());
+        $this->assertSame('$total', $scope->assign('total', Kind::Number)?->find('total')?->php());
+        $this->assertNotInstanceOf(Reference::class, $scope->find('this'));
+    }
+
+    #[Test]
+    public function it_forgets_the_kind_of_a_value_that_a_loop_can_change(): void
+    {
+        $scope = Scope::email()->assign('total', Kind::Number)?->loop('item', 'key', isShared: true);
+
+        $total = $scope?->find('total');
+
+        $this->assertInstanceOf(Reference::class, $total);
+        $this->assertSame('$total', $total->php());
+        $this->assertSame(Kind::Unknown, $total->kind);
+    }
+
+    #[Test]
+    public function it_names_the_parameters_of_a_function(): void
+    {
+        $scope = Scope::email(['name'])->callback(['name', 'key']);
+
+        $this->assertSame('$name2', $scope->find('name')?->php());
+        $this->assertSame('$key', $scope->find('key')?->php());
+        $this->assertSame('key2', $scope->pick('key'));
+    }
+
+    #[Test]
+    public function it_restores_names_from_another_scope(): void
+    {
+        $email = Scope::email()->with(['item' => Reference::local('product')]);
+        $loop = $email->with(['item' => Reference::local('item'), 'key' => Reference::local('id'), 'line' => Reference::local('line')]);
+        $scope = $loop->restore(['item', 'key'], $email);
+
+        $this->assertSame('$product', $scope->find('item')?->php());
+        $this->assertSame('$key', $scope->find('key')?->php());
+        $this->assertSame('$line', $scope->find('line')?->php());
     }
 
     #[Test]

@@ -28,7 +28,7 @@ class Tokens
     /**
      * Pattern of an operator or another sign.
      */
-    private const string SIGN = '//|\*\*|[=!<>]=|[-+*/%\~<>=()\[\]{}.,:|]';
+    private const string SIGN = '<=>|[=!]==|\?\?|\?:|\?\.|\.\.|=>|//|\*\*|[=!<>]=|[-+*/%\~<>=()\[\]{}.,:|?]';
 
     /**
      * Place of the token that is next.
@@ -98,11 +98,11 @@ class Tokens
     }
 
     /**
-     * Token that is next.
+     * Token that is next, or comes a few after it.
      */
-    public function next(): ?string
+    public function next(int $offset = 0): ?string
     {
-        return $this->tokens[$this->position] ?? null;
+        return $this->tokens[$this->position + $offset] ?? null;
     }
 
     /**

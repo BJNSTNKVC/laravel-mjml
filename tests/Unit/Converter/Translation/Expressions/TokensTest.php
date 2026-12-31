@@ -48,6 +48,9 @@ class TokensTest extends TestCase
         $this->assertSame('a', $tokens->takeName());
         $this->assertFalse($tokens->skip('not'));
         $this->assertTrue($tokens->follow('is', 'not'));
+        $this->assertSame('is', $tokens->next());
+        $this->assertSame('not', $tokens->next(1));
+        $this->assertNull($tokens->next(3));
         $this->assertSame('is', $tokens->takeOneOf('in', 'is'));
         $this->assertNull($tokens->takeOneOf('in', 'is'));
         $this->assertTrue($tokens->skip('not', 'b'));
@@ -104,6 +107,7 @@ class TokensTest extends TestCase
             'nothing' => ['  ', []],
             'names and signs' => [' a.b|c(d=1) ', ['a', '.', 'b', '|', 'c', '(', 'd', '=', '1', ')']],
             'operators' => ['a>=b//c**d!=e', ['a', '>=', 'b', '//', 'c', '**', 'd', '!=', 'e']],
+            'operators of twig' => ['a<=>b===c!==d??e?:f?.g..h=>i?j', ['a', '<=>', 'b', '===', 'c', '!==', 'd', '??', 'e', '?:', 'f', '?.', 'g', '..', 'h', '=>', 'i', '?', 'j']],
             'numbers' => ['1.5+0.25-10', ['1.5', '+', '0.25', '-', '10']],
             'numbers in a path' => ['a.0.1', ['a', '.', '0', '.', '1']],
             'texts' => ["'a \"b\"' ~ \"c\\\"d\"", ["'a \"b\"'", '~', '"c\\"d"']],
@@ -120,7 +124,7 @@ class TokensTest extends TestCase
     {
         return [
             'quote without an end' => ["a 'b"],
-            'unknown sign' => ['a ? b'],
+            'unknown sign' => ['a & b'],
             'variable of php' => ['$a'],
             'number with a needless zero' => ['a + 010'],
             'number that is too long' => ['12345678901234567890'],

@@ -78,6 +78,28 @@ jobs:
       - name: Install Jinja
         run: sudo apt-get install --yes python3-jinja2
 
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, intl, pcntl, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Locate the Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-code-quality-${{ runner.os }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-code-quality-${{ runner.os }}-
+
+      - name: Install Twig
+        run: composer update --with "laravel/framework:^13.0" --prefer-dist --no-interaction --no-progress
+
       - name: Generate the official output
         run: npm run fixtures
 

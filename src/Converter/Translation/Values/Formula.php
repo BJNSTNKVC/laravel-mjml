@@ -35,6 +35,7 @@ readonly class Formula extends Operand
      * @param  string|null  $condition  Condition that it is truthy, in PHP.
      * @param  bool  $isFluent  Whether it gives a fluent text.
      * @param  string|null  $text  Text that it always gives.
+     * @param  Operand|null  $collection  Collection that it takes the items of.
      */
     private function __construct(
         private string $php,
@@ -45,6 +46,7 @@ readonly class Formula extends Operand
         private ?string $condition = null,
         private bool $isFluent = false,
         public ?string $text = null,
+        public ?Operand $collection = null,
     ) {
         parent::__construct($variables, $kind);
     }
@@ -109,6 +111,50 @@ readonly class Formula extends Operand
     }
 
     /**
+     * Create the formula of a list with keys.
+     *
+     * @param  list<array{Operand, Operand}>  $items  Key and value of each item.
+     */
+    public static function map(array $items): self
+    {
+        return self::write(
+            fn (callable $php): string => '['.Collection::make($items)
+                ->map(fn (array $item): string => "{$php($item[0])} => {$php($item[1])}")
+                ->implode(', ').']',
+            array_merge(...$items),
+            Kind::List,
+        );
+    }
+
+    /**
+     * Create the formula of an arrow function.
+     *
+     * @param  list<string>  $parameters  Variables that it takes.
+     */
+    public static function arrow(array $parameters, Operand $body): self
+    {
+        $names = Collection::make($parameters)->map(fn (string $parameter): string => "\${$parameter}")->implode(', ');
+        $php = "fn ({$names}) => {$body->optional()}";
+
+        return new self($php, $php, $body->variables, Kind::Unprintable);
+    }
+
+    /**
+     * Create the formula of a value as a condition.
+     */
+    public static function truth(Operand $value): Operand
+    {
+        if ($value->isBoolean()) {
+            return $value;
+        }
+
+        $php = $value->optional();
+        $operator = $value instanceof self ? $value->operator : null;
+
+        return new self($php, $php, $value->variables, Kind::Boolean, Str::endsWith($php, ' ?? null') ? '??' : $operator);
+    }
+
+    /**
      * Create the formula of values that take turns.
      *
      * @param  Operand  $index  Number of values before this one.
@@ -116,11 +162,11 @@ readonly class Formula extends Operand
      */
     public static function cycle(Operand $index, array $values): self
     {
-        $count = count($values);
+        $turn = self::operation($index, '%', self::number((string) count($values)), Kind::Number);
 
         return self::write(
-            fn (callable $php): string => '['.self::arguments($values, $php)."][{$php($index)} % {$count}]",
-            [$index, ...$values],
+            fn (callable $php): string => '['.self::arguments($values, $php)."][{$php($turn)}]",
+            [$turn, ...$values],
             Kind::common(...Arr::map($values, fn (Operand $value): Kind => $value->kind)),
         );
     }
@@ -159,6 +205,16 @@ readonly class Formula extends Operand
             [$value, ...$arguments],
             $kind,
         );
+    }
+
+    /**
+     * Create the formula of all items in a collection.
+     */
+    public static function contents(Operand $collection): self
+    {
+        $formula = self::method($collection, 'all', Kind::List);
+
+        return new self($formula->php, $formula->optional, $formula->variables, Kind::List, collection: $collection);
     }
 
     /**
@@ -212,8 +268,11 @@ readonly class Formula extends Operand
      */
     public static function choice(Operand $condition, Operand $value, Operand $other): self
     {
+        $needsBrackets = $condition instanceof self && $condition->isLoose();
+        $test = $needsBrackets ? "({$condition->condition()})" : $condition->condition();
+
         $formula = self::write(
-            fn (callable $php): string => "{$condition->condition()} ? {$php($value)} : {$php($other)}",
+            fn (callable $php): string => "{$test} ? {$php($value)} : {$php($other)}",
             [$value, $other],
             Kind::common($value->kind, $other->kind),
             '?:',
@@ -225,7 +284,7 @@ readonly class Formula extends Operand
             variables: self::variablesOf([$condition, $value, $other]),
             kind: $formula->kind,
             operator: '?:',
-            condition: "({$condition->condition()} ? {$value->condition()} : {$other->condition()})",
+            condition: "({$test} ? {$value->condition()} : {$other->condition()})",
         );
     }
 
@@ -274,6 +333,14 @@ readonly class Formula extends Operand
     public function optional(): string
     {
         return $this->optional;
+    }
+
+    /**
+     * Copy the value without its kind.
+     */
+    public function untyped(): self
+    {
+        return new self($this->php, $this->optional, $this->variables, operator: $this->operator, text: $this->text);
     }
 
     /**
@@ -338,7 +405,17 @@ readonly class Formula extends Operand
      */
     private function clause(): string
     {
-        return in_array($this->operator, ['&&', '||'], true) ? "({$this->condition()})" : $this->condition();
+        $needsBrackets = in_array($this->operator, ['&&', '||'], true) || $this->isLoose();
+
+        return $needsBrackets ? "({$this->condition()})" : $this->condition();
+    }
+
+    /**
+     * Whether its condition needs brackets next to an operator.
+     */
+    private function isLoose(): bool
+    {
+        return $this->isBoolean() && $this->condition === null && in_array($this->operator, ['??', '?:'], true);
     }
 
     /**

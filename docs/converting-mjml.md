@@ -136,6 +136,7 @@ php artisan mjml:convert emails --syntax=jinja
 |---------------------------|-----------------------|
 | [Handlebars](#handlebars) | `--syntax=handlebars` |
 | [Jinja](#jinja)           | `--syntax=jinja`      |
+| [Twig](#twig)             | `--syntax=twig`       |
 
 Pass the right one. Languages that look alike differ in the details, so another one can give an email that looks fine
 and isn't.
@@ -144,9 +145,10 @@ An `<mj-raw>` with nothing but the start or end of a block isn't needed in Blade
 loop belong to its items, so `Needs` only lists what you have to pass to the view.
 
 Conditions use `Value` from the package, as other languages and PHP don't agree on what is false: the text `"0"` is true
-in most of them, and an empty collection is false. A variable that is missing makes a condition false and a list empty.
-One that is printed still has to be passed. Replace the checks with your own, such as `@if($vip)`, where the difference
-doesn't matter.
+in most of them, and an empty collection is false. Replace the checks with your own, such as `@if($vip)`, where the
+difference doesn't matter. Those of Twig need none, as it runs in PHP itself.
+
+A variable that is missing makes a condition false and a list empty. One that is printed still has to be passed.
 
 What has no counterpart in Blade stays as text and is listed, along with what is inside it when it is a block. That goes
 for blocks that don't end in the same tag, attribute or component they start in, for loops in the attributes of a
@@ -301,13 +303,105 @@ Check these after a conversion, as PHP and Python work differently here:
 - PHP prints numbers without needless decimals: `10.0` becomes `10`, and `0.30000000000000004` becomes `0.3`. Use
   `|format` for prices.
 
+## Twig
+
+With `--syntax=twig`, a file written with [Twig](https://twig.symfony.com) becomes:
+
+```html
+{# Sent after an order #}
+<mj-raw>{% for product in order.products|filter(product => product.stock > 0) %}</mj-raw>
+<mj-section css-class="{{ cycle(['odd', 'even'], loop.index0) }}">
+  <mj-column>
+    <mj-text>{{ product.name|upper }}, ordered by {{ customer ?? 'you' }}</mj-text>
+  </mj-column>
+</mj-section>
+<mj-raw>{% endfor %}</mj-raw>
+```
+
+```blade
+@use('Bjnstnkvc\Mjml\Helpers\Value')
+@use('Illuminate\Support\Str')
+{{-- Sent after an order --}}
+@foreach(Value::items(data_get($order ?? null, 'products'))->filter(fn ($product) => data_get($product, 'stock') > 0) as $product)
+    <mj-section css-class="{{ ['odd', 'even'][$loop->index % 2] }}">
+        <mj-column>
+            <mj-text>{{ Str::upper(data_get($product, 'name')) }}, ordered by {{ $customer ?? 'you' }}</mj-text>
+        </mj-column>
+    </mj-section>
+@endforeach
+```
+
+This email needs `$order` and `$customer`.
+
+| Twig                                                                | Blade                                                    |
+|---------------------------------------------------------------------|----------------------------------------------------------|
+| `{{ name }}`, `{{ order.number }}`, `{{ names[id] }}`               | `{{ $name }}`, `data_get()`                              |
+| `{{ note\|raw }}`                                                   | `{!! $note !!}`                                          |
+| `{% if %}`, `{% elseif %}`, `{% else %}`                            | `@if`, `@elseif`, `@else`                                |
+| `{{ vip ? 'a' : 'b' }}`, `{{ name ?: 'friend' }}`, `??`             | The same in PHP                                          |
+| `and`, `or`, `not`                                                  | `&&`, `\|\|`, `!`                                        |
+| `==`, `!=`, `<`, `>`, `<=`, `>=`, `<=>`, `===`, `!==`               | The same in PHP                                          |
+| `+`, `-`, `*`, `/`, `%`, `//`, `**`, `~`                            | The same in PHP, `floor()`, `pow()` and `.`              |
+| `in`, `not in`                                                      | `in_array()`, `Value::includes()`                        |
+| `starts with`, `ends with`, `matches`                               | `Str::startsWith()`, `Str::endsWith()`, `Str::isMatch()` |
+| `is defined`, `is null`, `is odd`, `is even`, `is divisible by`     | `!== null`, `% 2 !== 0` and so on                        |
+| `is empty`, `is iterable`, `is same as`                             | `Value::isMissing()`, `is_iterable()`, `===`             |
+| `{% for product in products %}`, with or without `{% else %}`       | `@forelse` with `@empty`, or `@foreach`                  |
+| `{% for key, value in order %}`                                     | `@foreach($order ?? [] as $key => $value)`               |
+| `{% for number in 1..5 %}`, `range(1, 5)`                           | `@foreach(range(1, 5) as $number)`                       |
+| `loop.index`, `loop.first`, `loop.length`, `loop.parent.loop.index` | `$loop->iteration`, `$loop->first` and so on             |
+| `cycle(['odd', 'even'], loop.index0)`, `max()`, `min()`, `date()`   | A list with `%`, `max()`, `min()`, `Value::date()`       |
+| `{% set total = price * 2 %}`                                       | `@php($total = $price * 2)`                              |
+| `{{ "Hello #{name}" }}`                                             | `{{ 'Hello ' . $name }}`                                 |
+| `{# note #}`                                                        | `{{-- note --}}`                                         |
+| `{{ '{{' }}`, `{% verbatim %}`                                      | `@{{`, which prints `{{`                                 |
+| `{%- if vip -%}`, `{%~ if vip ~%}`                                  | `@if`, without the spaces next to it                     |
+
+These filters work too:
+
+| Filter                                                                 | Blade                                              |
+|------------------------------------------------------------------------|----------------------------------------------------|
+| `default`                                                              | `Value::isPresent()` with `? :`, or `??`           |
+| `upper`, `lower`, `title`, `capitalize`                                | `Str::upper()` and so on                           |
+| `trim`, `striptags`, `replace`, `split`, `url_encode`, `nl2br`         | `trim()`, `strip_tags()`, `strtr()` and so on      |
+| `format`, `number_format`, `abs`, `round`                              | `sprintf()`, `number_format()`, `abs()`, `round()` |
+| `date`, `date_modify`                                                  | `Value::date()`                                    |
+| `length`, `slice`, also written as `[1:2]`                             | `Value::count()`, `Value::slice()`                 |
+| `first`, `last`, `join`, `keys`, `column`, `merge`, `reverse`, `batch` | `Value::items()`                                   |
+| `filter`, `map`, `sort`, `find`, `reduce`, with an arrow function      | `Value::items()`, with the same function           |
+| `e`, `escape`                                                          | Nothing, as `{{ }}` escapes by itself              |
+
+Everything else [stays as text](#template-languages):
+
+- Other filters, such as `{{ note|markdown_to_html }}`, tests, such as `is constant`, and functions, such as
+  `{{ url('home') }}`. Work these values out in the [Mailable](sending-emails.md), or write them in Blade.
+- Methods with brackets, such as `{{ user.fullName() }}`. Write them in Blade, as `{{ $user->fullName() }}`.
+- `{% set %}` with several names, with `{% endset %}` or in an attribute of a component. Pass the variable to the view
+  instead, as `Needs` lists it wherever it is used.
+- `{% include %}`, `{% extends %}`, `{% embed %}` and `{% block %}`. Use [`@include`](writing-emails.md#partials) or
+  [`<mj-include>`](#shared-files) instead.
+- `{% macro %}`, `{% apply %}`, `{% with %}`, `{% trans %}` and `{% autoescape %}`.
+
+Check these after a conversion, as Twig and Blade work differently here:
+
+- `{{ order.number }}` also calls a method in Twig, such as `getNumber()` or `number()`. In Blade it only reads the item
+  of an array or the property of an object, which attributes of models are too. Write `$order->getNumber()` for others.
+- A variable that is missing prints nothing in Twig, unless `strict_variables` is on. Laravel throws an error instead, so
+  pass all that `Needs` lists.
+- `{{ name }}` is escaped, as Twig does by default. With `autoescape` off, add `|raw` to what holds HTML.
+- A value that is `null` counts as not defined.
+- `Needs` also lists a variable that only some parts of an `{% if %}` set, or only a loop, as the app may pass the value
+  for the others.
+- `|date` without a format always gives one such as `March 4, 2026 05:06`, in the time zone of the app.
+- Twig leaves out a line break after a tag. Blade keeps it, which can leave a space between two texts.
+
 ## Options
 
 | Option     | Description                                                       |
 |------------|-------------------------------------------------------------------|
 | `--output` | Folder to write the emails to, instead of `resources/views/mail`. |
 | `--force`  | Overwrite emails that already exist.                              |
-| `--syntax` | Template language of the files: `handlebars` or `jinja`.          |
+| `--syntax` | Template language of the files: `handlebars`, `jinja` or `twig`.  |
 
 Without `--force`, an email that already exists is never touched, so one you edited is safe when the command runs again.
 Two files that would become the same email are never both written, not even with `--force`.

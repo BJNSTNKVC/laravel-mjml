@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Unit\Converter\Translation\Values;
 
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
+use Bjnstnkvc\Mjml\Converter\Translation\Values\Formula;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -32,6 +34,16 @@ class ReferenceTest extends TestCase
         $this->assertSame('order', $order->name());
         $this->assertSame('products', $order->get('products')->name());
         $this->assertNull($order->length()->name());
+    }
+
+    #[Test]
+    public function it_copies_a_value_that_can_be_of_any_kind(): void
+    {
+        $order = Reference::local('order', Kind::Text);
+
+        $this->assertSame(Kind::Unknown, $order->untyped()->kind);
+        $this->assertSame('$order', $order->untyped()->php());
+        $this->assertSame('order', $order->untyped()->name());
     }
 
     #[Test]
@@ -74,6 +86,14 @@ class ReferenceTest extends TestCase
                 "data_get(\$order ?? null, [data_get(\$item, 'id')])",
                 "data_get(\$order ?? null, [data_get(\$item, 'id')])",
                 "data_get(\$order ?? null, [data_get(\$item, 'id')]) ?? []",
+                ['order'],
+            ],
+            'path from itself' => [Reference::to($order), '$order', '$order ?? null', '$order ?? []', ['order']],
+            'path from a formula' => [
+                Reference::to(Formula::list($order))->get('0'),
+                "data_get([\$order], '0')",
+                "data_get([\$order ?? null], '0')",
+                "data_get([\$order ?? null], '0') ?? []",
                 ['order'],
             ],
             'lookup by a variable' => [

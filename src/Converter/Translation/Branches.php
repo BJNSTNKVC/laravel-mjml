@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Converter\Translation;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Block;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Statement;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Condition;
+use Bjnstnkvc\Mjml\Converter\Translation\Statements\Loop;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Otherwise;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
 use Illuminate\Support\Arr;
@@ -52,7 +53,7 @@ class Branches
 
         return match (true) {
             $this->statements === [] => $this->before->unknown(),
-            $this->isConditional() => $this->before,
+            $this->isConditional(), $this->loop()?->isShared() => $this->before,
             default => $this->before->nested(),
         };
     }
@@ -64,7 +65,9 @@ class Branches
     {
         $this->ends[] = $end;
 
-        return $this->isConditional() ? $this->before->join($this->outcomes()) : $this->before;
+        return $this->isConditional()
+            ? $this->before->join($this->outcomes())
+            : $this->loop()?->after($this->before, $this->ends) ?? $this->before;
     }
 
     /**
@@ -77,6 +80,16 @@ class Branches
         return $condition instanceof Condition && $this->isConditional()
             ? $condition->withDefaults($this->before->defaults($this->outcomes()))
             : null;
+    }
+
+    /**
+     * Loop that starts the block.
+     */
+    private function loop(): ?Loop
+    {
+        $block = Arr::first($this->statements);
+
+        return $block instanceof Loop ? $block : null;
     }
 
     /**

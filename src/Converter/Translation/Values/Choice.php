@@ -102,8 +102,9 @@ readonly class Choice
     {
         $contents = self::join($this->contents, $isHtml);
         $others = self::join($this->others, $isHtml);
+        $condition = Str::endsWith($this->condition, ' ?? null') ? "({$this->condition})" : $this->condition;
 
-        return "{$this->condition} ? {$contents} : {$others}";
+        return "{$condition} ? {$contents} : {$others}";
     }
 
     /**

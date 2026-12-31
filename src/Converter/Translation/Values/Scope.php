@@ -78,10 +78,35 @@ readonly class Scope
      *
      * @param  string  $item  Variable with the item.
      * @param  string  $key  Variable with its key.
+     * @param  bool  $isShared  Whether its assignments go on after it.
      */
-    public function loop(string $item, string $key): self
+    public function loop(string $item, string $key, bool $isShared = false): self
     {
-        return new self([...$this->taken, $item, $key], $this->assigned, $this->contexts, $this->names, [...$this->loops, $key], []);
+        return new self(
+            [...$this->taken, $item, $key],
+            $this->assigned,
+            $this->contexts,
+            $isShared ? $this->recurring() : $this->names,
+            [...$this->loops, $key],
+            $isShared ? null : [],
+        );
+    }
+
+    /**
+     * Create the scope of an arrow function.
+     *
+     * @param  list<string>  $names  Names of its parameters.
+     */
+    public function callback(array $names): self
+    {
+        $scope = $this;
+
+        foreach ($names as $name) {
+            $variable = $scope->pick($name);
+            $scope = $scope->with([$name => Reference::local($variable)])->take([$variable]);
+        }
+
+        return $scope;
     }
 
     /**
@@ -90,6 +115,21 @@ readonly class Scope
     public function nested(): self
     {
         return new self($this->taken, $this->assigned, $this->contexts, $this->names, $this->loops, []);
+    }
+
+    /**
+     * Copy the scope with names as they are in another.
+     *
+     * @param  list<string>  $names
+     */
+    public function restore(array $names, self $other): self
+    {
+        $restored = Collection::make($this->names)
+            ->except($names)
+            ->merge(Collection::make($other->names)->only($names))
+            ->all();
+
+        return new self($this->taken, $this->assigned, $this->contexts, $restored, $this->loops, $this->own);
     }
 
     /**
@@ -258,6 +298,21 @@ readonly class Scope
     private function owns(string $name): bool
     {
         return $this->own === null || in_array($name, $this->own, true);
+    }
+
+    /**
+     * Names that can have the value of an earlier item.
+     *
+     * @return array<string, Reference>
+     */
+    private function recurring(): array
+    {
+        $assigned = Collection::make($this->assigned)
+            ->filter(fn (string $name): bool => self::accepts($name))
+            ->mapWithKeys(fn (string $name): array => [$name => Reference::possible($name)])
+            ->all();
+
+        return [...$assigned, ...Arr::map($this->names, fn (Reference $value): Reference => $value->untyped())];
     }
 
     /**

@@ -1,0 +1,49 @@
+{
+    "name": "john & jane",
+    "email": "john+orders@example.com",
+    "dark": false,
+    "vip": "",
+    "coupons": [],
+    "countries": {
+        "nl": "Netherlands"
+    },
+    "messages": [],
+    "order": {
+        "number": 42,
+        "date": "2026-03-04 05:06:07",
+        "status": "open",
+        "paid": false,
+        "total": 119.9,
+        "discount": 0,
+        "note": "<i>Leave it at the door</i>",
+        "url": "https://example.com/orders/42",
+        "products": [
+            {
+                "name": "Lorem",
+                "image": "https://example.com/images/lorem.png",
+                "stock": 3,
+                "sizes": ["0", "Small", "Large"]
+            },
+            {
+                "name": "Dolor",
+                "image": "https://example.com/images/dolor.png",
+                "stock": 0,
+                "sizes": ["Small"]
+            },
+            {
+                "name": "Ipsum <dolor>",
+                "image": "https://example.com/images/ipsum.png",
+                "stock": 12,
+                "sizes": []
+            }
+        ],
+        "address": {
+            "city": "Amsterdam",
+            "country": "nl",
+            "lines": {
+                "street": "Main Street 1",
+                "floor": "0"
+            }
+        }
+    }
+}

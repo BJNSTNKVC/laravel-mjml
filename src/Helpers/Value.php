@@ -6,8 +6,10 @@ namespace Bjnstnkvc\Mjml\Helpers;
 
 use BackedEnum;
 use Countable;
+use DateTimeInterface;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Stringable;
@@ -75,7 +77,7 @@ class Value
     {
         return match (true) {
             is_countable($value) => count($value),
-            is_string($value), $value instanceof Stringable => Str::length((string) $value),
+            is_scalar($value), $value instanceof Stringable => Str::length((string) $value),
             default => 0,
         };
     }
@@ -127,6 +129,55 @@ class Value
         $hasNames = ! $value instanceof Collection && $keys->contains(fn (int|string $key): bool => is_string($key));
 
         return Collection::make($hasNames ? $keys : $values)->contains(fn (mixed $other): bool => self::equals($other, $item));
+    }
+
+    /**
+     * Whether a list or text has a value, compared as PHP does.
+     */
+    public static function includes(mixed $value, mixed $item): bool
+    {
+        if (is_iterable($value)) {
+            return self::items($value)->contains(
+                fn (mixed $other): bool => is_object($item) ? $other === $item : $other == $item,
+            );
+        }
+
+        $isText = is_string($value) || $value instanceof Stringable;
+        $canBeInText = is_string($item) || is_int($item) || is_float($item) || $item instanceof Stringable;
+
+        return $isText && $canBeInText && str_contains((string) $value, (string) $item);
+    }
+
+    /**
+     * Part of a list or text.
+     *
+     * @return array<array-key, mixed>|string
+     */
+    public static function slice(mixed $value, int $start, ?int $length = null): array|string
+    {
+        if (is_iterable($value)) {
+            return array_slice(self::items($value)->all(), $start, $length);
+        }
+
+        $isText = is_scalar($value) || $value instanceof Stringable;
+
+        return $isText ? Str::substr((string) $value, $start, $length) : '';
+    }
+
+    /**
+     * Date of a text, timestamp or other date.
+     */
+    public static function date(mixed $value = null, ?string $timezone = null): Carbon
+    {
+        $text = is_scalar($value) || $value instanceof Stringable ? (string) $value : 'now';
+
+        $date = match (true) {
+            $value instanceof DateTimeInterface => Carbon::instance($value),
+            is_float($value), Str::isMatch('~^-?\d+$~D', $text) => Carbon::createFromTimestamp($text),
+            default => Carbon::parse($text),
+        };
+
+        return $date->setTimezone($timezone ?? date_default_timezone_get());
     }
 
     /**
