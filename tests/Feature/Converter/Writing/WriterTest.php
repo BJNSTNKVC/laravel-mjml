@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Feature\Converter\Writing;
 
 use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
-use Bjnstnkvc\Mjml\Converter\Translation\Script;
-use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Variables;
-use Bjnstnkvc\Mjml\Converter\Translation\Translator;
 use Bjnstnkvc\Mjml\Converter\Writing\Writer;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
@@ -289,10 +286,7 @@ class WriterTest extends TestCase
      */
     private function convert(string $mjml): string
     {
-        $syntax = new Variables;
-        $script = Script::read($mjml, $syntax);
-
-        return Writer::write(Translator::translate(Parser::script($script), $script, $syntax));
+        return Writer::write(Parser::parse($mjml));
     }
 
     /**

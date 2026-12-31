@@ -8,7 +8,6 @@ use Bjnstnkvc\Mjml\Converter\Contracts\Node;
 use Bjnstnkvc\Mjml\Converter\Document;
 use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
-use Bjnstnkvc\Mjml\Converter\Translation\Script;
 use Bjnstnkvc\Mjml\Converter\Writing\Writer;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Helpers\Html;
@@ -67,16 +66,6 @@ class Parser
     private array $problems = [];
 
     /**
-     * Create a new parser instance.
-     *
-     * @param  Script|null  $script  Expressions with a mark in their place.
-     */
-    private function __construct(private readonly ?Script $script = null)
-    {
-        //
-    }
-
-    /**
      * Read the contents of an MJML file.
      */
     public static function parse(string $mjml): Document
@@ -84,16 +73,6 @@ class Parser
         self::checkEncoding($mjml);
 
         return (new self)->document(Token::all($mjml));
-    }
-
-    /**
-     * Read an MJML file with marks for its expressions.
-     */
-    public static function script(Script $script): Document
-    {
-        self::checkEncoding($script->contents);
-
-        return (new self($script))->document(Token::all($script->contents));
     }
 
     /**
@@ -151,8 +130,8 @@ class Parser
     private function read(Token $token): void
     {
         match (true) {
-            $token->opened !== null => $this->open($token, $this->restore($token->opened)),
-            $token->closed !== null => $this->close($token, $this->restore($token->closed)),
+            $token->opened !== null => $this->open($token, $token->opened),
+            $token->closed !== null => $this->close($token, $token->closed),
             $token->comment !== null => $this->add(new Comment($token->comment, $token->line)),
             $token->text !== null => $this->addText($token->text, $token->line),
             default => null,
@@ -202,9 +181,7 @@ class Parser
             }
         }
 
-        return $tag === 'mj-include'
-            ? Arr::map($attributes, fn (string $value): string => $this->restore($value))
-            : $attributes;
+        return $attributes;
     }
 
     /**
@@ -289,15 +266,7 @@ class Parser
      */
     private function report(string $message, string $tag, int $line): void
     {
-        $this->problems[] = new Problem($this->restore($message), $tag, "Line {$line}");
-    }
-
-    /**
-     * Put the expressions back in place of their marks.
-     */
-    private function restore(string $text): string
-    {
-        return $this->script?->restore($text) ?? $text;
+        $this->problems[] = new Problem($message, $tag, "Line {$line}");
     }
 
     /**

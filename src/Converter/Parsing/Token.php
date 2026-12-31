@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Parsing;
 
-use Bjnstnkvc\Mjml\Converter\Translation\Script;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Illuminate\Support\Str;
 
@@ -82,7 +81,7 @@ readonly class Token
             $token = self::from($match, $line);
 
             $tokens[] = $token;
-            $line += Str::substrCount($token->source, "\n") + Str::substrCount($token->source, Script::LINE);
+            $line += Str::substrCount($token->source, "\n");
         }
 
         return $tokens;

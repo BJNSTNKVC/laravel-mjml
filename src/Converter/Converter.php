@@ -10,12 +10,8 @@ use Bjnstnkvc\Mjml\Converter\Nodes\Comment;
 use Bjnstnkvc\Mjml\Converter\Nodes\Element;
 use Bjnstnkvc\Mjml\Converter\Nodes\Text;
 use Bjnstnkvc\Mjml\Converter\Parsing\Parser;
-use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
-use Bjnstnkvc\Mjml\Converter\Translation\Script;
-use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Variables;
-use Bjnstnkvc\Mjml\Converter\Translation\Translation;
-use Bjnstnkvc\Mjml\Converter\Translation\Translator;
 use Bjnstnkvc\Mjml\Converter\Values\Conversion;
+use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Inclusion;
 use Bjnstnkvc\Mjml\Converter\Values\Source;
 use Bjnstnkvc\Mjml\Converter\Values\Variable;
@@ -26,6 +22,7 @@ use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Converter
 {
@@ -47,12 +44,10 @@ class Converter
      * Create a new converter instance.
      *
      * @param  string  $folder  Full path of the folder for the emails.
-     * @param  Syntax  $syntax  Template language the files are written in.
      */
     private function __construct(
         private readonly Filesystem $files,
         private readonly string $folder,
-        private readonly Syntax $syntax,
     ) {
         //
     }
@@ -61,14 +56,13 @@ class Converter
      * Convert emails and check the files they include.
      *
      * @param  list<Source>  $sources
-     * @param  Syntax  $syntax  Template language the files are written in.
      * @return list<Conversion>
      *
      * @throws FileNotFoundException
      */
-    public static function convert(Filesystem $files, array $sources, string $folder, Syntax $syntax = new Variables): array
+    public static function convert(Filesystem $files, array $sources, string $folder): array
     {
-        $converter = new self($files, Source::resolve($folder), $syntax);
+        $converter = new self($files, Source::resolve($folder));
         $conversions = [];
 
         foreach ($sources as $source) {
@@ -109,50 +103,30 @@ class Converter
      */
     private function mjml(Source $source, string $contents, bool $isIncluded, ?string $parent): Conversion
     {
-        if ($isIncluded) {
-            return $this->included($source, $contents, $parent);
-        }
-
-        $script = Script::read($contents, $this->syntax);
-        $document = Parser::script($script);
-
-        if ($document->isPartial()) {
-            return $this->included($source, $contents, $parent);
-        }
-
+        $document = Parser::parse($contents);
         $linked = $document->withNodes($this->link($source, $document->nodes, $parent));
-        $translation = Translator::translate($linked->withoutBlade(), $script, $this->syntax);
+        $unsupported = self::unsupported(Expression::all($contents));
+
+        if ($isIncluded || $document->isPartial()) {
+            return new Conversion(
+                source: $source,
+                problems: self::problems($document, Checker::included($document, $parent)),
+                expressions: $unsupported,
+                variables: self::variables(self::shared($linked)),
+            );
+        }
+
+        $clean = $linked->withoutBlade();
+        $blade = Writer::write($clean);
         $checker = Checker::email($document);
 
         return new Conversion(
             source: $source,
-            blade: Writer::write($translation),
+            blade: $blade,
             problems: self::problems($document, $checker),
-            expressions: $translation->unsupported(),
-            variables: $translation->variables,
+            expressions: $unsupported,
+            variables: self::printed(self::variables([$clean->email()]), $blade),
             missing: $checker->missing(),
-        );
-    }
-
-    /**
-     * Check a file with components that emails load.
-     *
-     * @throws FileNotFoundException
-     */
-    private function included(Source $source, string $contents, ?string $parent): Conversion
-    {
-        // Emails load this file just as it is, and nothing in there knows the language
-        // it is written in. We will check what the package is going to read, and
-        // only fill in the variables that mean the same without the language.
-        $document = Parser::parse($contents);
-        $linked = $document->withNodes($this->link($source, $document->nodes, $parent));
-        $translation = $this->translate($contents);
-
-        return new Conversion(
-            source: $source,
-            problems: self::problems($document, Checker::included($document, $parent)),
-            expressions: $translation->unfilled(),
-            variables: self::variables(self::shared($linked), $translation->foreign()),
         );
     }
 
@@ -163,30 +137,13 @@ class Converter
     {
         Parser::code($contents);
 
+        $expressions = Expression::all($contents);
+
         if ($type === IncludeType::Css) {
-            return new Conversion($source, expressions: $this->translate($contents, isFilled: false)->unfilled());
+            return new Conversion($source, expressions: $expressions);
         }
 
-        $translation = $this->translate($contents);
-
-        return new Conversion(
-            source: $source,
-            expressions: $translation->unfilled(),
-            variables: self::variables([new Text($contents, 1)], $translation->foreign()),
-        );
-    }
-
-    /**
-     * Translate the contents of an included file as a single text.
-     *
-     * @param  bool  $isFilled  Whether emails fill in its variables.
-     */
-    private function translate(string $contents, bool $isFilled = true): Translation
-    {
-        $script = Script::read($contents, $this->syntax);
-        $document = new Document($isFilled ? [new Element('mj-raw', [], [], $script->contents, 1)] : []);
-
-        return Translator::translate($document, $script, $this->syntax);
+        return new Conversion($source, expressions: self::unsupported($expressions), variables: Variable::names($contents));
     }
 
     /**
@@ -201,6 +158,22 @@ class Converter
             ->sortBy('location', SORT_NATURAL)
             ->values()
             ->all();
+    }
+
+    /**
+     * Expressions that are more than a variable.
+     *
+     * @param  list<Expression>  $expressions
+     * @return list<Expression>
+     */
+    private static function unsupported(array $expressions): array
+    {
+        $unsupported = Arr::where(
+            $expressions,
+            fn (Expression $expression): bool => ! $expression->variable instanceof Variable,
+        );
+
+        return array_values($unsupported);
     }
 
     /**
@@ -225,15 +198,14 @@ class Converter
      * Names of the variables in nodes and the files they include.
      *
      * @param  list<Node>  $nodes
-     * @param  list<string>  $foreign  Names that mean something else in the nodes.
      * @return list<string>
      */
-    private static function variables(array $nodes, array $foreign): array
+    private static function variables(array $nodes): array
     {
         $names = Collection::make($nodes)
             ->flatMap(fn (Node $node): array => match (true) {
-                $node instanceof Element => self::variablesOf($node, $foreign),
-                $node instanceof Comment, $node instanceof Text => array_diff(Variable::names($node->text), $foreign),
+                $node instanceof Element => self::variablesOf($node),
+                $node instanceof Comment, $node instanceof Text => Variable::names($node->text),
                 default => [],
             })
             ->unique();
@@ -244,22 +216,31 @@ class Converter
     /**
      * Names of the variables in an element and its contents.
      *
-     * @param  list<string>  $foreign  Names that mean something else in the element.
      * @return list<string>
      */
-    private static function variablesOf(Element $element, array $foreign): array
+    private static function variablesOf(Element $element): array
     {
         if ($element->tag === 'mj-include') {
-            return array_keys($element->data);
+            return $element->data;
         }
 
         $names = Collection::make($element->attributes)
             ->push($element->html ?? '')
             ->flatMap(fn (string $text): array => Variable::names($text))
-            ->diff($foreign)
-            ->merge(self::variables($element->children, $foreign));
+            ->merge(self::variables($element->children));
 
         return array_values($names->all());
+    }
+
+    /**
+     * Names of the variables that a view uses.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    private static function printed(array $names, string $blade): array
+    {
+        return array_values(Arr::where($names, fn (string $name): bool => Str::isMatch("~\\\${$name}\b~", $blade)));
     }
 
     /**
@@ -304,6 +285,6 @@ class Converter
 
         return $element
             ->withAttribute('path', $included->pathFrom($source->folderIn($this->folder)))
-            ->withData(Arr::mapWithKeys($conversion->variables, fn (string $name): array => [$name => "\${$name}"]));
+            ->withData($conversion->variables);
     }
 }
