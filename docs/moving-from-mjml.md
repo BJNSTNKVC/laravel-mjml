@@ -5,8 +5,8 @@ changes is everything around them: data, loops and conditions are Blade's, and t
 sent, with no build step before it.
 
 To move files you already have, start with [`mjml:convert`](converting-mjml.md), which also converts the loops and
-conditions of [Handlebars, Jinja and Twig](converting-mjml.md#template-languages). This guide explains what it leaves
-for you to do, and how to write new emails.
+conditions of [Handlebars, Jinja, Nunjucks and Twig](converting-mjml.md#template-languages). This guide explains what it
+leaves for you to do, and how to write new emails.
 
 ## The same email in both
 

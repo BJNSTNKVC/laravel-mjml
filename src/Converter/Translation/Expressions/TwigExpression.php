@@ -17,7 +17,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
-use WeakMap;
 
 readonly class TwigExpression extends Expression
 {
@@ -82,18 +81,9 @@ readonly class TwigExpression extends Expression
     private const array CALLBACKS = ['filter', 'find', 'map', 'reduce', 'sort'];
 
     /**
-     * Values with HTML, as they are printed.
-     *
-     * @var WeakMap<Operand, Operand>
+     * Values that have HTML.
      */
-    private WeakMap $html;
-
-    /**
-     * Escaped values, as they were before.
-     *
-     * @var WeakMap<Operand, Operand>
-     */
-    private WeakMap $escaped;
+    private Markup $markup;
 
     /**
      * Create a new expression instance.
@@ -105,8 +95,7 @@ readonly class TwigExpression extends Expression
     {
         parent::__construct($tokens, $scope);
 
-        $this->html = new WeakMap;
-        $this->escaped = new WeakMap;
+        $this->markup = new Markup;
     }
 
     /**
@@ -144,12 +133,7 @@ readonly class TwigExpression extends Expression
         // Twig never escapes a text that is written in the template itself. The values
         // around it still are, so a choice between the two needs each of its parts
         // printed in its own way, while Blade can escape anything else by itself.
-        return match (true) {
-            $value instanceof Formula && $value->text !== null => new Literal($value->text),
-            isset($this->escaped[$value]) => new Output($this->escaped[$value]),
-            isset($this->html[$value]) => new Output($this->html[$value], isHtml: true),
-            default => new Output($value),
-        };
+        return $value instanceof Formula && $value->text !== null ? new Literal($value->text) : $this->markup->output($value);
     }
 
     /**
@@ -352,7 +336,7 @@ readonly class TwigExpression extends Expression
         $value = Formula::text($text);
 
         if (Str::isMatch('~[<>&"\']~', $text)) {
-            $this->html[$value] = $value;
+            $this->markup->add($value);
         }
 
         return $value;
@@ -365,19 +349,7 @@ readonly class TwigExpression extends Expression
      */
     private function mapping(): Operand
     {
-        $items = [];
-
-        while (! $this->tokens->skip('}')) {
-            if ($items !== []) {
-                $this->tokens->expect(',');
-            }
-
-            if (! $this->tokens->follow('}')) {
-                $items[] = $this->pair();
-            }
-        }
-
-        return Formula::map($items);
+        return Formula::map($this->sequence('}', fn (): array => $this->pair()));
     }
 
     /**
@@ -599,11 +571,7 @@ readonly class TwigExpression extends Expression
             throw new UnsupportedExpression;
         }
 
-        $raw = clone $value;
-
-        $this->html[$raw] = $value;
-
-        return $raw;
+        return $this->markup->raw($value);
     }
 
     /**
@@ -624,12 +592,7 @@ readonly class TwigExpression extends Expression
             throw new UnsupportedExpression;
         }
 
-        $escaped = Formula::call('e', Kind::Text, $value);
-
-        $this->html[$escaped] = $escaped;
-        $this->escaped[$escaped] = $value;
-
-        return $escaped;
+        return $this->markup->escape($value);
     }
 
     /**
@@ -647,11 +610,7 @@ readonly class TwigExpression extends Expression
             throw new UnsupportedExpression;
         }
 
-        $lines = Formula::call('nl2br', Kind::Text, $this->printed($value));
-
-        $this->html[$lines] = $lines;
-
-        return $lines;
+        return $this->markup->add(Formula::call('nl2br', Kind::Text, $this->markup->print($value)));
     }
 
     /**
@@ -681,8 +640,8 @@ readonly class TwigExpression extends Expression
         $test = Formula::truth($condition);
         $choice = Formula::choice($test, $value, $other);
 
-        if ($this->hasHtml($value, $other)) {
-            $this->html[$choice] = Formula::choice($test, $this->printed($value), $this->printed($other));
+        if ($this->markup->includes($value, $other)) {
+            $this->markup->add($choice, Formula::choice($test, $this->markup->print($value), $this->markup->print($other)));
         }
 
         return $choice;
@@ -697,31 +656,13 @@ readonly class TwigExpression extends Expression
 
         $fallback = Formula::fallback($value, $other);
 
-        if ($this->hasHtml($value, $other)) {
+        if ($this->markup->includes($value, $other)) {
             $exists = Formula::operation($value, '!==', Formula::nothing(), Kind::Boolean);
 
-            $this->html[$fallback] = Formula::choice($exists, $this->printed($value), $this->printed($other));
+            $this->markup->add($fallback, Formula::choice($exists, $this->markup->print($value), $this->markup->print($other)));
         }
 
         return $fallback;
-    }
-
-    /**
-     * Whether some of these values have HTML.
-     */
-    private function hasHtml(Operand ...$values): bool
-    {
-        return Arr::first($values, fn (Operand $value): bool => isset($this->html[$value])) !== null;
-    }
-
-    /**
-     * Value as HTML, escaped unless it is that already.
-     */
-    private function printed(Operand $value): Operand
-    {
-        $isPlain = $value instanceof Formula && $value->text !== null;
-
-        return $this->html[$value] ?? ($isPlain ? $value : Formula::call('e', Kind::Text, $value));
     }
 
     /**

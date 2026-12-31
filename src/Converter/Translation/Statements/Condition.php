@@ -40,11 +40,13 @@ readonly class Condition extends Block
     }
 
     /**
-     * Create the condition that a value is truthy.
+     * Create the condition that a value counts as true.
+     *
+     * @param  Check  $check  Check that tells whether it does.
      */
-    public static function that(Operand $value, Scope $scope): self
+    public static function that(Operand $value, Scope $scope, Check $check = Check::Truthy): self
     {
-        return new self($value->condition(), $value->variables, $scope);
+        return new self($value->condition($check), $value->variables, $scope);
     }
 
     /**

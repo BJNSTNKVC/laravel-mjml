@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Unit\Converter\Translation\Values;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Operand;
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Check;
 use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Formula;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
@@ -62,6 +63,21 @@ class FormulaTest extends TestCase
         $this->assertSame('$a - $a * $a', Formula::operation($a, '-', $product, Kind::Number)->php());
         $this->assertSame('-($a - $a)', Formula::negative($sum)->php());
         $this->assertSame('($a > $a) === $a', Formula::operation(Formula::operation($a, '>', $a, Kind::Boolean), '===', $a, Kind::Boolean)->php());
+    }
+
+    #[Test]
+    public function it_checks_values_as_a_language_does(): void
+    {
+        $a = Reference::variable('a');
+        $b = Reference::variable('b');
+        $any = Formula::any([$a, $b], Check::Something);
+
+        $this->assertSame('Value::isSomething($a ?? null) ? $a : $b', $any->php());
+        $this->assertSame('Value::isSomething($a ?? null) || Value::isSomething($b ?? null)', $any->condition(Check::Something));
+        $this->assertSame('Value::isSomething($a ?? null) ? $b : $a', Formula::all([$a, $b], Check::Something)->php());
+        $this->assertSame('Value::isSomething($a ?? null) ? $b : $a', Formula::choice($a, $b, $a, Check::Something)->php());
+        $this->assertSame('Value::isNothing($a ?? null)', Formula::not($a, Check::Something)->php());
+        $this->assertSame('! (Value::isSomething($a ?? null) || Value::isSomething($b ?? null))', Formula::not($any, Check::Something)->php());
     }
 
     #[Test]

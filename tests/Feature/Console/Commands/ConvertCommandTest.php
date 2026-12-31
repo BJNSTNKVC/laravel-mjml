@@ -333,6 +333,28 @@ class ConvertCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_converts_a_file_written_with_nunjucks(): void
+    {
+        $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-raw>{% for user in users|selectattr("active") %}{{ user.name|upper }}, {% endfor %}</mj-raw></mj-body></mjml>');
+
+        [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'nunjucks']);
+
+        /** @var view-string $view */
+        $view = 'mail.welcome';
+
+        $users = [['name' => 'John', 'active' => true], ['name' => 'Jane', 'active' => false]];
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Needs $users', $output);
+        $this->assertStringContainsString('There is nothing to fix.', $output);
+
+        $email = View::make($view, ['users' => $users])->render();
+
+        $this->assertStringContainsString('JOHN,', $email);
+        $this->assertStringNotContainsString('JANE,', $email);
+    }
+
+    #[Test]
     public function it_converts_a_file_written_with_twig(): void
     {
         $source = $this->write('welcome.mjml', '<mjml><mj-body><mj-raw>{% for user in users|filter(user => user.active) %}{{ user.name|upper }}, {% endfor %}</mj-raw></mj-body></mjml>');
@@ -380,6 +402,18 @@ class ConvertCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_tells_what_nunjucks_has_that_is_not_supported(): void
+    {
+        $source = $this->write('welcome.mjml', "<mjml>\n<mj-body><mj-raw>{{ name|shout }}</mj-raw></mj-body></mjml>");
+
+        [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'nunjucks']);
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString('Line 2 has {{ name|shout }}, which is not supported', $output);
+        $this->assertStringContainsString('Not everything in Nunjucks is supported', Str::squish($output));
+    }
+
+    #[Test]
     public function it_tells_what_twig_has_that_is_not_supported(): void
     {
         $source = $this->write('welcome.mjml', "<mjml>\n<mj-body><mj-raw>{{ name|shout }}</mj-raw></mj-body></mjml>");
@@ -398,7 +432,7 @@ class ConvertCommandTest extends TestCase
 
         [, $output] = $this->convert(['path' => [$source]]);
 
-        $this->assertStringContainsString('Add --syntax=handlebars, --syntax=jinja or --syntax=twig when the files are written in that language', Str::squish($output));
+        $this->assertStringContainsString('Add --syntax=handlebars, --syntax=jinja, --syntax=nunjucks or --syntax=twig when the files are written in that language', Str::squish($output));
     }
 
     #[Test]
@@ -409,7 +443,7 @@ class ConvertCommandTest extends TestCase
         [$status, $output] = $this->convert(['path' => [$source], '--syntax' => 'erb']);
 
         $this->assertSame(1, $status);
-        $this->assertStringContainsString('There is no syntax named "erb". Those there are: handlebars, jinja and twig.', Str::squish($output));
+        $this->assertStringContainsString('There is no syntax named "erb". Those there are: handlebars, jinja, nunjucks and twig.', Str::squish($output));
         $this->assertSame([], $this->views());
         $this->assertSame(1, $this->convert(['path' => [$source], '--syntax' => ''])[0]);
     }

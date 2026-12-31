@@ -265,11 +265,13 @@ readonly class Formula extends Operand
 
     /**
      * Create the formula of a value that depends on another.
+     *
+     * @param  Check  $check  Check that tells whether a value counts as true.
      */
-    public static function choice(Operand $condition, Operand $value, Operand $other): self
+    public static function choice(Operand $condition, Operand $value, Operand $other, Check $check = Check::Truthy): self
     {
         $needsBrackets = $condition instanceof self && $condition->isLoose();
-        $test = $needsBrackets ? "({$condition->condition()})" : $condition->condition();
+        $test = $needsBrackets ? "({$condition->condition($check)})" : $condition->condition($check);
 
         $formula = self::write(
             fn (callable $php): string => "{$test} ? {$php($value)} : {$php($other)}",
@@ -284,7 +286,7 @@ readonly class Formula extends Operand
             variables: self::variablesOf([$condition, $value, $other]),
             kind: $formula->kind,
             operator: '?:',
-            condition: "({$test} ? {$value->condition()} : {$other->condition()})",
+            condition: "({$test} ? {$value->condition($check)} : {$other->condition($check)})",
         );
     }
 
@@ -292,29 +294,33 @@ readonly class Formula extends Operand
      * Create the formula of values with "and" between them.
      *
      * @param  non-empty-list<Operand>  $values
+     * @param  Check  $check  Check that tells whether a value counts as true.
      */
-    public static function all(array $values): Operand
+    public static function all(array $values, Check $check = Check::Truthy): Operand
     {
-        return self::junction($values, '&&', fn (Operand $value, Operand $rest): Operand => self::choice($value, $rest, $value));
+        return self::junction($values, '&&', $check, fn (Operand $value, Operand $rest): Operand => self::choice($value, $rest, $value, $check));
     }
 
     /**
      * Create the formula of values with "or" between them.
      *
      * @param  non-empty-list<Operand>  $values
+     * @param  Check  $check  Check that tells whether a value counts as true.
      */
-    public static function any(array $values): Operand
+    public static function any(array $values, Check $check = Check::Truthy): Operand
     {
-        return self::junction($values, '||', fn (Operand $value, Operand $rest): Operand => self::choice($value, $value, $rest));
+        return self::junction($values, '||', $check, fn (Operand $value, Operand $rest): Operand => self::choice($value, $value, $rest, $check));
     }
 
     /**
      * Create the formula of a value with "not" in front.
+     *
+     * @param  Check  $check  Check that tells whether a value counts as true.
      */
-    public static function not(Operand $value): self
+    public static function not(Operand $value, Check $check = Check::Truthy): self
     {
         $isPlain = ! $value instanceof self || $value->condition === null;
-        $php = $isPlain ? Check::Falsy->php($value) : "! {$value->clause()}";
+        $php = $isPlain ? $check->opposite()->php($value) : "! {$value->clause($check)}";
 
         return new self($php, $php, $value->variables, Kind::Boolean, Str::startsWith($php, 'Value::') ? null : '!');
     }
@@ -344,12 +350,12 @@ readonly class Formula extends Operand
     }
 
     /**
-     * Write the condition that the value is truthy.
+     * Write the condition that the value passes a check.
      */
     #[Override]
-    public function condition(): string
+    public function condition(Check $check = Check::Truthy): string
     {
-        return $this->condition ?? parent::condition();
+        return $this->condition ?? parent::condition($check);
     }
 
     /**
@@ -376,14 +382,14 @@ readonly class Formula extends Operand
      * @param  non-empty-list<Operand>  $values
      * @param  callable(Operand, Operand): Operand  $choose  Chooses between a value and those after it.
      */
-    private static function junction(array $values, string $operator, callable $choose): Operand
+    private static function junction(array $values, string $operator, Check $check, callable $choose): Operand
     {
         if (count($values) === 1) {
             return $values[0];
         }
 
         $condition = Collection::make($values)
-            ->map(fn (Operand $value): string => $value instanceof self ? $value->clause() : $value->condition())
+            ->map(fn (Operand $value): string => $value instanceof self ? $value->clause($check) : $value->condition($check))
             ->implode(" {$operator} ");
 
         $last = array_pop($values);
@@ -403,11 +409,11 @@ readonly class Formula extends Operand
     /**
      * Write its condition, with brackets where needed.
      */
-    private function clause(): string
+    private function clause(Check $check): string
     {
         $needsBrackets = in_array($this->operator, ['&&', '||'], true) || $this->isLoose();
 
-        return $needsBrackets ? "({$this->condition()})" : $this->condition();
+        return $needsBrackets ? "({$this->condition($check)})" : $this->condition($check);
     }
 
     /**

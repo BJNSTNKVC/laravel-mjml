@@ -66,14 +66,23 @@ class Translator
     private array $hidden = [];
 
     /**
+     * Names that end with each loop, by its mark.
+     *
+     * @var array<int, array<string, bool>>
+     */
+    private array $kept = [];
+
+    /**
      * Create a new translator instance.
      *
      * @param  Scope  $scope  Scope of what is translated next.
+     * @param  array<int, array<string, bool>>  $known  Names that end with each loop, from a draft.
      */
     private function __construct(
         private readonly Script $script,
         private readonly Syntax $syntax,
         private Scope $scope,
+        private readonly array $known = [],
     ) {
         //
     }
@@ -92,7 +101,7 @@ class Translator
 
         $scope = Scope::email([...$draft->variables, ...$draft->scope->taken], $draft->assigned);
 
-        return (new self($script, $syntax, $scope))->document($document);
+        return (new self($script, $syntax, $scope, $draft->kept))->document($document);
     }
 
     /**
@@ -350,7 +359,7 @@ class Translator
         $outline = new Outline($this->roles($marks));
         $before = null;
 
-        /** @var array<int, array{int, Branches}> $blocks */
+        /** @var array<int, array{int, Branches, int}> $blocks */
         $blocks = [];
 
         foreach ($items as $index => $item) {
@@ -366,7 +375,7 @@ class Translator
 
             if ($block !== null) {
                 $branches = new Branches($this->scope, $this->block($block, $isInline));
-                $blocks += array_fill_keys(array_slice($block, 1), [$item, $branches]);
+                $blocks += array_fill_keys(array_slice($block, 1), [$item, $branches, count($this->variables)]);
 
                 $this->scope = $branches->first();
             } elseif (Arr::exists($blocks, $item)) {
@@ -389,8 +398,9 @@ class Translator
      * Leave a part of a block for what comes next.
      *
      * @param  int  $first  Mark that starts the block.
+     * @param  int  $count  Number of variables found before its contents.
      */
-    private function leave(int $mark, Outline $outline, int $first, Branches $branches): void
+    private function leave(int $mark, Outline $outline, int $first, Branches $branches, int $count): void
     {
         if (! $outline->isEnd($mark)) {
             $this->scope = $branches->next($this->scope);
@@ -399,6 +409,10 @@ class Translator
         }
 
         $this->scope = $branches->finish($this->scope);
+
+        $read = array_slice($this->variables, $count);
+
+        $this->kept[$first] = Arr::mapWithKeys($branches->own(), fn (string $name): array => [$name => in_array($name, $read, true)]);
 
         $condition = $branches->condition();
 
@@ -433,6 +447,10 @@ class Translator
     private function block(array $marks, bool $isInline): array
     {
         $block = $this->read($marks[0]);
+
+        if ($block instanceof Loop) {
+            $block = $block->keep($this->known[$marks[0]] ?? []);
+        }
 
         if (! $block instanceof Block || ($isInline && ! $block instanceof Condition)) {
             return [];

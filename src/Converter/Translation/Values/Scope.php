@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Converter\Translation\Values;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Reach;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Assignment;
 use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Illuminate\Support\Arr;
@@ -78,17 +79,23 @@ readonly class Scope
      *
      * @param  string  $item  Variable with the item.
      * @param  string  $key  Variable with its key.
-     * @param  bool  $isShared  Whether its assignments go on after it.
+     * @param  Reach  $reach  Where its assignments end.
      */
-    public function loop(string $item, string $key, bool $isShared = false): self
+    public function loop(string $item, string $key, Reach $reach = Reach::Item): self
     {
+        $names = match ($reach) {
+            Reach::Item => $this->names,
+            Reach::Loop => $this->untyped(),
+            Reach::Email => $this->recurring(),
+        };
+
         return new self(
             [...$this->taken, $item, $key],
             $this->assigned,
             $this->contexts,
-            $isShared ? $this->recurring() : $this->names,
+            $names,
             [...$this->loops, $key],
-            $isShared ? null : [],
+            $reach === Reach::Item ? [] : null,
         );
     }
 
@@ -102,11 +109,22 @@ readonly class Scope
         $scope = $this;
 
         foreach ($names as $name) {
-            $variable = $scope->pick($name);
-            $scope = $scope->with([$name => Reference::local($variable)])->take([$variable]);
+            $scope = $scope->rename([$name => $scope->pick($name)]);
         }
 
         return $scope;
+    }
+
+    /**
+     * Create the scope of names with variables of their own.
+     *
+     * @param  array<string, string>  $variables  Variables by the name they stand for.
+     */
+    public function rename(array $variables): self
+    {
+        $names = Arr::map($variables, fn (string $variable): Reference => Reference::local($variable));
+
+        return $this->with($names)->take(array_values($variables));
     }
 
     /**
@@ -130,6 +148,34 @@ readonly class Scope
             ->all();
 
         return new self($this->taken, $this->assigned, $this->contexts, $restored, $this->loops, $this->own);
+    }
+
+    /**
+     * Names that another scope does not have.
+     *
+     * @return list<string>
+     */
+    public function beyond(self $other): array
+    {
+        return array_keys(array_diff_key($this->names, $other->names));
+    }
+
+    /**
+     * Names that keep their value in a loop.
+     *
+     * @param  self  $inside  Scope at the start of the loop.
+     * @param  list<self>  $ends  Scopes at the end of its parts.
+     * @return list<string>
+     */
+    public function unchanged(self $inside, array $ends): array
+    {
+        $names = Collection::make($this->names)
+            ->keys()
+            ->filter(fn (string $name): bool => Collection::make($ends)->every(
+                fn (self $end): bool => in_array($end->named($name), [$inside->named($name), $this->named($name)], true),
+            ));
+
+        return array_values($names->all());
     }
 
     /**
@@ -312,7 +358,17 @@ readonly class Scope
             ->mapWithKeys(fn (string $name): array => [$name => Reference::possible($name)])
             ->all();
 
-        return [...$assigned, ...Arr::map($this->names, fn (Reference $value): Reference => $value->untyped())];
+        return [...$assigned, ...$this->untyped()];
+    }
+
+    /**
+     * Names whose value can become one of another kind.
+     *
+     * @return array<string, Reference>
+     */
+    private function untyped(): array
+    {
+        return Arr::map($this->names, fn (Reference $value): Reference => $value->untyped());
     }
 
     /**

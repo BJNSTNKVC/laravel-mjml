@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Tests\Unit\Converter\Translation\Values;
 
 use Bjnstnkvc\Mjml\Converter\Translation\Enums\Kind;
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Reach;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
 use PHPUnit\Framework\Attributes\Test;
@@ -63,7 +64,7 @@ class ScopeTest extends TestCase
     #[Test]
     public function it_shares_assignments_with_a_loop(): void
     {
-        $scope = Scope::email(assigned: ['total', 'this'])->loop('item', 'key', isShared: true);
+        $scope = Scope::email(assigned: ['total', 'this'])->loop('item', 'key', reach: Reach::Email);
 
         $this->assertSame('$total ?? null', $scope->find('total')?->php());
         $this->assertSame('$total', $scope->assign('total', Kind::Number)?->find('total')?->php());
@@ -73,13 +74,45 @@ class ScopeTest extends TestCase
     #[Test]
     public function it_forgets_the_kind_of_a_value_that_a_loop_can_change(): void
     {
-        $scope = Scope::email()->assign('total', Kind::Number)?->loop('item', 'key', isShared: true);
+        $scope = Scope::email()->assign('total', Kind::Number)?->loop('item', 'key', reach: Reach::Email);
 
         $total = $scope?->find('total');
 
         $this->assertInstanceOf(Reference::class, $total);
         $this->assertSame('$total', $total->php());
         $this->assertSame(Kind::Unknown, $total->kind);
+    }
+
+    #[Test]
+    public function it_only_shares_the_names_from_before_with_a_loop(): void
+    {
+        $scope = Scope::email(assigned: ['total', 'last'])->assign('total', Kind::Number)?->loop('item', 'key', reach: Reach::Loop);
+
+        $this->assertSame('$total', $scope?->named('total')?->php());
+        $this->assertSame(Kind::Unknown, $scope->named('total')->kind);
+        $this->assertNotInstanceOf(Reference::class, $scope->named('last'));
+    }
+
+    #[Test]
+    public function it_gives_names_a_variable_of_their_own(): void
+    {
+        $scope = Scope::email(['total'])->rename(['total' => 'total2']);
+
+        $this->assertSame('$total2', $scope->find('total')?->php());
+        $this->assertSame('total3', $scope->pick('total'));
+        $this->assertSame(['total'], $scope->beyond(Scope::email()));
+        $this->assertSame([], $scope->beyond($scope));
+    }
+
+    #[Test]
+    public function it_tells_which_names_keep_their_value_in_a_loop(): void
+    {
+        $email = Scope::email()->assign('sizes', Kind::List)?->assign('total', Kind::Number) ?? Scope::email();
+        $loop = $email->loop('item', 'key', reach: Reach::Loop);
+        $end = $loop->assign('total', Kind::Number) ?? $loop;
+
+        $this->assertSame(['sizes', 'total'], $email->unchanged($loop, [$loop, $email]));
+        $this->assertSame(['sizes'], $email->unchanged($loop, [$end, $email]));
     }
 
     #[Test]

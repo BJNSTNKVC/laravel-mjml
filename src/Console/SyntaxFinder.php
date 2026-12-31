@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Console;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Handlebars;
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Jinja;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Nunjucks;
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Twig;
 use Illuminate\Support\Str;
 
@@ -20,6 +21,7 @@ class SyntaxFinder
     private const array SYNTAXES = [
         'handlebars' => Handlebars::class,
         'jinja' => Jinja::class,
+        'nunjucks' => Nunjucks::class,
         'twig' => Twig::class,
     ];
 

@@ -36,6 +36,25 @@ abstract class Filter
     }
 
     /**
+     * Round a number, up or down when asked to.
+     *
+     * @param  array<string, Operand>  $arguments
+     */
+    protected static function rounded(Operand $value, array $arguments): ?Operand
+    {
+        $method = $arguments['method'] ?? Formula::text('common');
+        $precision = $arguments['precision'] ?? Formula::number('0');
+        $isWhole = $precision->php() === '0';
+
+        return match ($method instanceof Formula ? $method->text : null) {
+            'common' => $isWhole ? self::number('round', $value) : self::number('round', $value, $precision),
+            'ceil' => $isWhole ? self::number('ceil', $value) : null,
+            'floor' => $isWhole ? self::number('floor', $value) : null,
+            default => null,
+        };
+    }
+
+    /**
      * Create a formula, unless its filter got any arguments.
      *
      * @param  array<int|string, Operand>  $arguments

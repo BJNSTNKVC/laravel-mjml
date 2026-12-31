@@ -58,6 +58,28 @@ class Value
     }
 
     /**
+     * Whether a value counts as true in JavaScript.
+     */
+    public static function isSomething(mixed $value): bool
+    {
+        // JavaScript takes every list and object for true, also one with nothing in
+        // it. Objects that stand for a text are the exception, as the values they
+        // come from were a text there too, which is only false without letters.
+        return match (true) {
+            is_array($value), $value instanceof Countable => true,
+            default => self::isTruthy($value),
+        };
+    }
+
+    /**
+     * Whether a value counts as false in JavaScript.
+     */
+    public static function isNothing(mixed $value): bool
+    {
+        return ! self::isSomething($value);
+    }
+
+    /**
      * Number of items or characters, or its own length.
      */
     public static function length(mixed $value): mixed
@@ -107,6 +129,37 @@ class Value
         $areComparable = (self::isNumber($value) && self::isNumber($other)) || (is_array($value) && is_array($other));
 
         return $areComparable ? $value == $other : $value === $other;
+    }
+
+    /**
+     * Whether two values are the same, with the same type.
+     */
+    public static function identical(mixed $value, mixed $other): bool
+    {
+        return is_bool($value) === is_bool($other) && self::equals($value, $other);
+    }
+
+    /**
+     * Whether two values are the same, whatever their type.
+     */
+    public static function alike(mixed $value, mixed $other): bool
+    {
+        [$value, $other] = [self::plain($value), self::plain($other)];
+
+        // JavaScript turns a text into a number before it compares it with one, and
+        // takes a text without anything in it for zero. Two texts are never read
+        // as numbers though, where PHP would do so when both of them look it.
+        if (is_string($value) && self::isNumber($other)) {
+            [$value, $other] = [$other, $value];
+        }
+
+        if (self::isNumber($value) && is_string($other)) {
+            $text = Str::trim($other);
+
+            return $text === '' ? $value == 0 : is_numeric($text) && $value == $text;
+        }
+
+        return self::equals($value, $other);
     }
 
     /**
@@ -181,6 +234,41 @@ class Value
     }
 
     /**
+     * Add up two numbers, or join them as texts.
+     */
+    public static function add(mixed $value, mixed $other): float|int|string
+    {
+        [$value, $other] = [self::plain($value), self::plain($other)];
+
+        if (is_numeric($value ?? 0) && is_numeric($other ?? 0)) {
+            return ($value ?? 0) + ($other ?? 0);
+        }
+
+        $texts = Collection::make([$value, $other])->map(fn (mixed $part): string => is_scalar($part) ? (string) $part : '');
+
+        return $texts->implode('');
+    }
+
+    /**
+     * Numbers up to an end, from zero or a start.
+     *
+     * @return list<int>
+     */
+    public static function range(?int $start, ?int $end = null, ?int $step = 1): array
+    {
+        [$start, $end] = $end === null ? [0, $start ?? 0] : [$start ?? 0, $end];
+
+        $step = $step === null || $step === 0 ? 1 : $step;
+        $numbers = [];
+
+        for ($number = $start; $step > 0 ? $number < $end : $number > $end; $number += $step) {
+            $numbers[] = $number;
+        }
+
+        return $numbers;
+    }
+
+    /**
      * Round a number to a number of decimals.
      */
     public static function round(float|int|string|null $value, int $decimals = 0): float
@@ -205,12 +293,16 @@ class Value
 
     /**
      * Text with a capital at the start of each word.
+     *
+     * @param  string  $signs  Characters that a word can come after, besides spaces.
      */
-    public static function title(Stringable|float|int|string|null $value): string
+    public static function title(Stringable|float|int|string|null $value, string $signs = '-({[<'): string
     {
+        $pattern = '~(?<=[\s'.preg_quote($signs, '~').'])~u';
+
         return Str::of((string) $value)
             ->lower()
-            ->split('~(?<=[-\s({[<])~u')
+            ->split($pattern)
             ->map(fn (string $word): string => Str::ucfirst($word))
             ->implode('');
     }

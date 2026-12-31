@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Translation\Contracts;
 
+use Bjnstnkvc\Mjml\Converter\Translation\Enums\Check;
 use Bjnstnkvc\Mjml\Converter\Translation\Expressions\Tokens;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Assignment;
 use Bjnstnkvc\Mjml\Converter\Translation\Statements\Condition;
@@ -14,6 +15,7 @@ use Bjnstnkvc\Mjml\Converter\Translation\Statements\Otherwise;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Role;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
 use Bjnstnkvc\Mjml\Exceptions\UnsupportedExpression;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -37,16 +39,18 @@ abstract readonly class TagSyntax implements Syntax
     /**
      * Create a new syntax instance.
      *
-     * @param  string  $verbatim  Tag around contents the language leaves alone.
-     * @param  string  $branch  Tag of another part with a condition.
+     * @param  list<string>  $verbatim  Tags around contents the language leaves alone.
+     * @param  list<string>  $branches  Tags of another part with a condition.
      * @param  array<string, string>  $spaces  Patterns of the spaces that signs take away, if any.
      * @param  list<string>  $blocks  Other tags that have contents and an end.
+     * @param  Check  $check  Check that tells whether a value counts as true.
      */
     public function __construct(
-        private string $verbatim,
-        private string $branch,
+        private array $verbatim,
+        private array $branches,
         private array $spaces,
         private array $blocks,
+        private Check $check = Check::Truthy,
     ) {
         $signs = Collection::make($spaces)->keys()->map(fn (string $sign): string => preg_quote($sign, '~'));
 
@@ -92,7 +96,7 @@ abstract readonly class TagSyntax implements Syntax
         $tag = Str::match('~^\w+~', $body);
 
         return match (true) {
-            in_array($tag, [$this->branch, 'else'], true) => Role::continues(),
+            in_array($tag, [...$this->branches, 'else'], true) => Role::continues(),
             $this->opens($tag, $body) => Role::opens($tag),
             $tag === 'set' => Role::assigns(),
             Str::startsWith($tag, 'end') => Role::closes(Str::after($tag, 'end')),
@@ -148,7 +152,7 @@ abstract readonly class TagSyntax implements Syntax
     {
         $isCapture = Str::isMatch('~^set\s+\w+\s*(?:\|.*)?$~sD', $body);
 
-        return $isCapture || in_array($tag, ['if', 'for', $this->verbatim, ...$this->blocks], true);
+        return $isCapture || in_array($tag, ['if', 'for', ...$this->verbatim, ...$this->blocks], true);
     }
 
     /**
@@ -162,7 +166,7 @@ abstract readonly class TagSyntax implements Syntax
 
         $tokens->finish();
 
-        return Condition::that($value, $scope);
+        return Condition::that($value, $scope, $this->check);
     }
 
     /**
@@ -173,13 +177,14 @@ abstract readonly class TagSyntax implements Syntax
     private function tag(string $body, Scope $scope): ?Statement
     {
         $tokens = Tokens::read($body);
+        $name = $tokens->take();
 
-        return match ($tokens->take()) {
-            'if' => $this->condition($tokens, $scope),
-            $this->branch => new Otherwise($this->condition($tokens, $scope)),
-            'else' => self::otherwise($tokens),
-            'for' => $this->loop($tokens, $scope),
-            'set' => $this->assignment($tokens, $scope),
+        return match (true) {
+            $name === 'if' => $this->condition($tokens, $scope),
+            in_array($name, $this->branches, true) => new Otherwise($this->condition($tokens, $scope)),
+            $name === 'else' => self::otherwise($tokens),
+            $name === 'for' => $this->loop($tokens, $scope),
+            $name === 'set' => $this->assignment($tokens, $scope),
             default => null,
         };
     }
@@ -207,7 +212,7 @@ abstract readonly class TagSyntax implements Syntax
 
         $tokens->expect('=');
 
-        $value = $this->expression($tokens, $scope)->value();
+        $value = $this->expression($tokens, $scope)->assigned();
 
         $tokens->finish();
 
@@ -241,7 +246,7 @@ abstract readonly class TagSyntax implements Syntax
     {
         return Str::of($expression)
             ->replaceMatches("~^\s*{$this->start()}(?:{$this->after('%}')})?~", '')
-            ->replaceMatches("~{$this->before('\{%')}{$this->end()}\s*$~D", '')
+            ->replaceMatches("~{$this->before('\{%')}{$this->end($this->names())}\s*$~D", '')
             ->toString();
     }
 
@@ -250,15 +255,25 @@ abstract readonly class TagSyntax implements Syntax
      */
     private function start(): string
     {
-        return "\{%{$this->sign}?\s*+{$this->verbatim}\s*+{$this->sign}?%}";
+        return "\{%{$this->sign}?\s*+(?<verbatim>{$this->names()})\s*+{$this->sign}?%}";
     }
 
     /**
      * Pattern of the tag that ends contents left alone.
+     *
+     * @param  string  $name  Pattern of its name, the same as the start by default.
      */
-    private function end(): string
+    private function end(string $name = '\k<verbatim>'): string
     {
-        return "\{%{$this->sign}?\s*+end{$this->verbatim}\s*+{$this->sign}?%}";
+        return "\{%{$this->sign}?\s*+end{$name}\s*+{$this->sign}?%}";
+    }
+
+    /**
+     * Pattern of the names of tags around contents left alone.
+     */
+    private function names(): string
+    {
+        return '(?:'.Arr::join($this->verbatim, '|').')';
     }
 
     /**

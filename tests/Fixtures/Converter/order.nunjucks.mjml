@@ -1,0 +1,71 @@
+{# Sent after an order, never to <mj-text> guests #}
+{% set shop = 'Lorem & Co' %}
+<mjml lang="{{ language or 'en' }}">
+  <mj-head>
+    <mj-title>Order {{ order.number }}{% if order.paid %} (paid){% endif %}</mj-title>
+    <mj-style>
+      .note { color: {{ '#ffffff' if dark else '#000000' }}; }
+    </mj-style>
+  </mj-head>
+  <mj-body css-class="order{% if vip %} vip{% elseif order.total >= 100 and not order.paid %} large{% else %} small{% endif %}">
+    <mj-section>
+      <mj-column>
+        <!-- {# Not for readers #}Greeting of {{ name }} -->
+        <mj-text>
+          Hello {{ name|title }}{% if not vip %}, thank you{% endif %}!
+          {% if coupons.length or messages|length > 0 %}Never shown{% endif %}
+          {% if coupons %}An empty list counts as true.{% endif %}
+          {% if order.status in ['open', 'sent'] and order.status !== 'sent' %}It is {{ order.status.toUpperCase() }}.{% endif %}
+          {%- if order.number == '42' %} Discount: {{ order.discount }}{% endif %}
+        </mj-text>
+        <mj-raw>{% if order.note %}</mj-raw>
+        <mj-text css-class="note">{{ order.note|safe }}</mj-text>
+        <mj-raw>{% endif %}</mj-raw>
+        {% if not order.paid %}
+        <mj-button href="{{ order.url }}?to={{ email|urlencode }}">Pay {{ order.total.toFixed(2) }}</mj-button>
+        {% endif %}
+      </mj-column>
+    </mj-section>
+    <mj-raw>{% set color = '#000000' %}</mj-raw>
+    <mj-raw>{% if vip %}{% set thanks = 'Thank you' %}{% else %}{% set thanks = 'Thanks' %}{% endif %}</mj-raw>
+    <mj-raw>{% for product in order.products %}</mj-raw>
+    <mj-raw>{% if loop.last %}{% set color = '#c2410c' %}{% endif %}</mj-raw>
+    <mj-section css-class="product-{{ loop.index0 }}{% if loop.last %} last{% endif %}">
+      <mj-column width="30%">
+        <mj-image alt="{{ product.name }}" src="{{ product.image }}" />
+      </mj-column>
+      <mj-column width="70%">
+        <mj-text>
+          {% set amount = product.sizes.length %}
+          <b style="color:{{ color }};">{{ product.name }}</b> ({{ amount }}) for {{ name }}, {{ loop.index }} of {{ loop.length }} in {{ order.number }}
+          {% if previous %}After {{ previous }}{% endif %}
+          {% set previous = product.name %}
+          <ul>
+            {% for size in product.sizes %}
+              <li>{{ loop.index }}. {{ product.name + ' in ' + size }}{% if not loop.last %},{% endif %}</li>
+            {% else %}
+              <li>One size (for all)</li>
+            {% endfor %}
+          </ul>
+          {{ product.sizes|join(' / ') or 'No sizes' }}
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-raw>{% endfor %}</mj-raw>
+    {% asyncEach message in messages %}
+    <mj-section><mj-column><mj-text>Never shown</mj-text></mj-column></mj-section>
+    {% else %}
+    <mj-section><mj-column><mj-text color="{{ color }}">{{ thanks }}, {{ name }}! No messages from {{ shop }}</mj-text></mj-column></mj-section>
+    {% endeach %}
+    <mj-section>
+      <mj-column>
+        <mj-table>
+          {% for place, line in order.address.lines %}
+          <tr><td>{{ place|capitalize }}</td><td>{{ line }}</td><td>{{ order.address.city }}</td></tr>
+          {% endfor %}
+          <tr><td>{{ countries[order.address.country] }}</td><td>{{ '{{' }} city {{ '}}' }}</td><td>{% raw %}{{ city }}{% endraw %}</td></tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

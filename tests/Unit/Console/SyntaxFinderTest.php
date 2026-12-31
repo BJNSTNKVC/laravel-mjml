@@ -7,6 +7,7 @@ namespace Bjnstnkvc\Mjml\Tests\Unit\Console;
 use Bjnstnkvc\Mjml\Console\SyntaxFinder;
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Handlebars;
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Jinja;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Nunjucks;
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Twig;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -19,6 +20,7 @@ class SyntaxFinderTest extends TestCase
         $this->assertInstanceOf(Handlebars::class, SyntaxFinder::find('handlebars'));
         $this->assertInstanceOf(Handlebars::class, SyntaxFinder::find('Handlebars'));
         $this->assertInstanceOf(Jinja::class, SyntaxFinder::find('jinja'));
+        $this->assertInstanceOf(Nunjucks::class, SyntaxFinder::find('nunjucks'));
         $this->assertInstanceOf(Twig::class, SyntaxFinder::find('twig'));
         $this->assertNull(SyntaxFinder::find('blade'));
         $this->assertNull(SyntaxFinder::find(''));
@@ -27,6 +29,6 @@ class SyntaxFinderTest extends TestCase
     #[Test]
     public function it_names_the_template_languages(): void
     {
-        $this->assertSame(['handlebars', 'jinja', 'twig'], SyntaxFinder::names());
+        $this->assertSame(['handlebars', 'jinja', 'nunjucks', 'twig'], SyntaxFinder::names());
     }
 }
