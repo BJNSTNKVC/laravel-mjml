@@ -29,15 +29,13 @@ readonly class Translation
      * @param  Script  $script  Expressions of the file.
      * @param  array<int, Statement>  $statements  What became of the supported ones, by mark.
      * @param  list<string>  $variables  Names of the variables the email needs.
-     * @param  list<string>  $passed  Names of those that its includes need.
-     * @param  list<int>  $hidden  Marks in comments that readers never get.
+     * @param  list<int>  $hidden  Marks that readers never get.
      */
     public function __construct(
         public Document $document,
         public Script $script,
         public array $statements,
         public array $variables,
-        private array $passed,
         private array $hidden,
     ) {
         //
@@ -64,16 +62,18 @@ readonly class Translation
     }
 
     /**
-     * Names of the variables an included file needs.
+     * Names that only mean something else in an included file.
      *
      * @return list<string>
      */
-    public function shared(): array
+    public function foreign(): array
     {
-        $names = Collection::make($this->filled())
-            ->map(fn (Variable $variable): string => $variable->name)
-            ->merge($this->passed)
-            ->unique();
+        $filled = Arr::map($this->filled(), fn (Variable $variable): string => $variable->name);
+
+        $names = Collection::make($this->unfilled())
+            ->map(fn (Expression $expression): ?string => $expression->variable?->name)
+            ->whereNotNull()
+            ->diff($filled);
 
         return array_values($names->all());
     }

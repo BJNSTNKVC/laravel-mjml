@@ -44,25 +44,17 @@ class Writer
     /**
      * Create a new writer instance.
      *
-     * @param  Printer|null  $printer  Printer of what is written in another template language.
+     * @param  Printer  $printer  Printer of what is written in a template language.
      */
-    private function __construct(private readonly ?Printer $printer = null)
+    private function __construct(private readonly Printer $printer)
     {
         //
     }
 
     /**
-     * Write the email of a document as a Blade view.
-     */
-    public static function write(Document $document): string
-    {
-        return (new self)->document($document);
-    }
-
-    /**
      * Write a translated email as a Blade view.
      */
-    public static function translation(Translation $translation): string
+    public static function write(Translation $translation): string
     {
         $view = (new self(new Printer($translation)))->document($translation->document);
 
@@ -95,8 +87,8 @@ class Writer
         $email = $document->email();
 
         $nodes = Collection::make($document->nodes)->flatMap(fn (Node $node): array => match (true) {
-            $node instanceof Comment => [new Directive(new Note($this->restore($node->text)), $node->line)],
-            $node instanceof Text => $this->printer?->notes($node) ?? [],
+            $node instanceof Comment => [new Directive(new Note($this->printer->restore($node->text)), $node->line)],
+            $node instanceof Text => $this->printer->notes($node),
             $node === $email, $node instanceof Directive => [$node],
             default => [],
         });
@@ -209,7 +201,7 @@ class Writer
         $attributes = Collection::make($element->attributes)
             ->filter(fn (string $value, int|string $name): bool => self::accepts((string) $name))
             ->map(fn (string $value, int|string $name): string => $name.'='.self::quote(
-                $isCompiled ? $this->attribute($value) : $this->text($value),
+                $isCompiled ? $this->printer->attribute($value) : $this->text($value),
             ))
             ->merge(self::data($element->data));
 
@@ -231,27 +223,7 @@ class Writer
      */
     private function text(string $html): string
     {
-        return match (true) {
-            ! $this->printer instanceof Printer => Escaper::html($html),
-            Str::isMatch(self::PREFORMATTED, $html) => $this->printer->preformatted($html),
-            default => $this->printer->html($html),
-        };
-    }
-
-    /**
-     * Put the expressions back in a text.
-     */
-    private function restore(string $text): string
-    {
-        return $this->printer?->restore($text) ?? $text;
-    }
-
-    /**
-     * Write a component's attribute in which only expressions run.
-     */
-    private function attribute(string $value): string
-    {
-        return $this->printer?->attribute($value) ?? Escaper::attribute($value);
+        return Str::isMatch(self::PREFORMATTED, $html) ? $this->printer->preformatted($html) : $this->printer->html($html);
     }
 
     /**
@@ -290,7 +262,7 @@ class Writer
      */
     private function comment(string $text): string
     {
-        $source = $this->restore($text);
+        $source = $this->printer->restore($text);
 
         // Blade also compiles the components in an HTML comment, so those that were
         // taken out of an email this way would take part in it again. A comment of

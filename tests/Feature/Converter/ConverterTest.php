@@ -7,6 +7,10 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Converter;
 use Bjnstnkvc\Mjml\Converter\Converter;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
 use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Handlebars;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Jinja;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Nunjucks;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Twig;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Variables;
 use Bjnstnkvc\Mjml\Converter\Values\Conversion;
 use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Source;
@@ -205,10 +209,63 @@ class ConverterTest extends TestCase
     #[DataProvider('data')]
     public function it_passes_the_variables_of_a_file_on_to_it(string $include, array $files, string $expected, array $variables): void
     {
-        [$conversion] = $this->convert(['email.mjml' => "<mjml><mj-body>{$include}</mj-body></mjml>", ...$files]);
+        foreach (self::syntaxes() as $syntax) {
+            [$conversion] = $this->convert(['email.mjml' => "<mjml><mj-body>{$include}</mj-body></mjml>", ...$files], $syntax);
 
-        $this->assertStringContainsString("        {$expected}\n", $conversion->blade ?? '');
-        $this->assertSame($variables, $conversion->variables);
+            $this->assertStringContainsString("        {$expected}\n", $conversion->blade ?? '', $syntax->name());
+            $this->assertSame($variables, $conversion->variables, $syntax->name());
+        }
+    }
+
+    #[Test]
+    public function it_fills_in_the_comments_and_texts_of_a_file(): void
+    {
+        foreach (self::syntaxes() as $syntax) {
+            [$conversion] = $this->convert([
+                'email.mjml' => '<mjml><mj-body><mj-include path="a.mjml" /></mj-body></mjml>',
+                'a.mjml' => '<!-- {{ name }} --><mj-section><mj-column>{{ note }}<mj-text>{{ order.id }}</mj-text></mj-column></mj-section>',
+            ], $syntax);
+
+            $view = "{$this->folder}/views/mail/{$syntax->name()}.blade.php";
+
+            File::put($view, (string) $conversion->blade);
+
+            $email = View::file($view, ['name' => 'John', 'note' => 'Lorem', 'order' => ['id' => 42]])->render();
+
+            $this->assertSame(['name', 'note', 'order'], $conversion->variables, $syntax->name());
+            $this->assertStringContainsString('<!-- John -->', $email, $syntax->name());
+            $this->assertStringContainsString('>42</div>', $email, $syntax->name());
+            $this->assertStringNotContainsString('{{', $email, $syntax->name());
+        }
+    }
+
+    #[Test]
+    public function it_only_names_the_variables_that_an_email_prints(): void
+    {
+        $body = '<mj-section {{a}}="{{ b }}"><mj-include path="a.mjml" data="{{ c }}" /></mj-section><!-- <mj-raw>{{ d }}</mj-raw> -->';
+
+        foreach (self::syntaxes() as $syntax) {
+            [$conversion] = $this->convert([
+                'email.mjml' => "{{ e }}<!-- {{ f }} --><mjml lang=\"{{ name }}\"><mj-body>{$body}</mj-body></mjml>",
+                'a.mjml' => '<mj-column></mj-column>',
+            ], $syntax);
+
+            $this->assertSame(['name'], $conversion->variables, $syntax->name());
+            $this->assertSame([], $conversion->expressions, $syntax->name());
+            $this->assertStringContainsString('Attribute {{a}} has a name', self::problems($conversion), $syntax->name());
+        }
+    }
+
+    #[Test]
+    public function it_names_a_component_with_a_placeholder_in_its_name_as_written(): void
+    {
+        foreach (self::syntaxes() as $syntax) {
+            [$conversion] = $this->convert(['email.mjml' => '<mjml><mj-body><mj-{{a}}>John</mj-{{a}}></mj-body></mjml>'], $syntax);
+
+            $this->assertSame(['mj-{{a}}'], $conversion->missing, $syntax->name());
+            $this->assertCount(1, $conversion->problems, $syntax->name());
+            $this->assertStringContainsString('mj-{{a}} is not part of MJML', self::problems($conversion), $syntax->name());
+        }
     }
 
     #[Test]
@@ -219,7 +276,7 @@ class ConverterTest extends TestCase
         $conversions = $this->convert([
             'a.mjml' => "<mjml><mj-body><mj-raw>{{ email }}</mj-raw>{$include}</mj-body></mjml>",
             'b.mjml' => "<mjml><mj-body>{$include}{$include}</mj-body></mjml>",
-            'footer.mjml' => '<mj-raw>{{ name }} {{ email }}</mj-raw>',
+            'footer.mjml' => '<mj-raw>{{ name }} {!! $email !!}</mj-raw>',
         ]);
 
         $this->assertSame([['email', 'name'], ['name', 'email'], ['name', 'email']], Arr::pluck($conversions, 'variables'));
@@ -270,7 +327,7 @@ class ConverterTest extends TestCase
     #[DataProvider('bladeTags')]
     public function it_leaves_out_the_tags_of_blade_components(string $contents, string $expected): void
     {
-        foreach ([null, new Handlebars] as $syntax) {
+        foreach (self::syntaxes() as $syntax) {
             [$conversion, $official] = $this->convert([
                 'a.mjml' => "<mjml><mj-body>{$contents}</mj-body></mjml>",
                 'b.mjml' => "<mjml><mj-body>{$expected}</mj-body></mjml>",
@@ -342,7 +399,7 @@ class ConverterTest extends TestCase
             BLADE, (string) $conversion->blade);
         $this->assertStringContainsString(":data=\"['note' => data_get(\$customer, 'note')]\"", (string) $conversion->blade);
         $this->assertSame(['customers', 'c'], $conversion->variables);
-        $this->assertSame(['{{b}}', '{{upper d}}'], self::expressions($conversion));
+        $this->assertSame(['{{upper d}}'], self::expressions($conversion));
         $this->assertSame(['mj-chart'], $conversion->missing);
         $this->assertStringContainsString('Attribute pading is illegal', self::problems($conversion));
         $this->assertStringContainsString('Attribute {{b}} has a name', self::problems($conversion));
@@ -366,12 +423,14 @@ class ConverterTest extends TestCase
     #[DataProvider('failures')]
     public function it_explains_why_a_file_cannot_be_read(array $files, array $failures): void
     {
-        $messages = Collection::make($this->convert($files))
-            ->mapWithKeys(fn (Conversion $conversion): array => [$conversion->source->name() => $conversion->failure?->getMessage()])
-            ->filter()
-            ->all();
+        foreach (self::syntaxes() as $syntax) {
+            $messages = Collection::make($this->convert($files, $syntax))
+                ->mapWithKeys(fn (Conversion $conversion): array => [$conversion->source->name() => $conversion->failure?->getMessage()])
+                ->filter()
+                ->all();
 
-        $this->assertSame($failures, $messages);
+            $this->assertSame($failures, $messages, $syntax->name());
+        }
     }
 
     /**
@@ -485,9 +544,11 @@ class ConverterTest extends TestCase
             'text between tags' => [$include, ['a.mjml' => '<mj-raw></mj-raw>{{ name }}'], $named, ['name']],
             'attribute' => [$include, ['a.mjml' => '<mj-image src="{{ name }}.png" />'], $named, ['name']],
             'comment' => [$include, ['a.mjml' => '<!-- {{ name }} -->'], $named, ['name']],
+            'comment with components' => [$include, ['a.mjml' => '<!-- <mj-raw>{{ name }}</mj-raw> -->'], $named, ['name']],
+            'attributes of a whole email' => [$include, ['a.mjml' => '<mjml lang="{{ lang }}"><mj-body width="{{ width }}"></mj-body></mjml>'], $plain, []],
             'several variables' => [
                 $include,
-                ['a.mjml' => '<mj-section background-color="{{ color }}"><mj-text>{{ order.id }} {!! $order.text !!}</mj-text></mj-section>'],
+                ['a.mjml' => '<mj-section background-color="{{ color }}"><mj-text>{{ order.id }} {{ order.text }}</mj-text></mj-section>'],
                 '<mj-include path="../../a.mjml" :data="[\'color\' => $color, \'order\' => $order]" />',
                 ['color', 'order'],
             ],
@@ -590,6 +651,16 @@ class ConverterTest extends TestCase
     }
 
     /**
+     * Template languages, and the syntax for files without one.
+     *
+     * @return list<Syntax>
+     */
+    private static function syntaxes(): array
+    {
+        return [new Variables, new Handlebars, new Jinja, new Nunjucks, new Twig];
+    }
+
+    /**
      * Mistakes in a file, one per line.
      */
     private static function problems(Conversion $conversion): string
@@ -615,7 +686,7 @@ class ConverterTest extends TestCase
      * @param  array<string, string>  $files
      * @return list<Conversion>
      */
-    private function convert(array $files, ?Syntax $syntax = null): array
+    private function convert(array $files, Syntax $syntax = new Variables): array
     {
         foreach ($files as $name => $contents) {
             File::ensureDirectoryExists(dirname("{$this->folder}/{$name}"));

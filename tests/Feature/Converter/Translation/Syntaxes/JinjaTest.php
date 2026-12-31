@@ -40,7 +40,7 @@ class JinjaTest extends TestCase
             ['language', 'order', 'dark', 'vip', 'name', 'coupons', 'messages', 'email', 'countries'],
             $translation->variables,
         );
-        $this->assertSameMarkup(File::get(self::FIXTURE.'.html'), $this->html(Writer::translation($translation), $data));
+        $this->assertSameMarkup(File::get(self::FIXTURE.'.html'), $this->html(Writer::write($translation), $data));
     }
 
     /**
@@ -132,7 +132,7 @@ class JinjaTest extends TestCase
         $loop = '{% for name in prices if prices[name] > 1 %}{{ name|title }}: {{ prices[name] }}. {% endfor %}';
 
         $translation = $this->translate("<mj-section><mj-column><mj-text>{$loop}</mj-text></mj-column></mj-section>", new Jinja);
-        $email = $this->html(Writer::translation($translation), ['prices' => ['tea' => 1, 'iced coffee' => 3, 'juice' => 2]]);
+        $email = $this->html(Writer::write($translation), ['prices' => ['tea' => 1, 'iced coffee' => 3, 'juice' => 2]]);
 
         $this->assertStringContainsString('>Iced Coffee: 3. Juice: 2.<', $email);
     }
@@ -144,7 +144,7 @@ class JinjaTest extends TestCase
         $html = "{{ a|default(\"{$text}\") }}";
 
         $translation = $this->translate("<mj-section><mj-column><mj-text css-class='".Str::replace("'", '', $html)."'>{$html}</mj-text></mj-column></mj-section>", new Jinja);
-        $email = $this->html(Writer::translation($translation), ['a' => null]);
+        $email = $this->html(Writer::write($translation), ['a' => null]);
 
         $this->assertStringContainsString('>'.e($text).'<', $email);
         $this->assertStringContainsString('class="'.e(Str::replace("'", '', $text)).'"', $email);
@@ -153,7 +153,7 @@ class JinjaTest extends TestCase
     #[Test]
     public function it_imports_the_classes_that_an_email_calls(): void
     {
-        $blade = fn (string $html): string => Writer::translation($this->translate("<mj-text>{$html}</mj-text>", new Jinja));
+        $blade = fn (string $html): string => Writer::write($this->translate("<mj-text>{$html}</mj-text>", new Jinja));
 
         $this->assertStringStartsWith('<mjml>', $blade('{{ a }}'));
         $this->assertStringStartsWith("@use('Illuminate\Support\Str')\n<mjml>", $blade('{{ a|upper }}'));
@@ -190,7 +190,7 @@ class JinjaTest extends TestCase
             </mj-body></mjml>
             MJML, new Jinja);
 
-        $this->assertStringStartsWith("@php(\$color = 'red')\n<mjml>", Writer::translation($translation));
+        $this->assertStringStartsWith("@php(\$color = 'red')\n<mjml>", Writer::write($translation));
         $this->assertSame([], $translation->variables);
         $this->assertSame(<<<'BLADE'
             @php($width = 100)
@@ -214,7 +214,7 @@ class JinjaTest extends TestCase
             </mj-column></mj-section>
             MJML, new Jinja);
 
-        $email = $this->html(Writer::translation($translation));
+        $email = $this->html(Writer::write($translation));
 
         $this->assertStringContainsString('>red<', $email);
         $this->assertStringContainsString('@endphp <mj-text></mj-text>', $email);
@@ -234,7 +234,7 @@ class JinjaTest extends TestCase
             HTML;
 
         $translation = $this->translate("<mj-section><mj-column><mj-text>{$loop}</mj-text></mj-column></mj-section>", new Jinja);
-        $email = $this->html(Writer::translation($translation), ['sizes' => [9, 2]]);
+        $email = $this->html(Writer::write($translation), ['sizes' => [9, 2]]);
 
         $this->assertStringContainsString('10 red 3 black 1 black', Str::squish($email));
     }

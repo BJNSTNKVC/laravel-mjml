@@ -521,7 +521,7 @@ inside tags like `<mj-text>` isn't checked, as MJML doesn't change that either.
 
 ## Writing Blade emails
 
-`Bjnstnkvc\Mjml\Converter\Writing\Writer::write()` turns a `Document` into the contents of a Blade view, and the
+`Bjnstnkvc\Mjml\Converter\Writing\Writer::write()` turns a `Translation` into the contents of a Blade view, and the
 `mjml:convert` command saves it. The email has to render exactly as MJML renders the file, so the writer takes care of
 what Blade would read differently:
 
@@ -540,11 +540,10 @@ what Blade would read differently:
 | Component in HTML, such as in `<mj-text>`  | `@verbatim` around the HTML, as MJML leaves such tags as text |
 | Any component, with `mjml.tags` turned off | The same with `x-` in front                                   |
 
-`Escaper` takes care of placeholders, directives and PHP: apart from variables, nothing in a file may ever run.
-`Variable` decides what counts as one, and leaves out names that PHP and Laravel use themselves. `Escaper` asks Blade
-which directives there are, those of the app included. Pass everything the writer prints through `Escaper::html()`, or
-through `Escaper::attribute()` for the attributes of a component. With a [template language](#template-languages),
-`Printer` does so, through `Escaper::text()`, `Escaper::value()` and `Escaper::string()`.
+`Escaper` takes care of placeholders, directives and PHP: apart from what was [translated](#translating-expressions),
+nothing in a file may ever run. It asks Blade which directives there are, those of the app included. `Printer` passes
+everything around the translated expressions through `Escaper::text()`, or through `Escaper::value()` and
+`Escaper::string()` for the attributes of a component, so let it print all that comes from a file.
 
 Lines are indented by their depth, and an opening tag longer than 120 characters gets a line for each attribute. HTML
 moves along as a block, unless it has a `<pre>` or `white-space` in it. A test converts the fixtures of all components
@@ -556,11 +555,22 @@ and compares how they render before and after, so new components are covered on 
 `Conversion` for each, with the contents of the email or the reason it failed. It writes nothing, so the command decides
 what is overwritten. The value objects it works with are in `Converter/Values`.
 
+An email takes the same steps with and without a template language:
+
+1. `Script` puts a mark in place of every expression, so quotes and tags in one never confuse the parser.
+2. `Parser` reads the marked file, and `Checker` looks for mistakes in it.
+3. `Translator` finds the blocks, and asks the language for a `Statement` for each expression, in the `Scope` of the
+   blocks around it. Whatever gets none, or is in a block that gets none, stays as text.
+4. `Writer` writes the email, and `Printer` its statements: as directives, or as an inline `?:` in the attributes of a
+   component, where Blade runs no directives.
+
 Files that others include stay as they are, and `Source::pathFrom()` leads each `<mj-include>` to its file from the
-folder of the new view. The converter reads them to report mistakes and what Blade would have to fill in, which
-`Expression` finds, and to learn which variables they need. `Element::withData()` keeps those on the `<mj-include>`,
-each with the PHP expression for its value, and the writer turns them into its `:data`. A file needs the variables of
-the files it includes too, so `Converter::variables()` has to look at everything that `View\Filler` fills in.
+folder of the new view. The converter reads them to report mistakes and what Blade would have to fill in, and to learn
+which variables they need. Emails load these files as they are, so the converter parses them without marks, just as
+`View\Loader` does, and a file that would fail there fails here too. `Element::withData()` keeps their variables on the
+`<mj-include>`, each with the PHP expression for its value, and the writer turns them into its `:data`. A file needs the
+variables of the files it includes too, so `Converter::variables()` has to look at everything that `View\Filler` fills in.
+Names that mean something else in the language of the file are left out, as `View\Filler` knows no languages.
 
 `Checker` finds what an email would lose without anyone noticing: unknown attributes and components, HTML tags among
 components, and components in the wrong place. It looks at the nodes of the file, so nothing has to render and every
@@ -571,19 +581,13 @@ Blade reads any tag that starts with `x-` or `x:` as a component of the app, and
 render. `Document::withoutBlade()` takes these out of an email before anything is translated or written, and keeps what
 is inside them. Included files keep theirs, as Blade never compiles those.
 
-### Template languages
+### Translating expressions
 
-Files written with a template language, such as Handlebars, take a few more steps on their way to an email. The classes
-for these are in `Converter/Translation`, and the folders below are inside it:
+The classes for the expressions in a file are in `Converter/Translation`, and the folders below are inside it.
 
-1. `Script` puts a mark in place of every expression, so quotes and tags in one never confuse the parser.
-2. `Parser` reads the marked file, and `Checker` looks for mistakes in it.
-3. `Translator` finds the blocks, and asks the language for a `Statement` for each expression, in the `Scope` of the
-   blocks around it. Whatever gets none, or is in a block that gets none, stays as text.
-4. `Writer` writes the email, and `Printer` its statements: as directives, or as an inline `?:` in the attributes of a
-   component, where Blade runs no directives.
-
-A language is a class in `Syntaxes` that implements `Contracts\Syntax`, and nothing else has to change to add one:
+A template language is a class in `Syntaxes` that implements `Contracts\Syntax`, and nothing else has to change to add
+one. `Variables` is there for files without a language, so `Console\SyntaxFinder` doesn't list it. It only knows what
+`Variable` accepts, which leaves out names that PHP and Laravel use themselves.
 
 | Method        | Description                                                                                        |
 |---------------|----------------------------------------------------------------------------------------------------|

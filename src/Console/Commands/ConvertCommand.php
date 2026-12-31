@@ -9,6 +9,7 @@ use Bjnstnkvc\Mjml\Console\Enums\Outcome;
 use Bjnstnkvc\Mjml\Console\SyntaxFinder;
 use Bjnstnkvc\Mjml\Converter\Converter;
 use Bjnstnkvc\Mjml\Converter\Translation\Contracts\Syntax;
+use Bjnstnkvc\Mjml\Converter\Translation\Syntaxes\Variables;
 use Bjnstnkvc\Mjml\Converter\Values\Conversion;
 use Bjnstnkvc\Mjml\Converter\Values\Expression;
 use Bjnstnkvc\Mjml\Converter\Values\Source;
@@ -113,7 +114,7 @@ class ConvertCommand extends Command
 
         $files->ensureDirectoryExists($folder);
 
-        foreach (Converter::convert($files, $sources, $folder, $syntax) as $conversion) {
+        foreach (Converter::convert($files, $sources, $folder, $syntax ?? new Variables) as $conversion) {
             $outcome = $this->save($files, $conversion);
             $outcomes[] = $outcome;
 

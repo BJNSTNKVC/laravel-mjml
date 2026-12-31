@@ -41,7 +41,7 @@ readonly class Variable
      */
     private function __construct(
         public string $name,
-        private string $key,
+        public string $key,
         public bool $isHtml,
     ) {
         //

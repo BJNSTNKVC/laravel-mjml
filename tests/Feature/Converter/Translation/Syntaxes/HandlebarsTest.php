@@ -39,7 +39,7 @@ class HandlebarsTest extends TestCase
             ['language', 'order', 'dark', 'vip', 'name', 'coupons', 'messages', 'countries'],
             $translation->variables,
         );
-        $this->assertSameMarkup(File::get(self::FIXTURE.'.html'), $this->html(Writer::translation($translation), $data));
+        $this->assertSameMarkup(File::get(self::FIXTURE.'.html'), $this->html(Writer::write($translation), $data));
     }
 
     /**

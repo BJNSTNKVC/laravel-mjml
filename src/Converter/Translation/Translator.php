@@ -21,6 +21,8 @@ use Bjnstnkvc\Mjml\Converter\Translation\Statements\Note;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Reference;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Role;
 use Bjnstnkvc\Mjml\Converter\Translation\Values\Scope;
+use Bjnstnkvc\Mjml\Converter\Values\Expression;
+use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Bjnstnkvc\Mjml\Converter\Writing\Escaper;
 use Bjnstnkvc\Mjml\Converter\Writing\Writer;
 use Bjnstnkvc\Mjml\Helpers\Html;
@@ -45,13 +47,6 @@ class Translator
     private array $variables = [];
 
     /**
-     * Names of those that includes need, so far.
-     *
-     * @var list<string>
-     */
-    private array $passed = [];
-
-    /**
      * Names that the file assigns values to, so far.
      *
      * @var list<string>
@@ -64,6 +59,13 @@ class Translator
      * @var list<int>
      */
     private array $hidden = [];
+
+    /**
+     * Marks that are in what the email prints, so far.
+     *
+     * @var array<int, true>
+     */
+    private array $printed = [];
 
     /**
      * Names that end with each loop, by its mark.
@@ -119,9 +121,21 @@ class Translator
                 $this->variables,
                 fn (string $name, int $index): bool => array_search($name, $this->variables, true) === $index,
             )),
-            passed: $this->passed,
-            hidden: $this->hidden,
+            hidden: [...$this->hidden, ...$this->unprinted()],
         );
+    }
+
+    /**
+     * Marks of the variables in what the email leaves out.
+     *
+     * @return list<int>
+     */
+    private function unprinted(): array
+    {
+        return array_keys(Arr::where(
+            $this->script->expressions,
+            fn (Expression $expression, int $mark): bool => $expression->variable instanceof Variable && ! Arr::exists($this->printed, $mark),
+        ));
     }
 
     /**
@@ -324,12 +338,14 @@ class Translator
         $data = [];
 
         foreach ($names as $name) {
-            $value = $this->scope->find($name);
+            // Blade has a variable with this name inside of a loop, so the names in a
+            // template language never refer to it. Files without a language do get
+            // here with it, and those mean just any variable of the whole email.
+            $value = $name === 'loop' ? Reference::variable($name) : $this->scope->find($name);
 
             if ($value instanceof Reference) {
                 $data[$name] = $value->php();
                 $this->variables = [...$this->variables, ...$value->variables];
-                $this->passed = [...$this->passed, ...$value->variables];
             }
         }
 
@@ -427,6 +443,8 @@ class Translator
     private function alone(int $mark, bool $isInline): void
     {
         $statement = $this->read($mark);
+
+        $this->printed[$mark] = true;
 
         if ($statement instanceof Assignment && ! $isInline) {
             $this->add($mark, $statement);
