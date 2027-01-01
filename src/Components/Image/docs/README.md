@@ -144,6 +144,11 @@ link, say where the link goes, as screen readers have nothing else to read.
 An image that is only decoration needs no `alt`, as it is empty by default, which makes screen readers skip it. Don't
 write `alt` without a value: Blade turns that into the text `true`.
 
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-image>`](https://mjml.io/compatibility/mj-image) and each of
+its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
+
 ## Differences from MJML
 
 The markup is the one MJML 5.4 renders, apart from its whitespace. Anything written inside an image is left out in

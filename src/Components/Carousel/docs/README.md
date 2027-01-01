@@ -180,6 +180,11 @@ so they show the first one without arrows.
 Only images go directly in the component. Everything else written there is left out, HTML comments and
 [Raw](../../Raw/docs/README.md) components included. An image has no contents, so text inside one is left out too.
 
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-carousel>`](https://mjml.io/compatibility/mj-carousel) and
+each of its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
+
 ## Differences from MJML
 
 The markup is the one MJML 5.4 renders, apart from its whitespace, with these exceptions:

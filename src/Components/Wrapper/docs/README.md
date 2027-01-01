@@ -140,6 +140,11 @@ can't go in other wrappers. Text and HTML tags written there are left out, as th
 HTML comments stay in the email. A component inside one still takes effect, so use a Blade comment (`{{-- --}}`) to
 switch it off.
 
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-wrapper>`](https://mjml.io/compatibility/mj-wrapper) and each
+of its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
+
 ## Differences from MJML
 
 The markup is the one MJML 5.4 renders, apart from its whitespace, with three exceptions:

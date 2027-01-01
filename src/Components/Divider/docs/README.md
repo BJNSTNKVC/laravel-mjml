@@ -76,6 +76,11 @@ Classic Outlook gets the length in pixels, worked out from the width of the colu
 a percentage and reads a left or right padding in percent as pixels, so both are best written in whole pixels when the
 exact length matters there. It draws the line over the full width when the `width` is in any other unit.
 
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-divider>`](https://mjml.io/compatibility/mj-divider) and each
+of its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
+
 ## Differences from MJML
 
 The markup is the one MJML 5.4 renders, apart from its whitespace. Anything written inside a divider is left out in

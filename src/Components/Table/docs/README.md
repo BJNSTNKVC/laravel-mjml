@@ -131,6 +131,11 @@ to have it read as plain text.
 
 A font named in `font-family` is loaded the same way as for a [Text](../../Text/docs/README.md#fonts) component.
 
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-table>`](https://mjml.io/compatibility/mj-table) and each of
+its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
+
 ## Differences from MJML
 
 The markup is the one MJML 5.4 renders, apart from its whitespace, with two exceptions:

@@ -59,6 +59,11 @@ the height. For a space of exactly that height, set the `padding` of the texts a
 
 A `padding` on the spacer makes the space higher as well: `height="30px" padding="10px"` takes up `50px`.
 
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-spacer>`](https://mjml.io/compatibility/mj-spacer) and each of
+its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
+
 ## Differences from MJML
 
 The markup is the one MJML 5.4 renders, apart from its whitespace. Anything written inside a spacer is left out in both.

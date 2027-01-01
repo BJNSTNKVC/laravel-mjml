@@ -148,6 +148,11 @@ so use a [Text](../../Text/docs/README.md) or [Button](../../Button/docs/README.
 A font named in `font-family` or `ico-font-family` is loaded the same way as for a
 [Text](../../Text/docs/README.md#fonts) component.
 
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-navbar>`](https://mjml.io/compatibility/mj-navbar) and each of
+its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
+
 ## Differences from MJML
 
 The markup is the one MJML 5.4 renders, apart from its whitespace, with these exceptions:
