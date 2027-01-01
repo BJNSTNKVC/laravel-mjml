@@ -203,6 +203,32 @@ shares can go in a layout component, and parts with values in anonymous componen
 
 Components only render inside `<mjml>`, so never render or cache a partial on its own.
 
+## Phones
+
+Columns stack on phones by themselves. The mobile sites of Gmail and Outlook ignore all CSS in the head though, media
+queries and the styles of components included, so never rely on it alone. Add the rules an email needs to its
+`<mj-head>`, where `inline` puts them on the elements themselves:
+
+```blade
+<mj-style inline="inline">
+    a { color: var(--theme-accent); text-decoration: underline; }
+    .mj-full-width-mobile { width: 100% !important; }
+    .mj-carousel-image img { width: 100% !important; }
+</mj-style>
+```
+
+- The first is for links in texts, as Gmail leaves out the underline browsers give them. Buttons, menus and social links
+  keep their own look.
+- The second is for images with `fluid-on-mobile`, which stay small there otherwise. It counts on wide screens too, so
+  only use it when they fill their column there. To leave others out, give the ones that do a `css-class` and write
+  `.wide .mj-full-width-mobile`.
+- The third is for carousels, which are wider than the screen in Gmail otherwise. The image files have to be at least as
+  wide as the carousel, as the images never get wider than their file.
+- Lines between the rows of a table need a border on each `<th>` or `<td>`, as one on a `<tr>` doesn't show there.
+- Carousels only show their first image there, without arrows. Accordions show every text, and navbars all links.
+
+The templates have the rules they need, so keep those in a copy.
+
 ## Attributes
 
 - Every component in the body but `<mj-raw>` takes `css-class`, and every component in it takes `mj-class`. They aren't
@@ -290,7 +316,7 @@ Attributes: `background-color="#ffffff"`, `background-height`, `background-posit
 ### `<mj-text>`
 
 Text and any HTML, such as `<p>`, `<h1>`, `<a>` and lists. `line-height="1"` is tight, so set about `1.5` for
-paragraphs. Style tags in it with `style`.
+paragraphs. Style tags in it with `style`, and give links a color and an [underline](#phones).
 
 Attributes: `align="left"`, `color="#000000"`, `container-background-color`,
 `font-family="Ubuntu, Helvetica, Arial, sans-serif"`, `font-size="13px"`, `font-style`, `font-weight`, `height`,
@@ -316,14 +342,16 @@ Attributes: `align="center"`, `alt=""`, `border="0"`, `border-*`, `border-radius
 - `width` is in pixels only, and an image never gets wider than its column. `padding="0"` lets it touch the edges.
 - Use a file twice as wide as it shows, with an address inboxes can reach, so not `localhost`. To send the image along
   instead, use `src="{{ $message->embed(public_path('images/logo.png')) }}"`.
-- `fluid-on-mobile="true"` makes it as wide as its column on phones. Describe the image in `alt`, or where its link
-  goes, and leave `alt` out for decoration.
+- `fluid-on-mobile="true"` makes it as wide as its column on phones, but needs [another rule](#phones) for the mobile
+  sites of Gmail and Outlook.
+- Describe the image in `alt`, or where its link goes, and leave `alt` out for decoration.
 
 ### `<mj-table>`
 
 Rows of data. Write `<tr>`, `<th>` and `<td>` in it, without a `<table>` tag, and use `@foreach` for the rows. Set
-`align` and `style` on the cells, as `align` on the component moves the whole table. Keep it to a few short columns, as
-cells don't stack on phones. For things side by side, use columns.
+`align` and `style` on the cells, as `align` on the component moves the whole table. Borders go on the cells too, as
+those on a `<tr>` [don't always show](#phones). Keep it to a few short columns, as cells don't stack on phones. For
+things side by side, use columns.
 
 Attributes: `align="left"`, `border="none"`, `cellpadding="0"`, `cellspacing="0"`, `color="#000000"`,
 `container-background-color`, `font-family="Ubuntu, Helvetica, Arial, sans-serif"`, `font-size="13px"`,
@@ -331,9 +359,9 @@ Attributes: `align="left"`, `border="none"`, `cellpadding="0"`, `cellspacing="0"
 
 ```blade
 <mj-table>
-    <tr style="border-bottom: 1px solid #dddddd;">
-        <th align="left" scope="col">Product</th>
-        <th align="right" scope="col">Price</th>
+    <tr>
+        <th align="left" scope="col" style="border-bottom: 1px solid #dddddd;">Product</th>
+        <th align="right" scope="col" style="border-bottom: 1px solid #dddddd;">Price</th>
     </tr>
     @foreach($order->products as $product)
         <tr>
@@ -443,7 +471,8 @@ Attributes: `background-color`, `color`, `font-family`, `font-size="13px"`, `fon
 ### `<mj-carousel>`
 
 Images to flip through, one `<mj-carousel-image>` each, all of the same size. Many clients only show the first one, so
-put the most important one there. `thumbnails` takes `visible`, `supported` or `hidden`.
+put the most important one there. Add [the rule](#phones) that makes it fit phones in Gmail. `thumbnails` takes
+`visible`, `supported` or `hidden`.
 
 Attributes: `align="center"`, `border-radius="6px"`, `container-background-color`, `icon-width="44px"`, `left-icon`,
 `padding`, `padding-*`, `right-icon`, `tb-border="2px solid transparent"`, `tb-border-radius="6px"`,
@@ -522,8 +551,9 @@ Attributes: `width`.
 ### `<mj-style>`
 
 CSS for the head, such as `:hover` and media queries. With `inline="inline"`, it goes on the elements it matches
-instead, for clients that ignore the head. Attributes count over CSS, so end rules with `!important`. For a text, match
-the `<div>` in it: `.intro div { ... }` for `css-class="intro"`.
+instead, for clients that ignore the head, such as the [mobile sites](#phones) of Gmail and Outlook. Attributes count
+over CSS, so end rules with `!important`. For a text, match the `<div>` in it: `.intro div { ... }` for
+`css-class="intro"`.
 
 Attributes: `inline`.
 
@@ -580,5 +610,6 @@ Blade. `--force` overwrites emails that exist, edits included, so only use it wh
 - `<mj-raw>` around `@if` or `@foreach`.
 - A `<div>` around sections or columns. Use `<mj-wrapper>` or the attributes of the section.
 - A `width` in percent on an `<mj-image>`, which is read as pixels.
+- Styles for phones only in the head, or a border on a `<tr>`, which the mobile sites of Gmail and Outlook don't show.
 - Relative addresses, `localhost` and SVG images, which don't show in inboxes.
 - `<x-mail::message>` and other components of Laravel's Markdown emails in the same view.
