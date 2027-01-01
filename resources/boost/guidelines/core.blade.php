@@ -11,6 +11,8 @@ renderer for it, and never add a build step.
 - Nest components as MJML does: `<mjml>` holds an optional `<mj-head>` and an `<mj-body>`, the body holds
   `<mj-section>`, `<mj-wrapper>` or `<mj-hero>`, a section holds `<mj-column>` or `<mj-group>`, and only columns and
   heroes hold content such as `<mj-text>`, `<mj-image>` and `<mj-button>`.
+- Leave out the `width` of columns that are equally wide, and write others in percent, never in pixels, as Gmail often
+  has less room for an email than the window is wide.
 - Put text and HTML in `<mj-text>`, never directly in a body, section or column, where it is left out.
 - Use only the attributes MJML has for a component. There is no `class` or `style`, so set `color`, `padding` and the
   like, or a `css-class` with rules in `<mj-style>`. Never use Tailwind, flexbox, grid or JavaScript.

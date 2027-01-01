@@ -92,6 +92,18 @@ Columns without a `width` share the width of the section evenly, so three of the
 percent is a share of the section, and one in pixels a fixed size. Nothing checks that the columns of a section add up,
 so columns wider than it wrap onto the next line.
 
+Prefer percentages, for a [Group](../../Group/docs/README.md) next to a column too. On desktop, Gmail often has less
+room for an email than the window is wide, while media queries still go by the window. Columns in pixels keep their
+width there, so they get cut off or wrap, while those in percent shrink along. In an email of 600 pixels, `33.3333%`
+and `66.6667%` are as wide as `200px` and `400px`:
+
+```blade
+<mj-section>
+    <mj-column width="33.3333%">...</mj-column>
+    <mj-column width="66.6667%">...</mj-column>
+</mj-section>
+```
+
 The padding and border of a column, and its inner border, are taken from its width, so its content gets what is left.
 
 ## Gutters

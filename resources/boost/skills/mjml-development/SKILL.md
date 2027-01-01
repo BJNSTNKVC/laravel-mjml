@@ -289,13 +289,15 @@ Attributes: `background-color`, `background-position="top center"`, `background-
 Attributes: `background-color`, `border`, `border-*`, `border-radius`, `direction="ltr"`, `inner-background-color`,
 `inner-border`, `inner-border-*`, `inner-border-radius`, `padding`, `padding-*`, `vertical-align="top"`, `width`.
 
-- `width` takes pixels or a percentage of the section. Leave it out for equal columns, and keep the sum at 100% or less.
+- Leave `width` out for equal columns. Otherwise write a percentage of the section, such as `33.3333%` for 200 of 600
+  pixels, and keep the sum at 100% or less. It takes pixels too, but those don't shrink along when Gmail has less room
+  than the window on desktop, so columns get cut off or end up below each other.
 - The `inner-` attributes style the content inside the padding, so they need a `padding`.
 
 ### `<mj-group>`
 
 Keeps the columns in it side by side on phones too. Use it for a few narrow columns, with widths in percent, which are
-a part of the group.
+a part of the group. Write the `width` of the group itself in percent as well.
 
 Attributes: `background-color`, `direction="ltr"`, `vertical-align`, `width`.
 
