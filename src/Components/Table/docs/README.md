@@ -102,7 +102,8 @@ Other components don't belong in a table.
 
 `border` draws a line around the whole table. For lines between the rows, give their cells a border, as the headings in
 the example above have. A border on the `<tr>` itself is shorter to write, but it only shows without a `cellspacing`,
-and not every email client draws it.
+and not every email client draws it. The mobile sites of Gmail and Outlook don't, as they
+[ignore the styles](../../Style/docs/README.md#phones) it needs.
 
 ## Width
 
