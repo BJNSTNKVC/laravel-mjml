@@ -107,9 +107,9 @@ The folder of a class in `src` tells what kind of class it is:
 
 Enums that belong to one part of the package go in an `Enums` folder in there, such as `Css/Selectors/Enums` and
 `Validation/Enums`, and value objects in a `Values` folder, such as `Converter/Values`. Keep interfaces and abstract
-classes apart from the classes that build on them, as in `Converter/Translation/Contracts`. Outside of components and
-templates, tests go in the same folder as the class, under `tests/Unit` or `tests/Feature`. Scripts for development go
-in `tests/Scripts`, and follow the same code style as the PHP code.
+classes apart from the classes that build on them, as in `Css/Selectors/Contracts`. Outside of components and templates,
+tests go in the same folder as the class, under `tests/Unit` or `tests/Feature`. Scripts for development go in
+`tests/Scripts`, and follow the same code style as the PHP code.
 
 ## Methods
 
@@ -158,18 +158,18 @@ Add `#[Override]` only to methods that replace one with a body. Without it, such
 once the other is renamed. PHP already fails when a required method is missing, so those go without the attribute:
 
 ```php
-readonly class End extends Statement
+class Raw extends BodyComponent
 {
     /**
-     * Write the statement in Blade.
+     * Get the view that represents the component.
      */
-    public function toBlade(): string
+    public function render(): View
 
     /**
-     * Whether contents of a block come before it.
+     * Whether siblings ignore this component when sharing the width.
      */
     #[Override]
-    public function closes(): bool
+    public function isRaw(): bool
 }
 ```
 
@@ -521,7 +521,7 @@ inside tags like `<mj-text>` isn't checked, as MJML doesn't change that either.
 
 ## Writing Blade emails
 
-`Bjnstnkvc\Mjml\Converter\Writing\Writer::write()` turns a `Translation` into the contents of a Blade view, and the
+`Bjnstnkvc\Mjml\Converter\Writing\Writer::write()` turns a `Document` into the contents of a Blade view, and the
 `mjml:convert` command saves it. The email has to render exactly as MJML renders the file, so the writer takes care of
 what Blade would read differently:
 
@@ -540,10 +540,10 @@ what Blade would read differently:
 | Component in HTML, such as in `<mj-text>`  | `@verbatim` around the HTML, as MJML leaves such tags as text |
 | Any component, with `mjml.tags` turned off | The same with `x-` in front                                   |
 
-`Escaper` takes care of placeholders, directives and PHP: apart from what was [translated](#translating-expressions),
-nothing in a file may ever run. It asks Blade which directives there are, those of the app included. `Printer` passes
-everything around the translated expressions through `Escaper::text()`, or through `Escaper::value()` and
-`Escaper::string()` for the attributes of a component, so let it print all that comes from a file.
+`Escaper` takes care of placeholders, directives and PHP: apart from variables, nothing in a file may ever run.
+`Variable` decides what counts as one, and leaves out names that PHP and Laravel use themselves. `Escaper` asks Blade
+which directives there are, those of the app included. Pass everything the writer prints through `Escaper::html()`, or
+through `Escaper::attribute()` for the attributes of a component.
 
 Lines are indented by their depth, and an opening tag longer than 120 characters gets a line for each attribute. HTML
 moves along as a block, unless it has a `<pre>` or `white-space` in it. A test converts the fixtures of all components
@@ -555,22 +555,11 @@ and compares how they render before and after, so new components are covered on 
 `Conversion` for each, with the contents of the email or the reason it failed. It writes nothing, so the command decides
 what is overwritten. The value objects it works with are in `Converter/Values`.
 
-An email takes the same steps with and without a template language:
-
-1. `Script` puts a mark in place of every expression, so quotes and tags in one never confuse the parser.
-2. `Parser` reads the marked file, and `Checker` looks for mistakes in it.
-3. `Translator` finds the blocks, and asks the language for a `Statement` for each expression, in the `Scope` of the
-   blocks around it. Whatever gets none, or is in a block that gets none, stays as text.
-4. `Writer` writes the email, and `Printer` its statements: as directives, or as an inline `?:` in the attributes of a
-   component, where Blade runs no directives.
-
 Files that others include stay as they are, and `Source::pathFrom()` leads each `<mj-include>` to its file from the
-folder of the new view. The converter reads them to report mistakes and what Blade would have to fill in, and to learn
-which variables they need. Emails load these files as they are, so the converter parses them without marks, just as
-`View\Loader` does, and a file that would fail there fails here too. `Element::withData()` keeps their variables on the
-`<mj-include>`, each with the PHP expression for its value, and the writer turns them into its `:data`. A file needs the
-variables of the files it includes too, so `Converter::variables()` has to look at everything that `View\Filler` fills in.
-Names that mean something else in the language of the file are left out, as `View\Filler` knows no languages.
+folder of the new view. The converter reads them to report mistakes and what Blade would have to fill in, which
+`Expression` finds, and to learn which variables they need. `Element::withData()` keeps those names on the
+`<mj-include>`, and the writer turns them into its `:data`. A file needs the variables of the files it includes too, so
+`Converter::variables()` has to look at everything that `View\Filler` fills in.
 
 `Checker` finds what an email would lose without anyone noticing: unknown attributes and components, HTML tags among
 components, and components in the wrong place. It looks at the nodes of the file, so nothing has to render and every
@@ -578,69 +567,8 @@ mistake has its line. Its rules and texts are those of [validation](#validation)
 `Validation\Message`, so the command and the log never disagree. A test compares it with the warnings of MJML itself.
 
 Blade reads any tag that starts with `x-` or `x:` as a component of the app, and an email with one it doesn't know can't
-render. `Document::withoutBlade()` takes these out of an email before anything is translated or written, and keeps what
-is inside them. Included files keep theirs, as Blade never compiles those.
-
-### Translating expressions
-
-The classes for the expressions in a file are in `Converter/Translation`, and the folders below are inside it.
-
-A template language is a class in `Syntaxes` that implements `Contracts\Syntax`, and nothing else has to change to add
-one. `Variables` is there for files without a language, so `Console\SyntaxFinder` doesn't list it. It only knows what
-`Variable` accepts, which leaves out names that PHP and Laravel use themselves.
-
-| Method        | Description                                                                                        |
-|---------------|----------------------------------------------------------------------------------------------------|
-| `name()`      | Name for people, such as `Handlebars`.                                                             |
-| `pattern()`   | Regular expression that finds every expression with its delimiters, comments included.             |
-| `role()`      | Whether an expression opens, continues or closes a block, assigns a value, or stands alone.         |
-| `translate()` | The `Statement` an expression becomes, or `null` when it isn't supported.                          |
-
-These are the statements, in `Statements`:
-
-| Class        | Description                                                                                    |
-|--------------|------------------------------------------------------------------------------------------------|
-| `Output`     | Prints a value, escaped unless it is HTML.                                                     |
-| `Condition`  | Starts an `@if`. `when()` takes one of the checks in `Enums/Check` and the value to check.     |
-| `Loop`       | Starts a `@foreach`. `over()` names the item, and `entered()` makes names refer to it as well. |
-| `Otherwise`  | Starts another part of a block, with or without a condition.                                   |
-| `Assignment` | Gives a value a name with `@php`. `to()` takes the name, the value and the scope.              |
-| `Note`       | Comment for those who edit the view.                                                           |
-| `Literal`    | Text that the language itself keeps from running.                                              |
-
-Never write a value as PHP by hand. Ask the `Scope` for a `Reference` with `find()`, `read()` or `shared()`, and follow
-a path with `get()`, after `Reference::accepts()` has checked its keys. The scope knows which names belong to a loop or
-an assignment, and `Branches` works out what is left of those after a condition. `Needs` lists the variables of the
-references an email ends up with. `Tests\Support\Percent` is a small example, with `{% %}` and loops that name their
-items.
-
-For anything that is calculated, build a `Formula` from those references. It has a method for each kind, such as
-`operation()`, `choice()`, `call()` and `text()`, and takes care of brackets, of variables a view may lack, and of
-texts with characters Blade would read. Its `Kind` tells whether a value can be printed or calculated with. Checks that
-PHP does differently, such as whether two values are the same, are methods of `Helpers\Value`.
-
-A language with `{{ }}`, `{% %}` and `{# #}`, such as Jinja, extends `Contracts\TagSyntax`. It finds the expressions and
-translates the tags, and leaves these to the language:
-
-| Method         | Description                                                                                         |
-|----------------|-----------------------------------------------------------------------------------------------------|
-| Constructor    | Names of its tags, the signs that take away the spaces next to one, and the `Check` for conditions. |
-| `expression()` | The reader of an expression, which extends `Contracts\Expression`.                                  |
-| `loop()`       | The `Loop` that a `{% for %}` becomes. Its `Reach` tells where the values it assigns end.           |
-| `output()`     | The `Statement` that a `{{ }}` becomes.                                                             |
-
-`Expressions\Tokens` splits an expression into its tokens. The classes next to it turn those into formulas. Each language
-has one for its expressions, such as `JinjaExpression`, and one for its filters, such as `JinjaFilter`, which extends
-`Contracts\Filter`. Both throw an `UnsupportedExpression` for what has no counterpart, which `TagSyntax` catches. `Markup`
-keeps track of the values that hold HTML, for languages where these can go through other filters.
-
-To add a language:
-
-1. Decide from its documentation what has a counterpart in Blade. Return `null` for the rest instead of a guess.
-2. Write the class, and add it to `Console\SyntaxFinder` under the name for `--syntax`.
-3. Add a [fixture](#comparing-with-mjml) that the language itself fills in, and a test for every expression
-   and for all that isn't supported.
-4. Add a section to [Converting MJML files](docs/converting-mjml.md).
+render. `Document::withoutBlade()` takes these out of an email before it is written, and keeps what is inside them.
+Included files keep theirs, as Blade never compiles those.
 
 ## Templates
 
@@ -745,10 +673,6 @@ the tests of the validator compare with the package's own.
 
 Fixtures named `.parsed.mjml` are only read, not rendered. They get a `.json` file with the tags MJML finds in them,
 which the tests of the [converter](#reading-mjml-files) compare with the package's own.
-
-Fixtures named `.handlebars.mjml`, `.jinja.mjml`, `.nunjucks.mjml` or `.twig.mjml` are filled in by that language first,
-with the data in the `.json` file next to them. Jinja runs in Python and Twig in PHP, which are part of the container.
-Add `--build` to the first command above if yours is older than that. Twig itself comes with `composer install`.
 
 Files in a `partials` folder are only there for others to include, so they get no output of their own.
 

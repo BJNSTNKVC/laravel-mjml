@@ -1,11 +1,8 @@
-import { execFileSync } from 'node:child_process';
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import handlebars from 'handlebars';
 import mjml2html from 'mjml';
 import { components } from 'mjml-core';
 import parse from 'mjml-parser-xml';
-import nunjucks from 'nunjucks';
 
 /**
  * Pattern of the paths of all fixtures.
@@ -33,69 +30,7 @@ async function generate(fixture) {
         return write(fixture, 'json', tree(mjml));
     }
 
-    if (fixture.endsWith('.handlebars.mjml')) {
-        return write(fixture, 'html', await email(fill(mjml, fixture), fixture));
-    }
-
-    if (fixture.endsWith('.jinja.mjml')) {
-        return write(fixture, 'html', await email(fillWithJinja(fixture), fixture));
-    }
-
-    if (fixture.endsWith('.nunjucks.mjml')) {
-        return write(fixture, 'html', await email(fillWithNunjucks(mjml, fixture), fixture));
-    }
-
-    if (fixture.endsWith('.twig.mjml')) {
-        return write(fixture, 'html', await email(fillWithTwig(fixture), fixture));
-    }
-
     return write(fixture, 'html', await email(mjml, fixture));
-}
-
-/**
- * Fill in a fixture written with Handlebars.
- *
- * @param {string} mjml Contents of the fixture.
- * @param {string} fixture Path of the fixture, with its data next to it.
- * @returns {string}
- */
-function fill(mjml, fixture) {
-    const data = readFileSync(fixture.replace(/mjml$/, 'json'), 'utf8');
-
-    return handlebars.compile(mjml)(JSON.parse(data));
-}
-
-/**
- * Fill in a fixture written with Jinja.
- *
- * @param {string} fixture Path of the fixture, with its data next to it.
- * @returns {string}
- */
-function fillWithJinja(fixture) {
-    return execFileSync('python3', [resolve(import.meta.dirname, 'jinja.py'), fixture], { encoding: 'utf8' });
-}
-
-/**
- * Fill in a fixture written with Nunjucks.
- *
- * @param {string} mjml Contents of the fixture.
- * @param {string} fixture Path of the fixture, with its data next to it.
- * @returns {string}
- */
-function fillWithNunjucks(mjml, fixture) {
-    const data = readFileSync(fixture.replace(/mjml$/, 'json'), 'utf8');
-
-    return new nunjucks.Environment().renderString(mjml, JSON.parse(data));
-}
-
-/**
- * Fill in a fixture written with Twig.
- *
- * @param {string} fixture Path of the fixture, with its data next to it.
- * @returns {string}
- */
-function fillWithTwig(fixture) {
-    return execFileSync('php', [resolve(import.meta.dirname, 'twig.php'), fixture], { encoding: 'utf8' });
 }
 
 /**

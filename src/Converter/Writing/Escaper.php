@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Converter\Writing;
 
+use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
@@ -53,11 +54,6 @@ class Escaper
     private const string CALL = '(?<!\w)@(?=\w+(?:::\w+)?[ \t]*+\((?!(?:[^()\'"`#/<?\\\\]|/(?![/*]))*+\)))';
 
     /**
-     * Pattern of the characters that attributes can't have in PHP.
-     */
-    private const string UNSAFE = '~[{}!@\'"\\\\<>]|(?<![^\s]):~';
-
-    /**
      * Characters that start code, and their entities.
      */
     private const array ENTITIES = [
@@ -70,67 +66,38 @@ class Escaper
     ];
 
     /**
-     * Keep Blade from running anything in HTML or CSS.
+     * Fill in the variables of HTML or CSS, and nothing else.
+     *
+     * @param  bool  $withVariables  Whether variables are filled in.
      */
-    public static function text(string $html): string
+    public static function html(string $html, bool $withVariables = true): string
     {
         $code = Collection::make([self::BRACE, self::BRACKET, self::CALL, self::directive()])->implode('|');
 
         // Braces and signs right in front of code are part of the match, as Blade
         // would otherwise read them together with the echo that we write there.
         // Placeholders come first, so the ones that can stay whole will do so.
-        $pattern = '~@*'.self::PLACEHOLDER."|(?<code>[@{]*?(?:{$code}))~is";
+        $pattern = '~(?<signs>@*)(?<placeholder>'.self::PLACEHOLDER.")|(?<code>[@{]*?(?:{$code}))~is";
 
-        return self::replace(
-            $pattern,
-            $html,
-            fn (array $match): string => isset($match['code']) ? self::echo($match['code']) : "@{$match[0]}",
-        );
+        return self::replace($pattern, $html, function (array $match) use ($withVariables): string {
+            if (isset($match['code'])) {
+                return self::echo($match['code']);
+            }
+
+            $variable = $withVariables ? Variable::parse($match['placeholder'] ?? '') : null;
+
+            return $variable instanceof Variable
+                ? self::echo($match['signs'] ?? '').$variable->toBlade()
+                : "@{$match[0]}";
+        });
     }
 
     /**
-     * Keep Blade from running anything in a component's attribute.
+     * Fill in the variables of a component's attribute, and nothing else.
      */
-    public static function value(string $value): string
+    public static function attribute(string $value): string
     {
-        // Blade compiles these values twice, and the first time already takes away
-        // the sign that keeps it from running a placeholder. Every component will
-        // decode the entities in its attributes, so those do reach the readers.
-        return self::replace(
-            '~'.self::code().'~i',
-            $value,
-            fn (array $match): string => self::ENTITIES[$match[0]] ?? '',
-        );
-    }
-
-    /**
-     * Write part of a component's attribute as a PHP string.
-     */
-    public static function string(string $value): string
-    {
-        $escaped = self::replace(
-            self::UNSAFE,
-            $value,
-            fn (array $match): string => '&#'.ord((string) $match[0]).';',
-        );
-
-        return "'{$escaped}'";
-    }
-
-    /**
-     * Write characters as echoes that print them.
-     */
-    public static function echo(string $characters): string
-    {
-        return Str::replaceMatches('~.~', "{!! '$0' !!}", $characters) ?? $characters;
-    }
-
-    /**
-     * Pattern of what starts code in a component's attribute.
-     */
-    private static function code(): string
-    {
-        return Collection::make([
+        $code = Collection::make([
             self::BRACE,
             self::directive(),
             '@(?=@*\{)',
@@ -139,6 +106,17 @@ class Escaper
             '<',
             '\?>',
         ])->implode('|');
+
+        // Blade compiles these values twice, and the first time already takes away
+        // the sign that keeps it from running a placeholder. Every component will
+        // decode the entities in its attributes, so those do reach the readers.
+        $pattern = '~'.Variable::PATTERN."|{$code}~i";
+
+        return self::replace(
+            $pattern,
+            $value,
+            fn (array $match): string => self::ENTITIES[$match[0]] ?? Variable::parse((string) $match[0])?->toBlade() ?? '',
+        );
     }
 
     /**
@@ -166,6 +144,14 @@ class Escaper
     {
         return preg_replace_callback($pattern, $callback, $contents, flags: PREG_UNMATCHED_AS_NULL)
             ?? throw InvalidMjml::unreadable();
+    }
+
+    /**
+     * Write characters as echoes that print them.
+     */
+    private static function echo(string $characters): string
+    {
+        return Str::replaceMatches('~.~', "{!! '$0' !!}", $characters) ?? $characters;
     }
 
     /**

@@ -9,6 +9,7 @@ use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -18,8 +19,30 @@ class EscaperTest extends TestCase
     #[DataProvider('contents')]
     public function it_escapes_html(string $html, string $escaped): void
     {
-        $this->assertSame($escaped, Escaper::text($html));
+        $this->assertSame($escaped, Escaper::html($html));
         $this->assertSame($html, Blade::render($escaped));
+    }
+
+    #[Test]
+    #[DataProvider('variables')]
+    public function it_fills_in_variables(string $placeholder, string $blade): void
+    {
+        $data = ['name' => 'John & Jane', 'order' => ['number' => '42', 'line-items' => [['name' => 'Freddie']]]];
+        $image = fn (string $alt): string => "<mjml><mj-body><mj-section><mj-column><mj-image alt=\"{$alt}\" /></mj-column></mj-section></mj-body></mjml>";
+        $value = Str::of(Blade::render($blade, $data))->replace('&amp;', '&')->toString();
+
+        $this->assertSame("a {$blade}.", Escaper::html("a {$placeholder}."));
+        $this->assertSame("a {$blade}.", Escaper::attribute("a {$placeholder}."));
+        $this->assertStringContainsString('<img alt="'.e($value).'"', $this->html($image($blade), $data));
+    }
+
+    #[Test]
+    public function it_fills_in_variables_after_characters_blade_reads_along(): void
+    {
+        $this->assertSame("john{!! '@' !!}{{ \$name }}", Escaper::html('john@{{ name }}'));
+        $this->assertSame("{!! '{' !!}{{ \$name }}", Escaper::html('{{{ name }}'));
+        $this->assertSame('john&#64;{{ $name }}', Escaper::attribute('john@{{ name }}'));
+        $this->assertSame('&#123;{{ $name }}', Escaper::attribute('{{{ name }}'));
     }
 
     #[Test]
@@ -28,7 +51,7 @@ class EscaperTest extends TestCase
     {
         $html = $this->html('<mjml><mj-body><mj-section><mj-column><mj-image alt="'.$escaped.'" /></mj-column></mj-section></mj-body></mjml>');
 
-        $this->assertSame($escaped, Escaper::value($value));
+        $this->assertSame($escaped, Escaper::attribute($value));
         $this->assertStringContainsString('<img alt="'.e($value).'"', $html);
     }
 
@@ -37,15 +60,15 @@ class EscaperTest extends TestCase
     {
         Blade::directive('shout', fn (): string => 'HELLO');
 
-        $this->assertSame("{!! '@' !!}shout", Escaper::text('@shout'));
-        $this->assertSame('&#64;shout', Escaper::value('@shout'));
+        $this->assertSame("{!! '@' !!}shout", Escaper::html('@shout'));
+        $this->assertSame('&#64;shout', Escaper::attribute('@shout'));
     }
 
     #[Test]
     #[DataProvider('mixtures')]
     public function it_never_lets_blade_run_a_mixture(string $html): void
     {
-        $this->assertSame("<p>{$html}</p>", Blade::render('<p>'.Escaper::text($html).'</p>'));
+        $this->assertSame("<p>{$html}</p>", Blade::render('<p>'.Escaper::html($html).'</p>'));
     }
 
     #[Test]
@@ -56,7 +79,7 @@ class EscaperTest extends TestCase
         $this->expectException(InvalidMjml::class);
 
         try {
-            Escaper::text('{{ name }}');
+            Escaper::html('{{ name }}');
         } finally {
             ini_set('pcre.backtrack_limit', $limit);
         }
@@ -104,6 +127,25 @@ class EscaperTest extends TestCase
             'directive with a comment of php' => ['@john(1 /* ) */', "{!! '@' !!}john(1 /* ) */"],
             'email address' => ['john@example.com', 'john@example.com'],
             'component' => ['<x-alert />', "{!! '<' !!}x-alert />"],
+        ];
+    }
+
+    /**
+     * Placeholders, and the echoes they become.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function variables(): array
+    {
+        return [
+            'name' => ['{{ name }}', '{{ $name }}'],
+            'name without spaces' => ['{{name}}', '{{ $name }}'],
+            'name over several lines' => ["{{\n  name\n}}", '{{ $name }}'],
+            'name of a variable' => ['{{ $name }}', '{{ $name }}'],
+            'path' => ['{{ order.number }}', "{{ data_get(\$order, 'number') }}"],
+            'long path' => ['{{ order.line-items.0.name }}', "{{ data_get(\$order, 'line-items.0.name') }}"],
+            'html in three braces' => ['{{{ name }}}', '{!! $name !!}'],
+            'html in marks' => ['{!! name !!}', '{!! $name !!}'],
         ];
     }
 

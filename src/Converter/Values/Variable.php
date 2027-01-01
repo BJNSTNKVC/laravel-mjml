@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bjnstnkvc\Mjml\Converter\Values;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 readonly class Variable
 {
@@ -41,18 +40,10 @@ readonly class Variable
      */
     private function __construct(
         public string $name,
-        public string $key,
+        private string $key,
         public bool $isHtml,
     ) {
         //
-    }
-
-    /**
-     * Whether a view can have a variable with a name.
-     */
-    public static function accepts(string $name): bool
-    {
-        return Str::isMatch('~^(?!'.self::RESERVED.')[a-z_]\w*$~Di', $name);
     }
 
     /**
