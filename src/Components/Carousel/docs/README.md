@@ -158,10 +158,32 @@ A `padding` on the carousel doesn't make the image narrower in classic Outlook. 
 Every image adds about 2.5 KB to the email. Gmail cuts off anything over 102 KB, so keep an eye on its
 [size](../../../../docs/sending-emails.md#size) with several carousels.
 
+## Phones
+
+Images shrink to fit the screen, apart from the mobile site of Gmail. There, the one it shows stays as wide as the
+column is on wider screens, and the whole email scrolls sideways. To make it fit, set its width on the element itself:
+
+```blade
+<mj-style inline="inline">
+    .mj-carousel-image img { width: 100% !important; }
+</mj-style>
+```
+
+An image is then never wider than its file, so one of 400 pixels no longer fills a column of 600. Files twice as wide as
+the images show are large enough.
+
+The mobile sites of Gmail and Outlook also [ignore the styles](../../Style/docs/README.md#phones) that select an image,
+so they show the first one without arrows.
+
 ## Contents
 
 Only images go directly in the component. Everything else written there is left out, HTML comments and
 [Raw](../../Raw/docs/README.md) components included. An image has no contents, so text inside one is left out too.
+
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-carousel>`](https://mjml.io/compatibility/mj-carousel) and
+each of its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
 
 ## Differences from MJML
 

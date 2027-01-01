@@ -108,6 +108,11 @@ out, as they are by MJML. Wrap them in a [Raw](../../Raw/docs/README.md) compone
 HTML comments stay in the email. A component inside one still takes effect, so use a Blade comment (`{{-- --}}`) to
 switch it off. As in a section, a comment in a group with gutters counts as a column when the gutters are shared out.
 
+## Email clients
+
+MJML keeps a list of the [email clients that support `<mj-group>`](https://mjml.io/compatibility/mj-group) and each of
+its attributes. It includes the apps of Gmail and Outlook, but not their mobile sites.
+
 ## Differences from MJML
 
 The markup is the one MJML 5.4 renders, apart from its whitespace, with three exceptions:
