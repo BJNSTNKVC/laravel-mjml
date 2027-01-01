@@ -74,6 +74,10 @@ Replace the files with your own, or change the links. Inboxes load these images 
 once it is online, with its address as the `APP_URL` in `.env`. To send an image along with the email instead,
 [embed](sending-emails.md#images) it.
 
+In dark mode, Outlook shows emails on an almost black background, but leaves images as they are. A dark logo on a
+transparent background is hard to see there, so give yours a white outline, as those of the templates have. The outline
+doesn't show on a white background.
+
 ## Options
 
 | Option     | Description                                                      |

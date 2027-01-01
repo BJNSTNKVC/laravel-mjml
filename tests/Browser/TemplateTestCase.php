@@ -71,6 +71,51 @@ abstract class TemplateTestCase extends TestCase
     }
 
     #[Test]
+    public function it_has_light_parts_in_its_logos_for_dark_mode(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $browser->visit('/');
+
+            /** @var list<string> $dark */
+            $dark = $browser->script(<<<'JS'
+                const columns = (image) => {
+                    const canvas = document.createElement('canvas');
+                    const [width, height] = [image.naturalWidth, image.naturalHeight];
+
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    const context = canvas.getContext('2d');
+
+                    context.drawImage(image, 0, 0);
+
+                    return Array.from({ length: width }, (_, left) => {
+                        const { data } = context.getImageData(left, 0, 1, height);
+                        const pixels = Array.from({ length: height }, (_, top) => data.slice(top * 4, top * 4 + 4));
+
+                        return pixels.filter(([,,, alpha]) => alpha > 200);
+                    });
+                };
+
+                const isLight = ([red, green, blue]) => (red + green + blue) / 3 > 128;
+
+                const isDark = (image) => {
+                    const visible = columns(image).filter((pixels) => pixels.length > 0);
+                    const light = visible.filter((pixels) => pixels.some(isLight));
+
+                    return light.length < visible.length / 2;
+                };
+
+                const logos = [...document.images].filter((image) => image.src.includes('/logo'));
+
+                return logos.filter(isDark).map((image) => image.src);
+                JS)[0];
+
+            $this->assertSame([], $dark);
+        });
+    }
+
+    #[Test]
     public function it_never_gets_wider_than_the_screen(): void
     {
         $this->browse(function (Browser $browser): void {
