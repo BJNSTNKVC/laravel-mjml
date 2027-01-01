@@ -65,6 +65,29 @@ good at:
 Whatever is in the lower three rows can't be written on an element. With `inline`, it is left out of the email without
 a warning, as in MJML.
 
+## Phones
+
+The mobile sites of Gmail and Outlook, which open in the browser of a phone, ignore all styles in the head, media
+queries included. CSS without `inline` does nothing there, and neither do the styles that components put in the head, as
+in MJML:
+
+- [Columns](../../Column/docs/README.md#phones) still stack, as the styles on their elements are the ones for phones.
+- An [Image](../../Image/docs/README.md#phones) with `fluid-on-mobile` keeps its width.
+- A [Carousel](../../Carousel/docs/README.md#phones) shows its first image without arrows, and too wide in Gmail.
+- A [Table](../../Table/docs/README.md#borders) leaves out the border of a `<tr>`.
+- A [Navbar](../../Navbar/docs/README.md#phones) shows its links instead of an icon.
+- An [Accordion](../../Accordion/docs/README.md#opening-and-closing) shows all of its texts.
+
+Gmail also leaves out the underline that browsers give links. Set it on the links themselves, along with their color:
+
+```blade
+<mj-style inline="inline">
+    a { color: #1d3557; text-decoration: underline; }
+</mj-style>
+```
+
+Buttons, menus and social links have a color and decoration of their own, so they stay as they are.
+
 ## Styling components
 
 Components put their `css-class` on their outermost tag, or on the cell around them. The text of a
