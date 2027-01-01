@@ -105,21 +105,33 @@ return new Content(
 ```
 
 Only variables are converted. Loops, conditions, filters and the like stay as text, which readers would see, so the
-command lists them:
+command lists them, whatever language they are in:
 
 ```
 ⇂ Line 7 has {{#if vip}}, which is not supported
+⇂ Line 9 has {% for item in items %}, which is not supported
 ```
 
-They have an `@` in front in the email, or `&#123;` for their first brace in the attributes of a component. Replace them
-with [Blade](writing-emails.md), such as `@if($vip)`. Inside a loop, the names of its items need changing as well, as
-the command can't tell them from other variables. The names `app`, `component`, `message` and `this`, and those that
-start with `_`, are taken by PHP or Laravel, so rename these to something else.
+| Code the command finds                | Written for                                     |
+|---------------------------------------|-------------------------------------------------|
+| `{{#if vip}}`, `{{ name \| upper }}`  | Handlebars, Mustache, Twig, Liquid and the like |
+| `{% if vip %}`, `{# A comment #}`     | Twig, Jinja, Nunjucks, Django and Liquid        |
+| `<% if (vip) { %>`, `<%= name %>`     | EJS and ERB                                     |
+| `<?php if ($vip): ?>`, `<?= $name ?>` | PHP                                             |
+| `@if ($vip)`, `@else`, `@endif`       | Blade, and Razor where its words are the same   |
+
+It doesn't know the codes of services that send emails, such as `*|NAME|*`. Those stay as they are too, without a
+warning. Nor does it list a directive without parentheses, such as `@csrf`, as that could be the name of an account.
+
+Replace what it lists with [Blade](writing-emails.md), such as `@if($vip)`. In the email, placeholders have an `@` in
+front, or `&#123;` for their first brace in the attributes of a component. Inside a loop, the names of its items need
+changing as well, as the command can't tell them from other variables. The names `app`, `component`, `message` and
+`this`, and those that start with `_`, are taken by PHP or Laravel, so rename these to something else.
 
 When the service that sends the emails fills in a placeholder itself, write it as `@{{ first_name }}` in the email.
 
-Nothing else in the file runs either. PHP tags, and words that Blade knows as a directive, such as `@if`, reach readers
-as text. Their first character is written as an echo, such as `{!! '@' !!}if`.
+Nothing in the file runs by itself. The first character of PHP tags, and of words that Blade knows as a directive, is
+written as an echo, such as `{!! '@' !!}if`. Write the directive in its place to make it run.
 
 An MJML file that already has more Blade in it than variables needs no converting. Rename it to `.blade.php` and put it
 with your views.

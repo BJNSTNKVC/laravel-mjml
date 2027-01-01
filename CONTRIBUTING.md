@@ -541,9 +541,9 @@ what Blade would read differently:
 | Any component, with `mjml.tags` turned off | The same with `x-` in front                                   |
 
 `Escaper` takes care of placeholders, directives and PHP: apart from variables, nothing in a file may ever run.
-`Variable` decides what counts as one, and leaves out names that PHP and Laravel use themselves. `Escaper` asks Blade
-which directives there are, those of the app included. Pass everything the writer prints through `Escaper::html()`, or
-through `Escaper::attribute()` for the attributes of a component.
+`Variable` decides what counts as one, and leaves out names that PHP and Laravel use themselves. `Directives` asks
+Blade which directives there are, those of the app included. Pass everything the writer prints through
+`Escaper::html()`, or through `Escaper::attribute()` for the attributes of a component.
 
 Lines are indented by their depth, and an opening tag longer than 120 characters gets a line for each attribute. HTML
 moves along as a block, unless it has a `<pre>` or `white-space` in it. A test converts the fixtures of all components
@@ -560,6 +560,10 @@ folder of the new view. The converter reads them to report mistakes and what Bla
 `Expression` finds, and to learn which variables they need. `Element::withData()` keeps those names on the
 `<mj-include>`, and the writer turns them into its `:data`. A file needs the variables of the files it includes too, so
 `Converter::variables()` has to look at everything that `View\Filler` fills in.
+
+`Expression` finds template code of any language in the text of a file, so the command can tell what stays as text. Add
+a pattern to it for a language with other marks. CSS is full of braces and signs, so a pattern has to match both ends
+of the code. A directive only counts with parentheses, as `@else` or as the end of a block.
 
 `Checker` finds what an email would lose without anyone noticing: unknown attributes and components, HTML tags among
 components, and components in the wrong place. It looks at the nodes of the file, so nothing has to render and every
