@@ -40,6 +40,7 @@
             .label { border-radius: 0 0 0 10px; }
             .story a { color: var(--theme-primary); text-decoration: none; }
             .footer a { color: #fbd38d; }
+            .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#ffffff">

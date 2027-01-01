@@ -31,6 +31,7 @@
             .plain a { color: var(--theme-primary); text-decoration: none; }
             .link a { color: var(--theme-primary); }
             .colors .mj-carousel-images { padding-bottom: 12px; }
+            .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#ffffff">

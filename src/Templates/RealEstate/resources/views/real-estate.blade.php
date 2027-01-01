@@ -44,6 +44,7 @@
         </mj-attributes>
         <mj-style inline="inline">
             .footer a { color: var(--theme-text); }
+            .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">

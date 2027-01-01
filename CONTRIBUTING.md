@@ -621,6 +621,14 @@ Write the colors and font of the default theme as `var(--theme-primary)`, `var(-
 `var(--theme-font)`, so the template [follows the app](docs/theming.md#templates). Colors that belong to its pictures
 stay as they are. MJML has no themes, so the fixture of the template has the default values instead.
 
+The mobile sites of Gmail and Outlook ignore style tags, so the markup itself has to fit phones too. `fluid-on-mobile`
+relies on a style tag, so a template with such images needs this rule in its `<mj-style inline="inline">`. It makes them
+fill their column on desktop as well, so only use it for images that already do:
+
+```css
+.mj-full-width-mobile { width: 100% !important; }
+```
+
 Templates show made-up brands, neutral text and placeholder images only. Describe a new one in its `docs/README.md`,
 with the preview images, its contents and the sizes of its images, and add it to the lists in
 [the guide](docs/templates.md#templates) and the [README](README.md#templates).

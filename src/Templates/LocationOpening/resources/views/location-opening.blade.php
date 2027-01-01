@@ -37,6 +37,7 @@
             .card { box-shadow: 0 4px 12px rgba(30, 58, 95, 0.2); }
             .link a { color: var(--theme-accent); }
             .footer a { color: var(--theme-text); }
+            .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">
