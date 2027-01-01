@@ -18,6 +18,9 @@
             <mj-class name="feature" color="var(--theme-accent)" font-size="16px" font-weight="bold" />
             <mj-class name="small" font-size="12px" />
         </mj-attributes>
+        <mj-style inline="inline">
+            .link { color: var(--theme-primary); text-decoration: underline; }
+        </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">
         {{-- Top line --}}
@@ -28,7 +31,7 @@
                 </mj-column>
                 <mj-column>
                     <mj-text align="right" mj-class="small">
-                        <a href="https://example.com" style="color: var(--theme-primary)">View online</a>
+                        <a class="link" href="https://example.com">View online</a>
                     </mj-text>
                 </mj-column>
             </mj-group>

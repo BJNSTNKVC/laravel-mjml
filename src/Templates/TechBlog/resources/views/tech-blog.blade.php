@@ -39,7 +39,7 @@
         <mj-style inline="inline">
             .label { border-radius: 0 0 0 10px; }
             .story a { color: var(--theme-primary); text-decoration: none; }
-            .footer a { color: #fbd38d; }
+            .footer a { color: #fbd38d; text-decoration: underline; }
             .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>

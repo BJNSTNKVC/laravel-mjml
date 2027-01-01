@@ -23,6 +23,9 @@
             />
             <mj-class name="story" padding="0 30px 10px" />
         </mj-attributes>
+        <mj-style inline="inline">
+            .link { color: var(--theme-accent); text-decoration: underline; }
+        </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">
         {{-- Header --}}
@@ -73,7 +76,7 @@
                     pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.
                 </mj-text>
                 <mj-text mj-class="story">
-                    <a href="https://example.com" style="color: var(--theme-accent);">Read more</a>
+                    <a class="link" href="https://example.com">Read more</a>
                 </mj-text>
             </mj-column>
         </mj-section>
@@ -94,7 +97,7 @@
                     magni dolores eos qui ratione voluptatem sequi nesciunt.
                 </mj-text>
                 <mj-text mj-class="story">
-                    <a href="https://example.com" style="color: var(--theme-accent);">Read more</a>
+                    <a class="link" href="https://example.com">Read more</a>
                 </mj-text>
             </mj-column>
         </mj-section>
@@ -115,7 +118,7 @@
                     consequat. Quis autem vel eum iure reprehenderit qui in ea voluptate.
                 </mj-text>
                 <mj-text mj-class="story">
-                    <a href="https://example.com" style="color: var(--theme-accent);">Read more</a>
+                    <a class="link" href="https://example.com">Read more</a>
                 </mj-text>
             </mj-column>
         </mj-section>

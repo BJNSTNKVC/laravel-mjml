@@ -11,7 +11,7 @@
             <mj-class name="small" color="var(--theme-text)" font-size="12px" line-height="20px" />
         </mj-attributes>
         <mj-style inline="inline">
-            .link { color: inherit; }
+            .link { color: inherit; text-decoration: underline; }
             .menu { color: inherit; text-decoration: none; }
         </mj-style>
     </mj-head>

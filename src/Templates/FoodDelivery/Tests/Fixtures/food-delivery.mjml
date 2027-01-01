@@ -22,13 +22,16 @@
                 padding="0"
             />
         </mj-attributes>
+        <mj-style inline="inline">
+            .link { color: #1e3a5f; text-decoration: underline; }
+        </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">
         <mj-section>
             <mj-column>
                 <mj-text align="center" mj-class="small">
                     Can't see this email well?
-                    <a href="https://example.com" style="color: #1e3a5f;">Open it in the browser</a>
+                    <a class="link" href="https://example.com">Open it in the browser</a>
                 </mj-text>
             </mj-column>
         </mj-section>
@@ -262,8 +265,8 @@
             <mj-column>
                 <mj-text align="center" mj-class="small">
                     <b>Questions about your order?</b><br />
-                    Write to <a href="mailto:help@example.com" style="color: #1e3a5f;">help@example.com</a> or call
-                    <a href="tel:+15550100" style="color: #1e3a5f;">+1 555 0100</a>.
+                    Write to <a class="link" href="mailto:help@example.com">help@example.com</a> or call
+                    <a class="link" href="tel:+15550100">+1 555 0100</a>.
                 </mj-text>
             </mj-column>
         </mj-section>

@@ -26,7 +26,7 @@
         </mj-attributes>
         <mj-style inline="inline">
             .plain a { color: #ffffff; text-decoration: none; }
-            .link a { color: #43213f; }
+            .link a { color: #43213f; text-decoration: underline; }
             .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>

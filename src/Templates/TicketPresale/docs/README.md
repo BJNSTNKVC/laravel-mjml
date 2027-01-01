@@ -36,8 +36,8 @@ From top to bottom, each with a comment above it in the email:
 If every fan gets a password of their own, pass it to the email as a variable, such as `{{ $password }}`.
 
 The head of the email has the font, the colors of texts, titles and buttons, and a class for small texts, in
-`<mj-attributes>`. The title for browser tabs and the text inboxes show next to the subject are in the head too. That
-text tells people the password is inside, so change both together.
+`<mj-attributes>`, and the style of links in `<mj-style>`. The title for browser tabs and the text inboxes show next to
+the subject are in the head too. That text tells people the password is inside, so change both together.
 
 There is no link to unsubscribe. Add one if you send the email to a mailing list, as many countries require it.
 

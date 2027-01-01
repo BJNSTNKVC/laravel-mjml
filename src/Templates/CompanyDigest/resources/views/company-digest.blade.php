@@ -18,7 +18,7 @@
             <mj-class name="small" font-size="12px" />
         </mj-attributes>
         <mj-style inline="inline">
-            a { color: var(--theme-primary); }
+            a { color: var(--theme-primary); text-decoration: underline; }
             .title a { text-decoration: none; }
         </mj-style>
     </mj-head>

@@ -43,7 +43,7 @@
             />
         </mj-attributes>
         <mj-style inline="inline">
-            .footer a { color: var(--theme-text); }
+            .footer a { color: var(--theme-text); text-decoration: underline; }
             .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>
