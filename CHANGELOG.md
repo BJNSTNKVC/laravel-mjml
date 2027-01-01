@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Themes that set the colors, font and default attributes of all emails in one place, with another one for any email.
 - Ready-made emails that take the colors and font of the app's theme.
 - Ready-made emails whose pictures also fit phones in clients that ignore style tags.
+- Ready-made emails whose columns stay side by side and fit narrow windows in Gmail.
 - Ready-made emails whose links stay underlined in clients that leave out the underline of browsers.
 - Ready-made emails whose logos and crossed-out prices stay readable in clients with a dark mode.
 - A Basic template with a header, a banner, text and a row of icons, for almost any announcement.

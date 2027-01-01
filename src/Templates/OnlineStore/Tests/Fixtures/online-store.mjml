@@ -49,7 +49,7 @@
             </mj-column>
         </mj-section>
         <mj-section background-color="#1f6b4a" padding="0">
-            <mj-column padding="20px 0 10px" vertical-align="middle" width="200px">
+            <mj-column padding="20px 0 10px" vertical-align="middle" width="33.3333%">
                 <mj-text mj-class="title light">Bring the outside in</mj-text>
                 <mj-text mj-class="light">
                     Forty plants moved in this week. Some fit on a desk, some need a corner.
@@ -58,7 +58,7 @@
                     Meet them
                 </mj-button>
             </mj-column>
-            <mj-column vertical-align="bottom" width="400px">
+            <mj-column vertical-align="bottom" width="66.6667%">
                 <mj-image
                     alt="Greenhouse full of potted plants"
                     fluid-on-mobile="true"

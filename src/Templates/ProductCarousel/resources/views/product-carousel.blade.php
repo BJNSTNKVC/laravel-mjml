@@ -57,7 +57,7 @@
 
         {{-- Title and message --}}
         <mj-section padding="16px 0 24px">
-            <mj-column width="480px">
+            <mj-column width="80%">
                 <mj-text font-size="40px" mj-class="title">Take the<br />long way home</mj-text>
                 <mj-text>
                     Our new city bike has seven gears, lights that never need charging, and a basket for whatever you
@@ -68,7 +68,7 @@
 
         {{-- Product in each color --}}
         <mj-section padding="0">
-            <mj-column width="550px">
+            <mj-column width="91.6667%">
                 <mj-carousel
                     border-radius="12px"
                     css-class="colors"
@@ -158,7 +158,7 @@
             </mj-column>
         </mj-section>
         <mj-section background-color="var(--theme-primary)" padding="8px 0 32px">
-            <mj-column width="480px">
+            <mj-column width="80%">
                 <mj-text mj-class="title light">The first service is free</mj-text>
                 <mj-text mj-class="light">
                     After a hundred days, our mechanics tighten every bolt and set your brakes.

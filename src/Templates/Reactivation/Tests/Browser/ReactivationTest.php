@@ -27,7 +27,7 @@ class ReactivationTest extends TemplateTestCase
         $this->browse(function (Browser $browser) use ($width, $logo, $slogan): void {
             $this->viewport($browser, $width)->visit('/');
 
-            $this->assertSame([$logo, $slogan], $this->places($browser, 'img[alt="Acme"], .mj-column-px-500'));
+            $this->assertSame([$logo, $slogan], $this->places($browser, 'img[alt="Acme"], .mj-column-per-83-3333'));
         });
     }
 

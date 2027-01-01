@@ -629,6 +629,10 @@ fill their column on desktop as well, so only use it for images that already do:
 .mj-full-width-mobile { width: 100% !important; }
 ```
 
+On desktop, Gmail shows emails in less room than the window has, while media queries still go by the window. Columns with
+a `width` in pixels keep it there, so they get cut off or end up below each other. Write the `width` of columns in
+percent instead, such as `33.3333%` for 200 of 600 pixels.
+
 Gmail removes the underline that browsers give links, so set `text-decoration` on those in texts, next to their color.
 
 In dark mode, Outlook puts an almost black background behind emails. It lightens dark text, but keeps the colors of
@@ -646,8 +650,9 @@ its size, the underline of its links and that it has no mistakes. The tests of a
   [Comparing with MJML](#comparing-with-mjml). For a template with social networks, `withOwnIcons()` first puts the
   addresses of the package's icons in MJML's output.
 - The browser test extends `Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase`, which serves the template with its images.
-  It also checks that they all load, that logos have light parts for dark mode, that nothing is wider than a phone and
-  that images keep their size there without style tags, which leaves the layout to the test itself.
+  It also checks that they all load, that logos have light parts for dark mode, that nothing is wider than a phone, that
+  columns stay side by side in less room than the window has and that images keep their size on phones without style
+  tags, which leaves the layout to the test itself.
 
 ## AI guidelines
 

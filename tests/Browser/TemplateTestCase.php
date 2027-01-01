@@ -126,6 +126,31 @@ abstract class TemplateTestCase extends TestCase
     }
 
     #[Test]
+    public function it_fits_less_room_than_the_window_has(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $this->viewport($browser, 1000)->visit('/');
+
+            /** @var array{list<string>, int} $result */
+            $result = $browser->script(<<<'JS'
+                document.body.style.width = '400px';
+
+                const columns = [...document.querySelectorAll('.mj-outlook-group-fix + .mj-outlook-group-fix')];
+
+                const isBelow = (column) => {
+                    const first = column.parentElement.firstElementChild.getBoundingClientRect();
+
+                    return column.getBoundingClientRect().top >= first.bottom;
+                };
+
+                return [columns.filter(isBelow).map((column) => column.className), document.body.scrollWidth];
+                JS)[0];
+
+            $this->assertSame([[], 400], $result);
+        });
+    }
+
+    #[Test]
     public function it_keeps_the_size_of_its_images_on_phones_without_style_tags(): void
     {
         $this->browse(function (Browser $browser): void {

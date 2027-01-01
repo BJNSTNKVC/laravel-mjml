@@ -13,7 +13,7 @@
     <mj-body background-color="#dbe3ee">
         {{-- Header --}}
         <mj-section background-color="var(--theme-primary)">
-            <mj-column vertical-align="middle" width="100px">
+            <mj-column vertical-align="middle" width="16.6667%">
                 <mj-image
                     align="left"
                     alt="Acme"
@@ -21,7 +21,7 @@
                     width="50px"
                 />
             </mj-column>
-            <mj-column vertical-align="middle" width="500px">
+            <mj-column vertical-align="middle" width="83.3333%">
                 <mj-text align="left" color="#ffffff" font-size="20px">Lorem ipsum dolor sit amet</mj-text>
             </mj-column>
         </mj-section>
