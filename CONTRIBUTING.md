@@ -632,7 +632,8 @@ fill their column on desktop as well, so only use it for images that already do:
 Gmail removes the underline that browsers give links, so set `text-decoration` on those in texts, next to their color.
 
 In dark mode, Outlook puts an almost black background behind emails. It lightens dark text, but keeps the colors of
-images. Logos therefore need light parts of their own, such as a white outline around dark letters.
+images. Logos therefore need light parts of their own, such as a white outline around dark letters, and crossed-out
+prices take the color of the current price instead of a gray.
 
 Templates show made-up brands, neutral text and placeholder images only. Describe a new one in its `docs/README.md`,
 with the preview images, its contents and the sizes of its images, and add it to the lists in

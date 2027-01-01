@@ -40,8 +40,8 @@ For another trip, copy everything from an `<mj-image>` to the `<mj-spacer>` afte
 trips, and keep names and notes to one line each, so the buttons next to each other line up.
 
 The `north` and `south` classes in `<mj-attributes>` have the color behind each kind of trip. The styles of texts,
-titles, prices and buttons are there too, and `<mj-style>` has the color of links and of the old prices. The title for
-browser tabs and the text inboxes show next to the subject are in the head as well.
+titles, prices and buttons are there too, and `<mj-style>` has the color of links and the size of the old prices. The
+title for browser tabs and the text inboxes show next to the subject are in the head as well.
 
 ## Images
 

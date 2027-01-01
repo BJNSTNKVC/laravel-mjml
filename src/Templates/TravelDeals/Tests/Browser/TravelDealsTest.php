@@ -90,6 +90,23 @@ class TravelDealsTest extends TemplateTestCase
     }
 
     #[Test]
+    public function it_shows_old_prices_in_the_color_of_the_current_ones(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $browser->visit('/');
+
+            /** @var list<bool> $matches */
+            $matches = $browser->script(<<<'JS'
+                const color = (element) => getComputedStyle(element).color;
+
+                return [...document.querySelectorAll('s')].map((price) => color(price) === color(price.parentElement));
+                JS)[0];
+
+            $this->assertSame([true, true, true, true], $matches);
+        });
+    }
+
+    #[Test]
     public function it_lines_up_the_buttons_of_trips_in_a_row(): void
     {
         $this->browse(function (Browser $browser): void {
