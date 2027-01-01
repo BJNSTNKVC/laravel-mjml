@@ -25,6 +25,11 @@ class ConvertCommand extends Command
     use WritesEmails;
 
     /**
+     * Number of characters shown of an expression.
+     */
+    private const int LENGTH = 80;
+
+    /**
      * Name, arguments and options of the command.
      *
      * @var string
@@ -259,11 +264,13 @@ class ConvertCommand extends Command
      */
     private static function warning(Expression $expression, bool $isEmail): string
     {
+        $text = Str::limit($expression->text, self::LENGTH);
+
         if ($isEmail) {
-            return "Line {$expression->line} has {$expression->text}, which is not supported";
+            return "Line {$expression->line} has {$text}, which is not supported";
         }
 
-        return "Line {$expression->line} has {$expression->text}, which emails show as it is. "
+        return "Line {$expression->line} has {$text}, which emails show as it is. "
             .'Turn this file into a Blade partial to fill it in.';
     }
 

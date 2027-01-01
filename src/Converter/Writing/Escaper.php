@@ -6,12 +6,9 @@ namespace Bjnstnkvc\Mjml\Converter\Writing;
 
 use Bjnstnkvc\Mjml\Converter\Values\Variable;
 use Bjnstnkvc\Mjml\Exceptions\InvalidMjml;
+use Bjnstnkvc\Mjml\Helpers\Directives;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Str;
-use Illuminate\View\Compilers\BladeCompiler;
-use ReflectionClass;
-use ReflectionMethod;
 
 class Escaper
 {
@@ -159,16 +156,6 @@ class Escaper
      */
     private static function directive(): string
     {
-        $methods = (new ReflectionClass(BladeCompiler::class))->getMethods();
-
-        $names = Collection::make($methods)
-            ->map(fn (ReflectionMethod $method): string => $method->getName())
-            ->filter(fn (string $name): bool => Str::isMatch('~^compile\w~', $name))
-            ->map(fn (string $name): string => Str::after($name, 'compile'))
-            ->merge(array_keys(Blade::getCustomDirectives()))
-            ->map(fn (string $name): string => preg_quote($name, '~'))
-            ->implode('|');
-
-        return '@(?=@+\w|'.self::BLOCK.")|(?<!\w)@(?=(?:{$names})(?!\w))";
+        return '@(?=@+\w|'.self::BLOCK.')|(?<!\w)@(?='.Directives::pattern().'(?!\w))';
     }
 }

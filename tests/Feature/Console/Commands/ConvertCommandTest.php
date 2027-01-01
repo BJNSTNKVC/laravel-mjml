@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Finder\SplFileInfo;
 
@@ -295,6 +296,35 @@ class ConvertCommandTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('languages')]
+    public function it_tells_which_template_code_stays_as_text(string $code): void
+    {
+        $email = Str::replace('Hello John', "\n{$code}", self::EMAIL);
+        $source = $this->write('welcome.mjml', $email);
+
+        [$status, $output] = $this->convert(['path' => [$source]]);
+
+        /** @var view-string $view */
+        $view = 'mail.welcome';
+
+        $this->assertSame(0, $status);
+        $this->assertStringContainsString("Line 2 has {$code}, which is not supported", $output);
+        $this->assertStringContainsString('Only variables are converted.', $output);
+        $this->assertStringContainsString('Check what is listed below 1 file.', $output);
+        $this->assertStringContainsString($code, View::make($view)->render());
+    }
+
+    #[Test]
+    public function it_shortens_long_template_code(): void
+    {
+        $source = $this->write('welcome.mjml', Str::replace('John', '{# '.Str::repeat('a', 100).' #}', self::EMAIL));
+
+        [, $output] = $this->convert(['path' => [$source]]);
+
+        $this->assertStringContainsString('Line 1 has {# '.Str::repeat('a', 77).'..., which is not supported', Str::squish($output));
+    }
+
+    #[Test]
     public function it_names_the_components_the_app_does_not_have(): void
     {
         $chart = "<mjml>\n<mj-body><mj-chart type=\"bar\" /><mj-code /></mj-body></mjml>";
@@ -351,6 +381,24 @@ class ConvertCommandTest extends TestCase
         $this->assertSame(1, $status);
         $this->assertStringContainsString('Line 1 includes footer.mjml, which does not exist', $output);
         $this->assertSame([], $this->views());
+    }
+
+    /**
+     * Template code that no email can run.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function languages(): array
+    {
+        return [
+            'tag' => ['{% if vip %}'],
+            'comment' => ['{# Only for members #}'],
+            'script' => ['<% if (vip) { %>'],
+            'php' => ['<?= $name ?>'],
+            'directive' => ['@if($vip)'],
+            'end of a directive' => ['@endif'],
+            'placeholder with braces' => ["{{ 'hi' | trans({ name: first }) }}"],
+        ];
     }
 
     /**
