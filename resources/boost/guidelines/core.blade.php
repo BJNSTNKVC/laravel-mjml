@@ -21,6 +21,9 @@ renderer for it, and never add a build step.
 - Take the colors and font of the brand from the theme in `config/mjml.php`, written as `var(--theme-primary)`,
   `var(--theme-accent)`, `var(--theme-text)` or `var(--theme-font)`. Never repeat them as hex colors or read them with
   `config()`. The package writes the value itself into the email.
+- Never rely on CSS in the head alone, such as media queries, as the mobile sites of Gmail and Outlook ignore it. Give
+  links in texts, images with `fluid-on-mobile` and carousels the rules for `<mj-style inline="inline">` in the
+  `mjml-development` skill, and put the lines of a table on its cells, not on a `<tr>`.
 - Set defaults for every email in the `attributes` of the theme, and those for one email in its `<mj-attributes>`.
 - To start from a ready-made email, run `php artisan mjml:template`. To turn `.mjml` files into Blade emails, run
   `php artisan mjml:convert` instead of rewriting them by hand.
