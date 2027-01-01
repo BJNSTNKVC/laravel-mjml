@@ -36,7 +36,7 @@
         <mj-style inline="inline">
             .link a { color: #24305e; text-decoration: underline; }
             .light a { color: #ffffff; text-decoration: underline; }
-            .old { color: #5b6478; font-size: 15px; font-weight: normal; }
+            .old { font-size: 15px; font-weight: normal; }
             .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>

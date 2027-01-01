@@ -631,6 +631,10 @@ fill their column on desktop as well, so only use it for images that already do:
 
 Gmail removes the underline that browsers give links, so set `text-decoration` on those in texts, next to their color.
 
+In dark mode, Outlook puts an almost black background behind emails. It lightens dark text, but keeps the colors of
+images. Logos therefore need light parts of their own, such as a white outline around dark letters, and crossed-out
+prices take the color of the current price instead of a gray.
+
 Templates show made-up brands, neutral text and placeholder images only. Describe a new one in its `docs/README.md`,
 with the preview images, its contents and the sizes of its images, and add it to the lists in
 [the guide](docs/templates.md#templates) and the [README](README.md#templates).
@@ -642,8 +646,8 @@ its size, the underline of its links and that it has no mistakes. The tests of a
   [Comparing with MJML](#comparing-with-mjml). For a template with social networks, `withOwnIcons()` first puts the
   addresses of the package's icons in MJML's output.
 - The browser test extends `Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase`, which serves the template with its images.
-  It also checks that they all load, that nothing is wider than a phone and that images keep their size there without
-  style tags, which leaves the layout to the test itself.
+  It also checks that they all load, that logos have light parts for dark mode, that nothing is wider than a phone and
+  that images keep their size there without style tags, which leaves the layout to the test itself.
 
 ## AI guidelines
 
