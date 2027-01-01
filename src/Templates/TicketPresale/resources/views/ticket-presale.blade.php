@@ -10,6 +10,9 @@
             <mj-class name="heading" color="var(--theme-primary)" font-size="20px" font-weight="bold" />
             <mj-class name="small" font-size="12px" />
         </mj-attributes>
+        <mj-style inline="inline">
+            .link { color: var(--theme-primary); text-decoration: underline; }
+        </mj-style>
     </mj-head>
     <mj-body background-color="#ffffff">
         {{-- Top line --}}
@@ -20,7 +23,7 @@
                 </mj-column>
                 <mj-column>
                     <mj-text align="right" mj-class="small">
-                        <a href="https://example.com" style="color: var(--theme-primary)">View online</a>
+                        <a class="link" href="https://example.com">View online</a>
                     </mj-text>
                 </mj-column>
             </mj-group>
@@ -131,7 +134,7 @@
             <mj-column vertical-align="middle">
                 <mj-text align="center" mj-class="heading" padding-bottom="0">555-0100</mj-text>
                 <mj-text align="center">
-                    <a href="https://example.com" style="color: var(--theme-primary)">How we use your data</a>
+                    <a class="link" href="https://example.com">How we use your data</a>
                 </mj-text>
             </mj-column>
             <mj-column vertical-align="middle">

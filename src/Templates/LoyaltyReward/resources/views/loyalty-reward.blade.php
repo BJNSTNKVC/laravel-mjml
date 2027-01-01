@@ -10,7 +10,7 @@
             <mj-class name="muted" color="#c3cfde" />
         </mj-attributes>
         <mj-style inline="inline">
-            .link { color: #fbd38d; }
+            .link { color: #fbd38d; text-decoration: underline; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#12263f">

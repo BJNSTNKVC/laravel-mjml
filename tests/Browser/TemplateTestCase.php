@@ -80,6 +80,30 @@ abstract class TemplateTestCase extends TestCase
         });
     }
 
+    #[Test]
+    public function it_keeps_the_size_of_its_images_on_phones_without_style_tags(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $this->viewport($browser, 360)->visit('/');
+
+            /** @var array{list<string>, int} $result */
+            $result = $browser->script(<<<'JS'
+                const images = [...document.images];
+                const widths = images.map((image) => image.offsetWidth);
+
+                document.querySelectorAll('style').forEach((style) => style.remove());
+                document.body.style.margin = 0;
+
+                const shown = images.filter((image) => image.offsetWidth > 0);
+                const smaller = shown.filter((image) => image.offsetWidth < widths[images.indexOf(image)]);
+
+                return [smaller.map((image) => image.src), document.documentElement.scrollWidth];
+                JS)[0];
+
+            $this->assertSame([[], 360], $result);
+        });
+    }
+
     /**
      * Left edges of elements, and their distance below the first one.
      *

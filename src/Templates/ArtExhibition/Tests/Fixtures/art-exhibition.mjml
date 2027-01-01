@@ -17,9 +17,9 @@
             <mj-class name="small" color="#ffffff" font-size="12px" />
         </mj-attributes>
         <mj-style inline="inline">
-            .link a { color: #c2410c; }
-            .link-dark a { color: #1e3a5f; }
-            .link-light a { color: #fbd38d; }
+            .link a { color: #c2410c; text-decoration: underline; }
+            .link-dark a { color: #1e3a5f; text-decoration: underline; }
+            .link-light a { color: #fbd38d; text-decoration: underline; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">

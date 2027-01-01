@@ -35,7 +35,8 @@ The background of each part fills the whole width of the screen, while its conte
 backgrounds of that width too, remove `full-width` from the sections.
 
 The head of the email has the font, the colors of texts, titles, links and buttons, and a class for small texts, in
-`<mj-attributes>`. The title for browser tabs and the text inboxes show next to the subject are in the head too.
+`<mj-attributes>`, and the style of the link to the email online in `<mj-style>`. The title for browser tabs and the
+text inboxes show next to the subject are in the head too.
 
 There is no link to unsubscribe. Add one if you send the email to a mailing list, as many countries require it.
 

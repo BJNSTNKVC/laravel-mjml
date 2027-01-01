@@ -36,8 +36,8 @@ For another story, copy the whole section of one and change its picture, text an
 sections with `direction="rtl"`. On phones, every picture is above its story.
 
 The head of the email has the font, the colors and sizes of texts, titles, menu links and the button, and the space
-around pictures and stories, in `<mj-attributes>`. The title for browser tabs and the text inboxes show next to the
-subject are in the head too.
+around pictures and stories, in `<mj-attributes>`, and the style of the links below the stories in `<mj-style>`. The
+title for browser tabs and the text inboxes show next to the subject are in the head too.
 
 There is no link to unsubscribe. Add one if you send the email to a mailing list, as many countries require it.
 

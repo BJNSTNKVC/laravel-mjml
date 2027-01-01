@@ -26,7 +26,7 @@
             <mj-class name="light" align="center" color="#ffffff" />
         </mj-attributes>
         <mj-style inline="inline">
-            .link a { color: var(--theme-primary); }
+            .link a { color: var(--theme-primary); text-decoration: underline; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">

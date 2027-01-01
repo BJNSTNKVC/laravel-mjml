@@ -37,7 +37,7 @@
             <mj-class name="small" align="center" font-size="13px" line-height="1.7" />
         </mj-attributes>
         <mj-style inline="inline">
-            .link a { color: #43307a; }
+            .link a { color: #43307a; text-decoration: underline; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#efebf8">

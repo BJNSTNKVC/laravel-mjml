@@ -165,7 +165,7 @@ class RealEstateTest extends TemplateTestCase
     public static function pictures(): array
     {
         return [
-            'as wide as the email' => [600, [[216, 216], [280, 200]]],
+            'as wide as the email' => [600, [[216, 216], [281, 201]]],
             'phone' => [360, [[300, 300], [300, 214]]],
         ];
     }

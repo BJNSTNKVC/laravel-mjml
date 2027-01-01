@@ -35,8 +35,9 @@
         </mj-attributes>
         <mj-style inline="inline">
             .card { box-shadow: 0 4px 12px rgba(30, 58, 95, 0.2); }
-            .link a { color: var(--theme-accent); }
-            .footer a { color: var(--theme-text); }
+            .link a { color: var(--theme-accent); text-decoration: underline; }
+            .footer a { color: var(--theme-text); text-decoration: underline; }
+            .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#dbe3ee">

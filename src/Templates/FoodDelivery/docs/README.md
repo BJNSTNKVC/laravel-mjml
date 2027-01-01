@@ -55,8 +55,8 @@ Gmail cuts off emails above 102 KB, which this one reaches at about 20 products.
 The rows are in an [`<mj-group>`](../../../Components/Group/docs/README.md), so they stay rows on phones.
 
 The head of the email has the font, the colors of texts and titles, and the backgrounds and spacing of the rows, in
-`<mj-attributes>`. The greeting and the offer have their own. The title for browser tabs and the text inboxes show next
-to the subject are in the head too.
+`<mj-attributes>`. The greeting and the offer have their own. The style of links is in `<mj-style>`. The title for
+browser tabs and the text inboxes show next to the subject are in the head too.
 
 ## Images
 

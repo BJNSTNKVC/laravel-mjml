@@ -45,8 +45,8 @@ the most popular color first, and keep the names of the colors in the text below
 For another color, add a `<mj-carousel-image>` with its picture and dot. Seven dots fit on one row on most phones.
 
 The head of the email has the fonts and the style of texts, titles, buttons and links in `<mj-attributes>`, and the
-color of links and the space above the dots in `<mj-style>`. The title for browser tabs and the text inboxes show next
-to the subject are in the head too.
+color of links, the space above the dots and the width of pictures on phones in `<mj-style>`. The title for browser tabs
+and the text inboxes show next to the subject are in the head too.
 
 ## Images
 
@@ -55,7 +55,7 @@ Replace these with your own. They are about twice as large as they show, to look
 | Image                      | Size       | Description                                                          |
 |----------------------------|------------|----------------------------------------------------------------------|
 | `logo.png`                 | 280 × 80   | At the top. Transparent background.                                  |
-| `bike-*.png`               | 972 × 640  | The product, one for each color. All need the same size.             |
+| `bike-*.png`               | 972 × 640  | The product, one for each color. All the same size, 486 or wider.    |
 | `color-*.png`              | 100 × 100  | The dot of each color. Transparent, with some space around the dot.  |
 | `previous.png`, `next.png` | 64 × 64    | The arrows next to the product. Transparent background.              |
 | `ride.png`                 | 750 × 760  | Next to the event. Fills the screen on phones.                       |

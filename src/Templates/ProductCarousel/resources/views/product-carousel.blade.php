@@ -29,8 +29,10 @@
         </mj-attributes>
         <mj-style inline="inline">
             .plain a { color: var(--theme-primary); text-decoration: none; }
-            .link a { color: var(--theme-primary); }
+            .link a { color: var(--theme-primary); text-decoration: underline; }
             .colors .mj-carousel-images { padding-bottom: 12px; }
+            .colors .mj-carousel-image img { width: 100% !important; }
+            .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#ffffff">

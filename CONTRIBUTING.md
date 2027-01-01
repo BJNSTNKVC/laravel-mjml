@@ -621,18 +621,29 @@ Write the colors and font of the default theme as `var(--theme-primary)`, `var(-
 `var(--theme-font)`, so the template [follows the app](docs/theming.md#templates). Colors that belong to its pictures
 stay as they are. MJML has no themes, so the fixture of the template has the default values instead.
 
+The mobile sites of Gmail and Outlook ignore style tags, so the markup itself has to fit phones too. `fluid-on-mobile`
+relies on a style tag, so a template with such images needs this rule in its `<mj-style inline="inline">`. It makes them
+fill their column on desktop as well, so only use it for images that already do:
+
+```css
+.mj-full-width-mobile { width: 100% !important; }
+```
+
+Gmail removes the underline that browsers give links, so set `text-decoration` on those in texts, next to their color.
+
 Templates show made-up brands, neutral text and placeholder images only. Describe a new one in its `docs/README.md`,
 with the preview images, its contents and the sizes of its images, and add it to the lists in
 [the guide](docs/templates.md#templates) and the [README](README.md#templates).
 
 `tests/Feature/Integration/TemplatesTest.php` checks every template by itself: its description, the images it links to,
-its size and that it has no mistakes. The tests of a template cover the rest:
+its size, the underline of its links and that it has no mistakes. The tests of a template cover the rest:
 
 - The feature test compares it with what MJML makes of the same email, which goes in `Fixtures` as an `.mjml` file. See
   [Comparing with MJML](#comparing-with-mjml). For a template with social networks, `withOwnIcons()` first puts the
   addresses of the package's icons in MJML's output.
 - The browser test extends `Bjnstnkvc\Mjml\Tests\Browser\TemplateTestCase`, which serves the template with its images.
-  It also checks that they all load and that nothing is wider than a phone, which leaves the layout to the test itself.
+  It also checks that they all load, that nothing is wider than a phone and that images keep their size there without
+  style tags, which leaves the layout to the test itself.
 
 ## AI guidelines
 

@@ -8,7 +8,7 @@
             <mj-text align="center" color="var(--theme-text)" font-size="16px" line-height="28px" />
         </mj-attributes>
         <mj-style inline="inline">
-            .link { color: inherit; }
+            .link { color: inherit; text-decoration: underline; }
         </mj-style>
     </mj-head>
     <mj-body background-color="#f3f6fa">
