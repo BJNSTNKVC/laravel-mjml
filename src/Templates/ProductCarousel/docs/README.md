@@ -38,9 +38,9 @@ From top to bottom, each with a comment above it in the email:
 On phones, the picture of the event fills the screen above its text and the three buttons stack. The small links stay
 next to each other.
 
-Clients that can't flip through the pictures show the first one, and classic Outlook leaves out the dots too. So put
-the most popular color first, and keep the names of the colors in the text below. See the
-[Carousel](../../../Components/Carousel/docs/README.md) component for more about this.
+Clients that can't flip through the pictures show only the first one, without arrows or dots. So put the most popular
+color first, and keep the names of the colors in the text below. See the
+[Carousel](../../../Components/Carousel/docs/README.md#thumbnails) component for more about this.
 
 For another color, add a `<mj-carousel-image>` with its picture and dot. Seven dots fit on one row on most phones.
 

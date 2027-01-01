@@ -71,6 +71,7 @@
                     tb-hover-border-color="#1e3a5f"
                     tb-selected-border-color="#1e3a5f"
                     tb-width="44px"
+                    thumbnails="supported"
                 >
                     <mj-carousel-image
                         alt="City bike in blue, with a basket and a rack"

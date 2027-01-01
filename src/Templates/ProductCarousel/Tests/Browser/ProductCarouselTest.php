@@ -65,6 +65,24 @@ class ProductCarouselTest extends TemplateTestCase
     }
 
     #[Test]
+    public function it_hides_the_thumbnails_on_phones_without_style_tags(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $this->viewport($browser, 360)->visit('/');
+
+            $this->assertSame([6, 0], $browser->script(<<<'JS'
+                const thumbnails = [...document.querySelectorAll('.mj-carousel-thumbnail')];
+                const shown = () => thumbnails.filter((thumbnail) => thumbnail.offsetWidth > 0).length;
+                const before = shown();
+
+                document.querySelectorAll('style').forEach((style) => style.remove());
+
+                return [before, shown()];
+                JS)[0]);
+        });
+    }
+
+    #[Test]
     public function it_fits_the_product_on_phones_that_ignore_the_largest_width_of_images(): void
     {
         $this->browse(function (Browser $browser): void {
