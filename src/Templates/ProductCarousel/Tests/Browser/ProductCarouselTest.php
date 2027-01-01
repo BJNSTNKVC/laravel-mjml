@@ -65,6 +65,33 @@ class ProductCarouselTest extends TemplateTestCase
     }
 
     #[Test]
+    public function it_fits_the_product_on_phones_that_ignore_the_largest_width_of_images(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $this->viewport($browser, 360)->visit('/');
+
+            $this->assertSame([360, 360], $browser->script(<<<'JS'
+                document.querySelectorAll('style').forEach((style) => style.remove());
+                document.querySelectorAll('img').forEach((image) => image.style.maxWidth = '');
+                document.body.style.margin = 0;
+
+                return [document.querySelector('.mj-carousel-image img').offsetWidth, document.documentElement.scrollWidth];
+                JS)[0]);
+        });
+    }
+
+    #[Test]
+    #[DataProvider('products')]
+    public function it_shows_the_product_between_the_arrows(int $screen, int $width): void
+    {
+        $this->browse(function (Browser $browser) use ($screen, $width): void {
+            $this->viewport($browser, $screen)->visit('/');
+
+            $this->assertSame($width, $browser->script("return document.querySelector('.mj-carousel-image img').offsetWidth;")[0]);
+        });
+    }
+
+    #[Test]
     #[DataProvider('events')]
     public function it_shows_the_event_next_to_its_picture(int $screen, int $width, int $left, bool $row): void
     {
@@ -123,6 +150,19 @@ class ProductCarouselTest extends TemplateTestCase
         return [
             'as wide as the email' => [600],
             'phone' => [360],
+        ];
+    }
+
+    /**
+     * Screens, with the width of the product.
+     *
+     * @return array<string, array{int, int}>
+     */
+    public static function products(): array
+    {
+        return [
+            'as wide as the email' => [600, 486],
+            'phone' => [360, 296],
         ];
     }
 

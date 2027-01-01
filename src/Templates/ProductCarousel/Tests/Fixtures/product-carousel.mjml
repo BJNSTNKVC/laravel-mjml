@@ -30,6 +30,7 @@
             .plain a { color: #1e3a5f; text-decoration: none; }
             .link a { color: #1e3a5f; }
             .colors .mj-carousel-images { padding-bottom: 12px; }
+            .colors .mj-carousel-image img { width: 100% !important; }
             .mj-full-width-mobile { width: 100% !important; }
         </mj-style>
     </mj-head>
