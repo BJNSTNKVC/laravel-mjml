@@ -113,6 +113,9 @@ clients that show them:
 | `supported`  | Only where they can select an image.                                        |
 | `hidden`     | Nowhere, which leaves only the arrows.                                      |
 
+With `visible`, a tap on a thumbnail can take readers [out of the email](#phones) where it can't select an image, so
+`supported` is the better choice for most emails.
+
 Each thumbnail loads the whole image again unless it has a `thumbnails-src`:
 
 ```blade
@@ -173,7 +176,8 @@ An image is then never wider than its file, so one of 400 pixels no longer fills
 the images show are large enough.
 
 The mobile sites of Gmail and Outlook also [ignore the styles](../../Style/docs/README.md#phones) that select an image,
-so they show the first one without arrows.
+so they show the first one without arrows. The thumbnails are still there by default, but a tap on one closes the email
+in Gmail and tries to open a new tab in Outlook. Set [`thumbnails`](#thumbnails) to `supported` to hide them there.
 
 ## Contents
 

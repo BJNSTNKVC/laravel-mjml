@@ -225,7 +225,8 @@ queries and the styles of components included, so never rely on it alone. Add th
 - The third is for carousels, which are wider than the screen in Gmail otherwise. The image files have to be at least as
   wide as the carousel, as the images never get wider than their file.
 - Lines between the rows of a table need a border on each `<th>` or `<td>`, as one on a `<tr>` doesn't show there.
-- Carousels only show their first image there, without arrows. Accordions show every text, and navbars all links.
+- Carousels only show their first image there, without arrows. Give them `thumbnails="supported"`, as a tap on a
+  thumbnail closes the email in Gmail otherwise. Accordions show every text, and navbars all links.
 
 The templates have the rules they need, so keep those in a copy.
 
@@ -473,8 +474,9 @@ Attributes: `background-color`, `color`, `font-family`, `font-size="13px"`, `fon
 ### `<mj-carousel>`
 
 Images to flip through, one `<mj-carousel-image>` each, all of the same size. Many clients only show the first one, so
-put the most important one there. Add [the rule](#phones) that makes it fit phones in Gmail. `thumbnails` takes
-`visible`, `supported` or `hidden`.
+put the most important one there. Add [the rule](#phones) that makes it fit phones in Gmail. Set `thumbnails` to
+`supported`, which shows them only where they can select an image, or to `hidden`. With `visible`, a tap on one closes
+the email on the mobile site of Gmail.
 
 Attributes: `align="center"`, `border-radius="6px"`, `container-background-color`, `icon-width="44px"`, `left-icon`,
 `padding`, `padding-*`, `right-icon`, `tb-border="2px solid transparent"`, `tb-border-radius="6px"`,
