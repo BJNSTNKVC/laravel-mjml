@@ -123,6 +123,19 @@ it as wide as the column there:
 That applies below the width set with the [Breakpoint](../../Breakpoint/docs/README.md) component, `480px` by default.
 Leave `height` at `auto` for these, as the image would otherwise be stretched.
 
+The mobile sites of Gmail and Outlook [ignore the styles](../../Style/docs/README.md#phones) this works with, so the
+image keeps its width there. When it already fills its column on wider screens, write the same style on its elements:
+
+```blade
+<mj-style inline="inline">
+    .mj-full-width-mobile { width: 100% !important; }
+</mj-style>
+```
+
+This applies to every image with `fluid-on-mobile`, on wider screens too. One that is narrower than its column, as in
+the example above, would fill it there as well. To leave those out, give the others a `css-class` and put it in front of
+the selector, as in `.wide .mj-full-width-mobile`.
+
 ## Alternative text
 
 Many email clients hide images until the reader allows them, so say in `alt` what the image shows. For an image with a
