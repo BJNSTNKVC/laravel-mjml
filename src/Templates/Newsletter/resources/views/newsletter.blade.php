@@ -31,7 +31,7 @@
 
         {{-- First story --}}
         <mj-section background-color="#ffffff">
-            <mj-column width="130px">
+            <mj-column width="21.6667%">
                 <mj-image
                     alt="Lighthouse"
                     padding="10px 15px"
@@ -39,7 +39,7 @@
                     width="100px"
                 />
             </mj-column>
-            <mj-column width="350px">
+            <mj-column width="58.3333%">
                 <mj-text mj-class="heading">Consectetur adipiscing</mj-text>
                 <mj-text>
                     Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
@@ -58,7 +58,7 @@
 
         {{-- Second story --}}
         <mj-section background-color="#fafafa">
-            <mj-column width="130px">
+            <mj-column width="21.6667%">
                 <mj-image
                     alt="Sailboat"
                     padding="10px 15px"
@@ -66,7 +66,7 @@
                     width="100px"
                 />
             </mj-column>
-            <mj-column width="350px">
+            <mj-column width="58.3333%">
                 <mj-text mj-class="heading">Sed ut perspiciatis</mj-text>
                 <mj-text>
                     Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur

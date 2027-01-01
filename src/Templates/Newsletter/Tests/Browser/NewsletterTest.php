@@ -29,7 +29,7 @@ class NewsletterTest extends TemplateTestCase
 
             foreach (['Lighthouse', 'Sailboat'] as $name) {
                 $image = "img[alt=\"{$name}\"]";
-                $story = ".mj-column-px-130:has({$image}) + .mj-column-px-350";
+                $story = ".mj-column-per-21-6667:has({$image}) + .mj-column-per-58-3333";
 
                 $this->assertSame([$picture, $text], $this->places($browser, "{$image}, {$story}"));
             }
