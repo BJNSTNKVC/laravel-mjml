@@ -64,8 +64,17 @@ To change the default for the whole app, publish the configuration file:
 php artisan vendor:publish --tag=mjml-config
 ```
 
+## Handling mistakes
+
 The exception is a `Bjnstnkvc\Mjml\Exceptions\InvalidMarkup`, with the mistakes in its `$problems`. Laravel wraps it in
-a `ViewException` when a view throws it.
+a `ViewException` for every view it passes through, so call `getPrevious()` until you get to it. Each mistake has:
+
+| Member       | Description                                                |
+|--------------|------------------------------------------------------------|
+| `$message`   | What is wrong.                                             |
+| `$tag`       | Tag of the component it is about.                          |
+| `$location`  | Line and path of the view, or an empty string without one. |
+| `toString()` | All three in one line, as in the [report](#reports).       |
 
 ## Differences from MJML
 

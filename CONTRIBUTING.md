@@ -111,6 +111,12 @@ classes apart from the classes that build on them, as in `Css/Selectors/Contract
 tests go in the same folder as the class, under `tests/Unit` or `tests/Feature`. Scripts for development go in
 `tests/Scripts`, and follow the same code style as the PHP code.
 
+## What apps rely on
+
+Apps rely on what [the versioning guide](docs/versioning.md) lists, so renaming, removing or changing any of it needs a
+new major version. Everything else can change in any version, the other classes included. Before adding something to the
+guide, think of whether apps can do without it, as it can't be taken back before the next major version.
+
 ## Methods
 
 The members of a class always come in the same order, components and all other classes alike. Leave out the steps that a
