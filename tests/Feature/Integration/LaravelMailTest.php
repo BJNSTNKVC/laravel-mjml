@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Integration;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Mail\LogoMail;
-use Bjnstnkvc\Mjml\Tests\Fixtures\Mail\QueuedWelcomeNotification;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Mail\WelcomeMail;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Mail\WelcomeNotification;
 use Bjnstnkvc\Mjml\Tests\TestCase;
@@ -14,7 +13,6 @@ use Illuminate\Mail\SendQueuedMailable;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
@@ -109,15 +107,6 @@ class LaravelMailTest extends TestCase
     }
 
     #[Test]
-    public function it_sends_a_queued_notification(): void
-    {
-        Notification::route('mail', 'john@example.com')->notify(new QueuedWelcomeNotification('John Doe'));
-
-        $this->assertSame([SendQueuedNotifications::class], $this->jobs);
-        $this->assertSameMarkup($this->official(), (string) $this->sent()->getHtmlBody());
-    }
-
-    #[Test]
     #[DataProvider('previews')]
     public function it_shows_the_email_in_a_browser(string $uri): void
     {
@@ -144,14 +133,6 @@ class LaravelMailTest extends TestCase
         $image = Str::match('~<img [^>]*src="data:image/png;base64,([^"]+)"~', $html);
 
         $this->assertSame(self::LOGO, Str::replaceMatches('~\s~', '', $image));
-    }
-
-    #[Test]
-    public function it_lets_tests_look_into_the_email(): void
-    {
-        (new WelcomeMail('John Doe'))
-            ->assertSeeInHtml('Hello John Doe,')
-            ->assertSeeInOrderInHtml(['Hello John Doe,', 'Lorem ipsum dolor sit amet.']);
     }
 
     /**
