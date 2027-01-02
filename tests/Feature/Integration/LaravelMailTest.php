@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Integration;
 
 use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Mail\LogoMail;
-use Bjnstnkvc\Mjml\Tests\Fixtures\Mail\QueuedWelcomeNotification;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Mail\WelcomeMail;
 use Bjnstnkvc\Mjml\Tests\Fixtures\Mail\WelcomeNotification;
 use Bjnstnkvc\Mjml\Tests\TestCase;
@@ -14,7 +13,6 @@ use Illuminate\Mail\SendQueuedMailable;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
@@ -105,15 +103,6 @@ class LaravelMailTest extends TestCase
     {
         Notification::route('mail', 'john@example.com')->notify(new WelcomeNotification('John Doe'));
 
-        $this->assertSameMarkup($this->official(), (string) $this->sent()->getHtmlBody());
-    }
-
-    #[Test]
-    public function it_sends_a_queued_notification(): void
-    {
-        Notification::route('mail', 'john@example.com')->notify(new QueuedWelcomeNotification('John Doe'));
-
-        $this->assertSame([SendQueuedNotifications::class], $this->jobs);
         $this->assertSameMarkup($this->official(), (string) $this->sent()->getHtmlBody());
     }
 

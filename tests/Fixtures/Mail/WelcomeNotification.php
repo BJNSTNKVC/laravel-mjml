@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Bjnstnkvc\Mjml\Tests\Fixtures\Mail;
 
-use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class WelcomeNotification extends Notification
 {
-    use Queueable;
-
     /**
      * Create a new notification instance.
      *
