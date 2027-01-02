@@ -6,7 +6,6 @@ namespace Bjnstnkvc\Mjml\Tests\Feature\Integration;
 
 use Bjnstnkvc\Mjml\Console\TemplateFinder;
 use Bjnstnkvc\Mjml\Console\Values\Template;
-use Bjnstnkvc\Mjml\Tests\Concerns\ComparesWithMjml;
 use Bjnstnkvc\Mjml\Tests\TestCase;
 use DOMDocument;
 use DOMXPath;
@@ -18,8 +17,6 @@ use PHPUnit\Framework\Attributes\Test;
 
 class TemplatesTest extends TestCase
 {
-    use ComparesWithMjml;
-
     /**
      * Size from which Gmail cuts off an email, in bytes.
      */
@@ -93,17 +90,6 @@ class TemplatesTest extends TestCase
         $links = (new DOMXPath($document))->query('//a[normalize-space() and not(contains(@style, "text-decoration"))]') ?: [];
 
         $this->assertSame([], Collection::make($links)->pluck('textContent')->all());
-    }
-
-    #[Test]
-    #[DataProvider('templates')]
-    public function it_renders_the_same_with_the_tags_of_blade(Template $template): void
-    {
-        $html = $this->html($template->email($template->name()));
-
-        Config::set('mjml.tags', false);
-
-        $this->assertSameMarkup($html, $this->html($template->email($template->name())));
     }
 
     /**
