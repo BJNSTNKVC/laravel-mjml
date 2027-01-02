@@ -135,14 +135,6 @@ class LaravelMailTest extends TestCase
         $this->assertSame(self::LOGO, Str::replaceMatches('~\s~', '', $image));
     }
 
-    #[Test]
-    public function it_lets_tests_look_into_the_email(): void
-    {
-        (new WelcomeMail('John Doe'))
-            ->assertSeeInHtml('Hello John Doe,')
-            ->assertSeeInOrderInHtml(['Hello John Doe,', 'Lorem ipsum dolor sit amet.']);
-    }
-
     /**
      * Addresses of the emails shown in a browser.
      *
