@@ -134,6 +134,7 @@ your [theme](docs/theming.md), and [the guide](docs/templates.md) explains how t
 - [Sending emails](docs/sending-emails.md): Mailables, notifications, queues, previews, images, size and tests.
 - [Finding mistakes](docs/finding-mistakes.md): what is checked, where it is reported and how strict it is.
 - [AI assistants](docs/ai-assistants.md): guidelines that teach coding assistants to write emails with the package.
+- [Versioning](docs/versioning.md): what stays the same until version 2, and what can change before it.
 
 ## Changelog
 

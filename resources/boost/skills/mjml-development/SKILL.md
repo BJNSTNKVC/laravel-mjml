@@ -607,6 +607,8 @@ Blade. `--force` overwrites emails that exist, edits included, so only use it wh
 ## Common mistakes
 
 - Installing Node, `mjml` or another MJML package to render the emails.
+- Extending or calling the package's classes, which can change in any version. Write components of the app as Blade
+  views. Only `InvalidMarkup` and the `Problem` objects in its `$problems` stay the same until version 2.
 - Text or HTML directly in a section or column, or `<mj-text>` directly in a section.
 - `class`, `style` or Tailwind on a component, which does nothing.
 - Brand colors and fonts written out in an email, instead of `var(--theme-<name>)`.
